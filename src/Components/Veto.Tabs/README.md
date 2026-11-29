@@ -49,6 +49,8 @@ the same tab when tabs are added, removed or reordered.
 - `PanelRendering`: `Lazy` (default) renders a panel on its first visit and keeps it while
   hidden, `Active` keeps only the open one, `Eager` renders them all up front.
 - `ActivateOnFocus="false"` makes the arrow keys move the focus only; Enter or Space opens the tab.
+- `HeaderContent` gives a tab header markup of its own; `Badge` puts a count after the title
+  (an error count from a form's `OnInvalidSubmit`, say) and `Dot` a small mark, both read out.
 
 ## Documentation
 

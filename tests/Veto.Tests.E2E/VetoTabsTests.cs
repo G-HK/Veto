@@ -134,6 +134,48 @@ public class VetoTabsTests ( BlazorAppFixture app ) : VetoPageTest(app)
         await Expect(Page.GetByTestId($"panels-{rendering}-input")).ToHaveValueAsync(keeps ? "half a sentence" : "");
     }
 
+    [Fact]
+    public async Task A_failed_submit_puts_each_tabs_error_count_on_its_header ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Expect(Component("form-badge-Account")).ToHaveCountAsync(0);
+
+        // The Address tab was never opened, but its fields are counted all the same.
+        await Page.GetByTestId("form-submit").ClickAsync();
+        await Expect(Component("form-badge-Account")).ToHaveTextAsync("2");
+        await Expect(Component("form-badge-Address")).ToHaveTextAsync("2");
+
+        // The badge is part of the tab's accessible name.
+        await Expect(Component("form-tab-Account")).ToHaveAccessibleNameAsync("Account 2");
+
+        await Input("form-name").FillAsync("Ada Lovelace");
+        await Input("form-email").FillAsync("ada@example.com");
+
+        // Commit the field first: the messages under it vanish on blur, and the button moves up
+        // under a pointer that is mid-click.
+        await Input("form-email").BlurAsync();
+        await Page.GetByTestId("form-submit").ClickAsync();
+        await Expect(Component("form-badge-Account")).ToHaveCountAsync(0);
+        await Expect(Component("form-badge-Address")).ToHaveTextAsync("2");
+    }
+
+    [Fact]
+    public async Task A_dot_is_announced_and_a_custom_header_replaces_the_title ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Expect(Component("form-dot-Updates")).ToBeVisibleAsync();
+        await Expect(Component("form-tab-Updates")).ToHaveAccessibleNameAsync("Updates new messages");
+
+        // HeaderContent stands in for the title; the tab keeps its role and keys.
+        var owner = Component("form-tab-owner");
+        await Expect(owner.GetByTestId("form-owner-header")).ToContainTextAsync("Ada Lovelace");
+        await Expect(owner).ToHaveAttributeAsync("role", "tab");
+        await owner.ClickAsync();
+        await Expect(Component("form-panel-owner")).ToBeVisibleAsync();
+    }
+
     [Theory]
     [InlineData("underlined")]
     [InlineData("filled")]

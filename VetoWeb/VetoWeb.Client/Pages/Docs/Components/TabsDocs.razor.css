@@ -18,3 +18,28 @@
     outline: none;
     box-shadow: var(--veto-focus-ring);
 }
+
+/* The owner tab's own header: an initials disc and two lines. */
+.demo-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: var(--veto-font-size-xs);
+    font-weight: 600;
+    color: var(--veto-color-primary-contrast);
+    background-color: var(--veto-color-secondary);
+    border-radius: var(--veto-radius-full);
+}
+
+.demo-header {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.2;
+}
+
+.demo-header small {
+    font-size: var(--veto-font-size-xs);
+    color: var(--veto-color-text-muted);
+}

@@ -174,3 +174,44 @@
         transition: none;
     }
 }
+/* Badge and dot: after the title, in their own colour role (Danger unless BadgeColor says
+   otherwise), independent of the tabs' Color. */
+.veto-tabs__badge,
+.veto-tabs__dot {
+    --veto-tabs-marker: var(--veto-color-danger);
+    flex-shrink: 0;
+}
+
+.veto-tabs__badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 var(--veto-space-1);
+    font-size: var(--veto-font-size-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--veto-color-primary-contrast);
+    background-color: var(--veto-tabs-marker);
+    border-radius: var(--veto-radius-full);
+}
+
+.veto-tabs__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    background-color: var(--veto-tabs-marker);
+    border-radius: var(--veto-radius-full);
+}
+
+.veto-tabs__marker--primary { --veto-tabs-marker: var(--veto-color-primary); }
+.veto-tabs__marker--secondary { --veto-tabs-marker: var(--veto-color-secondary); }
+.veto-tabs__marker--success { --veto-tabs-marker: var(--veto-color-success); }
+.veto-tabs__marker--warning { --veto-tabs-marker: var(--veto-color-warning); }
+.veto-tabs__marker--neutral { --veto-tabs-marker: var(--veto-color-text-muted); }
+
+/* On a solid open pill the marker would vanish into the same colour; outline it in the surface. */
+.veto-tabs--filled .veto-tabs__tab--active .veto-tabs__badge,
+.veto-tabs--filled .veto-tabs__tab--active .veto-tabs__dot {
+    box-shadow: 0 0 0 2px var(--veto-color-surface);
+}

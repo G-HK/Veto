@@ -197,6 +197,11 @@ public partial class VetoTabs : VetoComponentBase
         };
     }
 
+    private static string BadgeCss ( VetoTab tab, string element ) =>
+        CssBuilder.Default(element)
+            .AddClass($"veto-tabs__marker--{tab.BadgeColor.ToModifier()}")
+            .ToString();
+
     private static string TabCss ( bool open ) =>
         CssBuilder.Default("veto-tabs__tab")
             .AddClass("veto-tabs__tab--active", open)

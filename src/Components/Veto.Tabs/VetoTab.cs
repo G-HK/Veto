@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Veto.Core;
 
 namespace Veto.Components.Tabs;
 
@@ -43,6 +44,34 @@ public class VetoTab : ComponentBase, IDisposable
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>
+    /// The tab's own header markup, instead of <see cref="Title"/> and <see cref="Icon"/> - a
+    /// second line, an avatar, anything. The tab around it - its role, its focus and its keys -
+    /// stays the component's. Keep <see cref="Title"/> or <see cref="Key"/> set for ActiveKey.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? HeaderContent { get; set; }
+
+    /// <summary>
+    /// A count or short word after the title - unread messages, or a form's error count set
+    /// from its OnInvalidSubmit. It is part of the tab's accessible name, so it is read out too.
+    /// Null shows none.
+    /// </summary>
+    [Parameter]
+    public string? Badge { get; set; }
+
+    /// <summary>A small dot after the title, for "something here needs a look" without a number.</summary>
+    [Parameter]
+    public bool Dot { get; set; }
+
+    /// <summary>What a screen reader hears for <see cref="Dot"/>, which is otherwise only seen.</summary>
+    [Parameter]
+    public string DotLabel { get; set; } = "needs attention";
+
+    /// <summary>The colour of <see cref="Badge"/> and <see cref="Dot"/>.</summary>
+    [Parameter]
+    public VetoColor BadgeColor { get; set; } = VetoColor.Danger;
+
     /// <summary>The panel's content.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -51,10 +80,11 @@ public class VetoTab : ComponentBase, IDisposable
     /// The parameters as of the last time the tabs were told about them. Compared rather than
     /// notified blindly: the tabs re-render their children, so an unconditional notification on
     /// every parameter set would re-render the tabs, which would set them again, for ever.
-    /// ChildContent is left out for the same reason - it is a new delegate on every render - and
-    /// the tabs read it straight off this component when they draw the panel.
+    /// ChildContent and HeaderContent are left out for the same reason - each is a new delegate
+    /// on every render - and the tabs read them straight off this component when they draw the
+    /// tab and the panel.
     /// </summary>
-    private (string? Title, string? Key, string? Icon, bool Disabled)? _reported;
+    private (string? Title, string? Key, string? Icon, bool Disabled, string? Badge, bool Dot, string DotLabel, VetoColor BadgeColor)? _reported;
 
     /// <inheritdoc />
     protected override void OnInitialized ()
@@ -70,7 +100,7 @@ public class VetoTab : ComponentBase, IDisposable
     /// <inheritdoc />
     protected override void OnParametersSet ()
     {
-        var current = (Title, Key, Icon, Disabled);
+        var current = (Title, Key, Icon, Disabled, Badge, Dot, DotLabel, BadgeColor);
 
         if (_reported is not null && current != _reported)
         {
