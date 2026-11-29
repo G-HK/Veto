@@ -404,3 +404,8 @@
         animation: none;
     }
 }
+/* A menu bar's titles are flat text, and a disabled one stays flat: the grey fill a lone
+   disabled trigger gets would read, in a row of plain titles, as the one that is selected. */
+.veto-menu--in-bar .veto-menu__trigger:disabled {
+    background: none;
+}

@@ -19,7 +19,8 @@
            the root a z-index of its own - RootZIndex does exactly that - because the root then
            became a stacking context, the panel's z-index was confined to it, and the scrim
            outside painted over the whole menu and swallowed every click. *@
-        @if (Open && OpenOn == VetoMenuTrigger.Click)
+        @* In a menu bar the bar draws one scrim for all its menus; see VetoAppBarMenu. *@
+        @if (Open && OpenOn == VetoMenuTrigger.Click && Bar is null)
         {
             <div class="veto-menu__scrim" aria-hidden="true"
                  data-testid="@(TestId is null ? null : $"{TestId}-scrim")"
@@ -30,7 +31,9 @@
                 data-testid="@(TestId is null ? null : $"{TestId}-trigger")"
                 disabled="@Disabled" title="@TooltipText" aria-label="@(Appearance == VetoMenuAppearance.IconOnly ? Label : null)"
                 aria-haspopup="menu" aria-expanded="@(Open ? "true" : "false")" aria-controls="@PanelId"
-                @onclick="OnTriggerClickAsync">
+                role="@(Bar is null ? null : "menuitem")"
+                tabindex="@(Bar is null ? null : Bar.IsTabStop(this) ? 0 : -1)"
+                @onclick="OnTriggerClickAsync" @onfocus="OnTriggerFocus">
             @if (TriggerContent is not null)
             {
                 @TriggerContent

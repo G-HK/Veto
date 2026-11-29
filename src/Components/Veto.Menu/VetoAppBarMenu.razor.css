@@ -1,0 +1,21 @@
+/* The bar is one stacking context holding its scrim and its menus, so the scrim can sit under
+   every title - reachable by the pointer - and over the rest of the page. The open menu's own
+   z-index (VetoMenu.razor.css) lifts its panel above the lot. */
+
+.veto-app-bar-menu {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--veto-space-1);
+    min-width: 0;
+}
+
+.veto-app-bar-menu__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+.veto-app-bar-menu:has(> .veto-app-bar-menu__scrim) {
+    z-index: 1300;
+}

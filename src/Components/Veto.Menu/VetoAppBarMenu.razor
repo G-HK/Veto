@@ -1,0 +1,23 @@
+@namespace Veto.Components.Menu
+@inherits Veto.Core.VetoComponentBase
+
+@if (Visible)
+{
+    <div @attributes="InnerAttributes" id="@ElementId" class="@CssClass" style="@CssStyle"
+         role="menubar" aria-label="@Label" data-testid="@TestId">
+
+        @* One scrim for the whole bar, under every menu rather than inside one: a menu's own
+           scrim would cover its neighbours' triggers, and the pointer could never reach them to
+           slide across to the next menu. *@
+        @if (_open is not null)
+        {
+            <div class="veto-app-bar-menu__scrim" aria-hidden="true"
+                 data-testid="@(TestId is null ? null : $"{TestId}-scrim")"
+                 @onclick="CloseOpenAsync"></div>
+        }
+
+        <CascadingValue Value="this" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
+    </div>
+}

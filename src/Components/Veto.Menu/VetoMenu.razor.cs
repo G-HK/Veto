@@ -57,6 +57,7 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
     private CancellationTokenSource? _hoverDelay;
     private int _activeIndex = -1;
     private int _focusRequest = NoFocusRequest;
+    private bool _hoverOpened;
 
     /// <inheritdoc />
     protected override string RootClass => "veto-menu";
@@ -170,6 +171,14 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
     [Parameter]
     public EventCallback OnClosed { get; set; }
 
+    /// <summary>
+    /// The menu bar this menu is a title of, when it sits in a <see cref="VetoAppBarMenu"/>. The
+    /// bar keeps one menu open at a time, owns the outside-click scrim, and moves between its
+    /// menus with Left and Right.
+    /// </summary>
+    [CascadingParameter]
+    private VetoAppBarMenu? Bar { get; set; }
+
     private VetoMenuContext Context => _context ??= new VetoMenuContext(this);
 
     private string TriggerId => $"{ElementId}-trigger";
@@ -178,7 +187,15 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
 
     private string? TooltipText => Tooltip ?? Label;
 
-    private bool ShowChevron => Chevron ?? (Appearance != VetoMenuAppearance.IconOnly && Label is not null);
+    // A menu bar's titles carry no chevron: the bar itself says that each one opens a menu.
+    private bool ShowChevron => Chevron ?? (Bar is null && Appearance != VetoMenuAppearance.IconOnly && Label is not null);
+
+    /// <inheritdoc />
+    protected override void OnInitialized ()
+    {
+        base.OnInitialized();
+        Bar?.Register(this);
+    }
 
     private string PanelStyle => $"min-width:{MinWidth};";
 
@@ -197,7 +214,9 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
     protected override CssBuilder StartCssClass () =>
         base.StartCssClass()
             .AddClass(Modifier(Size.ToModifier()))
-            .AddClass(Modifier(Variant.ToModifier()))
+            // Inside a menu bar the titles are flat text, whatever Variant says.
+            .AddClass(Modifier((Bar is null ? Variant : VetoVariant.Text).ToModifier()))
+            .AddClass(Modifier("in-bar"), Bar is not null)
             .AddClass(Modifier(Color.ToModifier()))
             .AddClass(Modifier(Placement.ToModifier()))
             .AddClass(Modifier(Appearance.ToModifier()))
@@ -240,6 +259,14 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
     /// </remarks>
     private async Task OnTriggerClickAsync ( MouseEventArgs args )
     {
+        // The pointer crossing onto this title opened it a moment ago (a menu bar's hover
+        // switch); the click that lands next means "this one", not "close it again".
+        if (_hoverOpened)
+        {
+            _hoverOpened = false;
+            return;
+        }
+
         var opening = !Open;
 
         await ToggleAsync();
@@ -264,6 +291,7 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
 
         Open = open;
         _activeIndex = -1;
+        _hoverOpened = false;
 
         await OpenChanged.InvokeAsync(open);
 
@@ -273,7 +301,28 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
         }
 
         StateHasChanged();
+
+        if (Bar is not null)
+        {
+            await Bar.OpenChangedAsync(this, open);
+        }
     }
+
+    /// <summary>Opens the menu with the first item focused - how a menu bar carries one menu to the next.</summary>
+    internal async Task OpenFromKeyboardAsync ()
+    {
+        await OpenAsync();
+        RequestFocus(0);
+    }
+
+    /// <summary>Opened by a menu bar because the pointer slid onto this title from an open menu.</summary>
+    internal async Task OpenFromHoverAsync ()
+    {
+        await OpenAsync();
+        _hoverOpened = Open;
+    }
+
+    private void OnTriggerFocus () => Bar?.Focused(this);
 
     /// <summary>
     /// Called by an item that was chosen. Closes the menu unless the consumer asked it to stay,
@@ -311,6 +360,14 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
                     await CloseAsync();
                 }
 
+                break;
+
+            case "ArrowLeft" when Bar is not null:
+                await Bar.MoveAsync(this, -1);
+                break;
+
+            case "ArrowRight" when Bar is not null:
+                await Bar.MoveAsync(this, 1);
                 break;
 
             case "ArrowDown":
@@ -441,6 +498,13 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
     {
         // A hover menu that opened for a touch "hover" would open and immediately be dismissed
         // by the tap that follows. Touch gets the click path instead.
+        // In a menu bar a click menu opens on hover only while another menu of the bar is open.
+        if (Bar is not null && OpenOn == VetoMenuTrigger.Click && args.PointerType != "touch")
+        {
+            await Bar.PointerEnteredAsync(this);
+            return;
+        }
+
         if (OpenOn != VetoMenuTrigger.Hover || Disabled || args.PointerType == "touch")
         {
             return;
@@ -505,7 +569,7 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
         _hoverDelay = null;
     }
 
-    private async Task FocusTriggerAsync ()
+    internal async Task FocusTriggerAsync ()
     {
         try
         {
@@ -519,5 +583,9 @@ public partial class VetoMenu : VetoComponentBase, IDisposable
     }
 
     /// <inheritdoc />
-    public void Dispose () => CancelHoverDelay();
+    public void Dispose ()
+    {
+        CancelHoverDelay();
+        Bar?.Unregister(this);
+    }
 }

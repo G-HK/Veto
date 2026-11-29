@@ -1,6 +1,6 @@
 # Veto.Menu
 
-A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider`.
+A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider` - plus `VetoContextMenu` for right-click menus and `VetoAppBarMenu` for a desktop File/Edit/View menu bar.
 
 Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
 
@@ -54,3 +54,21 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
     <VetoMenuItem Text="Rename" OnClick="Rename" />
 </VetoContextMenu>
 ```
+## Menu bars
+
+`VetoAppBarMenu` turns a row of ordinary `VetoMenu`s into a desktop menu bar: one menu open at a
+time, Left and Right between titles (carrying an open menu along), and - while a menu is open - the
+pointer sliding from title to title. Inside a bar each menu draws as a flat text title.
+
+```razor
+<VetoAppBarMenu Label="Main menu">
+    <VetoMenu Label="File" Size="VetoSize.Small">
+        <VetoMenuItem Text="Save" Shortcut="Ctrl+S" OnClick="Save" />
+    </VetoMenu>
+    <VetoMenu Label="Edit" Size="VetoSize.Small">
+        <VetoMenuItem Text="Undo" Shortcut="Ctrl+Z" OnClick="Undo" />
+    </VetoMenu>
+</VetoAppBarMenu>
+```
+
+Live demo: `/docs/components/app-bar-menu`.

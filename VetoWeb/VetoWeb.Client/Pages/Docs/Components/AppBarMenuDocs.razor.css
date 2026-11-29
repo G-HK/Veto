@@ -1,0 +1,12 @@
+/* A strip like an application's title bar, so the menu reads as one. */
+.demo-bar {
+    padding: var(--veto-space-1) var(--veto-space-2);
+    background-color: var(--veto-color-surface);
+    border: 1px solid var(--veto-color-border);
+    border-radius: var(--veto-radius-md);
+}
+
+/* Room under the bar for an open menu: the demo frame clips whatever leaves it. */
+.demo-bar-stage {
+    min-height: 15rem;
+}
