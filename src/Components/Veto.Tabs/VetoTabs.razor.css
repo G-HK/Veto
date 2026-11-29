@@ -1,0 +1,176 @@
+/* Tabs: the list, then the panel. One colour drives the open tab's marker, from the Color
+   modifier; every variant only decides how that marker is drawn.
+
+   The rule along the list and the line under the open tab are inset shadows, so they never
+   change a tab's size. Their offsets are variables: vertical flips them from the bottom edge to
+   the inline end, and every rule below serves both orientations. */
+
+.veto-tabs {
+    --veto-tabs-color: var(--veto-color-primary);
+    --veto-tabs-height: 2.25rem;
+    --veto-tabs-padding: 0 var(--veto-space-3);
+    --veto-tabs-rule: 0 -1px;
+    --veto-tabs-mark: 0 -2px;
+    --veto-tabs-tab-radius: var(--veto-radius-md) var(--veto-radius-md) 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--veto-space-3);
+    min-width: 0;
+}
+
+.veto-tabs--secondary { --veto-tabs-color: var(--veto-color-secondary); }
+.veto-tabs--success { --veto-tabs-color: var(--veto-color-success); }
+.veto-tabs--warning { --veto-tabs-color: var(--veto-color-warning); }
+.veto-tabs--danger { --veto-tabs-color: var(--veto-color-danger); }
+.veto-tabs--neutral { --veto-tabs-color: var(--veto-color-text); }
+
+.veto-tabs--xs { --veto-tabs-height: 1.75rem; --veto-tabs-padding: 0 var(--veto-space-2); font-size: var(--veto-font-size-xs); }
+.veto-tabs--sm { --veto-tabs-height: 2rem; --veto-tabs-padding: 0 var(--veto-space-2); font-size: var(--veto-font-size-sm); }
+.veto-tabs--md { font-size: var(--veto-font-size-sm); }
+.veto-tabs--lg { --veto-tabs-height: 2.75rem; --veto-tabs-padding: 0 var(--veto-space-4); font-size: var(--veto-font-size-md); }
+.veto-tabs--xl { --veto-tabs-height: 3.25rem; --veto-tabs-padding: 0 var(--veto-space-5); font-size: var(--veto-font-size-lg); }
+
+/* Vertical: the list is a column beside the panel, its rule and marks on the inline end. */
+.veto-tabs--vertical {
+    --veto-tabs-rule: -1px 0;
+    --veto-tabs-mark: -2px 0;
+    --veto-tabs-tab-radius: var(--veto-radius-md) 0 0 var(--veto-radius-md);
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.veto-tabs__list {
+    display: flex;
+    gap: var(--veto-space-1);
+    min-width: 0;
+}
+
+/* Too many tabs for the width scroll sideways rather than wrapping onto a second row. A scroll
+   box clips what it holds, so the padding - taken back by the margin - is room for the 4px
+   focus ring, which would otherwise lose its top edge. */
+.veto-tabs--horizontal .veto-tabs__list {
+    padding: 4px 4px 0;
+    margin: -4px -4px 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.veto-tabs--vertical .veto-tabs__list {
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.veto-tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--veto-space-2);
+    flex-shrink: 0;
+    min-height: var(--veto-tabs-height);
+    padding: var(--veto-tabs-padding);
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--veto-color-text-muted);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--veto-radius-md);
+    cursor: pointer;
+    transition: color var(--veto-transition), background-color var(--veto-transition), border-color var(--veto-transition);
+}
+
+.veto-tabs__tab:hover:not(:disabled) {
+    color: var(--veto-color-text);
+}
+
+.veto-tabs__tab:active:not(:disabled) {
+    color: var(--veto-tabs-color);
+}
+
+.veto-tabs__tab:disabled {
+    color: var(--veto-color-text-disabled);
+    cursor: not-allowed;
+}
+
+.veto-tabs__tab--active {
+    color: var(--veto-tabs-color);
+}
+
+/* Underlined and Outlined share the rule along the list and the squared-off inner corners. */
+.veto-tabs--underlined .veto-tabs__list,
+.veto-tabs--outlined .veto-tabs__list {
+    gap: 0;
+    box-shadow: inset var(--veto-tabs-rule) 0 var(--veto-color-border);
+}
+
+.veto-tabs--underlined .veto-tabs__tab,
+.veto-tabs--outlined .veto-tabs__tab {
+    border-radius: var(--veto-tabs-tab-radius);
+}
+
+/* Underlined: a thicker line under the hovered tab, and in the tabs' colour under the open one. */
+.veto-tabs--underlined .veto-tabs__tab:hover:not(:disabled) {
+    box-shadow: inset var(--veto-tabs-mark) 0 var(--veto-color-border-strong);
+}
+
+.veto-tabs--underlined .veto-tabs__tab--active,
+.veto-tabs--underlined .veto-tabs__tab--active:hover:not(:disabled) {
+    box-shadow: inset var(--veto-tabs-mark) 0 var(--veto-tabs-color);
+}
+
+/* Filled, Soft and Outlined lift a hovered tab onto the raised surface. */
+.veto-tabs--filled .veto-tabs__tab:hover:not(:disabled),
+.veto-tabs--soft .veto-tabs__tab:hover:not(:disabled),
+.veto-tabs--outlined .veto-tabs__tab:hover:not(:disabled) {
+    background-color: var(--veto-color-surface-raised);
+}
+
+/* Filled and Soft: pills, the open one solid or tinted. */
+.veto-tabs--filled .veto-tabs__tab--active,
+.veto-tabs--filled .veto-tabs__tab--active:hover:not(:disabled) {
+    color: var(--veto-color-primary-contrast);
+    background-color: var(--veto-tabs-color);
+}
+
+.veto-tabs--soft .veto-tabs__tab--active,
+.veto-tabs--soft .veto-tabs__tab--active:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--veto-tabs-color) 14%, transparent);
+}
+
+/* Outlined: folder tabs. The open one is boxed on three sides, its fourth painted the surface
+   colour over the list's rule, so it reads as joined to the panel. */
+.veto-tabs--outlined .veto-tabs__tab--active,
+.veto-tabs--outlined .veto-tabs__tab--active:hover:not(:disabled) {
+    background-color: var(--veto-color-surface);
+    border-color: var(--veto-color-border);
+    border-bottom-color: var(--veto-color-surface);
+}
+
+.veto-tabs--outlined.veto-tabs--vertical .veto-tabs__tab--active,
+.veto-tabs--outlined.veto-tabs--vertical .veto-tabs__tab--active:hover:not(:disabled) {
+    border-bottom-color: var(--veto-color-border);
+    border-inline-end-color: var(--veto-color-surface);
+}
+
+/* Last, so the ring wins over every variant's marker while the keyboard is on a tab. */
+.veto-tabs__tab:focus-visible,
+.veto-tabs--underlined .veto-tabs__tab:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-focus-ring);
+}
+
+.veto-tabs__panel {
+    flex: 1;
+    min-width: 0;
+}
+
+.veto-tabs__panel:focus-visible {
+    outline: none;
+    border-radius: var(--veto-radius-sm);
+    box-shadow: var(--veto-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .veto-tabs__tab {
+        transition: none;
+    }
+}

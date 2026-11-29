@@ -1,0 +1,60 @@
+@namespace Veto.Components.Tabs
+@inherits VetoComponentBase
+
+@* The VetoTab children render nothing; inside the cascade they register, and the list and
+   panels below are drawn from what they registered. *@
+<CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+
+@if (Visible)
+{
+    var open = ActiveTab;
+
+    <div @attributes="InnerAttributes"
+         id="@ElementId"
+         class="@CssClass"
+         style="@CssStyle"
+         data-testid="@TestId">
+        @* Arrows, Home and End move between tabs; they must not scroll the page as well. A plain
+           handler, because Blazor can only cancel every key or none - and cancelling Tab would
+           trap the focus. *@
+        <div class="veto-tabs__list" role="tablist" aria-label="@Label"
+             aria-orientation="@(IsVertical ? "vertical" : "horizontal")" data-testid="@Part("list")"
+             onkeydown="if(event.target.getAttribute('role')==='tab'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))event.preventDefault()">
+            @for (var i = 0; i < _tabs.Count; i++)
+            {
+                var tab = _tabs[i];
+                var isOpen = tab == open;
+                @* One Tab stop for the whole list: the open tab. The arrows reach the rest. *@
+                <button type="button" role="tab" id="@TabId(i)" class="@TabCss(isOpen)"
+                        aria-selected="@(isOpen ? "true" : "false")" aria-controls="@PanelId(i)"
+                        tabindex="@(isOpen ? 0 : -1)" disabled="@tab.Disabled"
+                        @ref="_buttons[tab]"
+                        @onclick="() => ActivateAsync(tab)" @onkeydown="e => OnKeyDownAsync(e, tab)"
+                        data-testid="@Part($"tab-{KeyOf(tab)}")">
+                    @if (!string.IsNullOrEmpty(tab.Icon))
+                    {
+                        <VetoIcon Icon="@tab.Icon" Size="VetoIconSize.Inherit" />
+                    }
+                    <span class="veto-tabs__label">@tab.Title</span>
+                </button>
+            }
+        </div>
+
+        @for (var i = 0; i < _tabs.Count; i++)
+        {
+            var tab = _tabs[i];
+            var key = KeyOf(tab);
+            var isOpen = tab == open;
+
+            if (RendersPanel(key, isOpen))
+            {
+                @* Keyed, so a kept panel keeps its DOM - and its state - when tabs move. *@
+                <div @key="key" role="tabpanel" id="@PanelId(i)" class="veto-tabs__panel"
+                     aria-labelledby="@TabId(i)" tabindex="0" hidden="@(!isOpen)"
+                     data-testid="@Part($"panel-{key}")">
+                    @tab.ChildContent
+                </div>
+            }
+        }
+    </div>
+}
