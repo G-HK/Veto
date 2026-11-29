@@ -1,12 +1,24 @@
-/* A strip like an application's title bar, so the menu reads as one. */
-.demo-bar {
-    padding: var(--veto-space-1) var(--veto-space-2);
-    background-color: var(--veto-color-surface);
-    border: 1px solid var(--veto-color-border);
-    border-radius: var(--veto-radius-md);
-}
-
 /* Room under the bar for an open menu: the demo frame clips whatever leaves it. */
 .demo-bar-stage {
     min-height: 15rem;
+}
+
+/* One labelled row per bar; the bottom padding leaves the last row's menu room to open. */
+.demo-appearance {
+    display: flex;
+    flex-direction: column;
+    gap: var(--veto-space-3);
+    padding-bottom: 6rem;
+}
+
+.demo-row {
+    display: flex;
+    align-items: center;
+    gap: var(--veto-space-3);
+}
+
+.demo-row-label {
+    flex: 0 0 6rem;
+    font-size: var(--veto-font-size-sm);
+    color: var(--veto-color-text-muted);
 }

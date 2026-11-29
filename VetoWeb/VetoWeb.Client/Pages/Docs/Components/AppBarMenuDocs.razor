@@ -14,8 +14,7 @@
                Code="@BasicCode">
         <div class="demo-bar-stage">
         <VetoStack Gap="VetoSpacing.Medium">
-            <div class="demo-bar">
-                <VetoAppBarMenu TestId="bar" Label="Main menu">
+                <VetoAppBarMenu TestId="bar" Label="Main menu" Variant="VetoVariant.Outlined">
                     <VetoMenu TestId="file" Label="File" Size="VetoSize.Small">
                         <VetoMenuItem Text="New" Shortcut="Ctrl+N" TestId="file-new" OnClick='() => Record("New")' />
                         <VetoMenuItem Text="Open…" Shortcut="Ctrl+O" TestId="file-open" OnClick='() => Record("Open")' />
@@ -42,7 +41,6 @@
                         <VetoMenuItem Text="About" TestId="help-about" OnClick='() => Record("About")' />
                     </VetoMenu>
                 </VetoAppBarMenu>
-            </div>
             <span class="demo-value">Last command: <strong data-testid="bar-value">@(_last ?? "none")</strong></span>
         </VetoStack>
         </div>
@@ -53,8 +51,7 @@
                Description="HoverSwitch=&quot;false&quot; leaves every menu to its own click: moving the pointer onto another title while a menu is open does nothing."
                Code="@NoHoverCode">
         <div class="demo-bar-stage">
-        <div class="demo-bar">
-            <VetoAppBarMenu TestId="click-bar" Label="Editor menu" HoverSwitch="false">
+            <VetoAppBarMenu TestId="click-bar" Label="Editor menu" HoverSwitch="false" Variant="VetoVariant.Outlined">
                 <VetoMenu TestId="click-file" Label="File" Size="VetoSize.Small">
                     <VetoMenuItem Text="Save" Shortcut="Ctrl+S" />
                 </VetoMenu>
@@ -63,6 +60,60 @@
                 </VetoMenu>
             </VetoAppBarMenu>
         </div>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-appearance"
+               Title="Surface, alignment and plain titles"
+               Description="Variant sets the bar's own surface: Text - the default - has no border and no background, so the bar blends into an app bar or a toolbar of yours; Outlined, Filled and Elevated give it a border, a background or a shadow. Align places the titles at the start, centre or end, or Stretch shares the width between them. TitleBackground=&quot;false&quot; drops the shade behind a hovered or open title, leaving only its colour to change."
+               Code="@AppearanceCode">
+        <div class="demo-appearance">
+            @foreach (var variant in BarVariants)
+            {
+                <div class="demo-row">
+                    <span class="demo-row-label">@variant</span>
+                    <VetoAppBarMenu TestId="@($"variant-{variant.ToString().ToLowerInvariant()}")" Variant="variant" Label="@($"{variant} bar")">
+                        @SmallMenus
+                    </VetoAppBarMenu>
+                </div>
+            }
+            @foreach (var align in BarAligns)
+            {
+                <div class="demo-row">
+                    <span class="demo-row-label">@align</span>
+                    <VetoAppBarMenu TestId="@($"align-{align.ToString().ToLowerInvariant()}")" Variant="VetoVariant.Outlined" Align="align" Label="@($"{align} bar")">
+                        @SmallMenus
+                    </VetoAppBarMenu>
+                </div>
+            }
+            <div class="demo-row">
+                <span class="demo-row-label">Plain titles</span>
+                <VetoAppBarMenu TestId="plain" TitleBackground="false" Label="Plain bar">
+                    @SmallMenus
+                </VetoAppBarMenu>
+            </div>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-split"
+               Title="Split into two groups"
+               Description="A VetoAppBarMenuSpacer between two menus pushes the ones after it to the far end - Help and About on the right. Render it conditionally to switch between one group and two. The keyboard still walks every title in order, straight across the gap."
+               Code="@SplitCode">
+        <div class="demo-bar-stage">
+            <VetoStack Gap="VetoSpacing.Medium" Align="VetoAlign.Start">
+                <VetoAppBarMenu TestId="split" Variant="VetoVariant.Outlined" Label="Split menu">
+                    <VetoMenu TestId="split-file" Label="File" Size="VetoSize.Small"><VetoMenuItem Text="Save" Shortcut="Ctrl+S" /></VetoMenu>
+                    <VetoMenu TestId="split-edit" Label="Edit" Size="VetoSize.Small"><VetoMenuItem Text="Undo" Shortcut="Ctrl+Z" /></VetoMenu>
+                    <VetoMenu TestId="split-view" Label="View" Size="VetoSize.Small"><VetoMenuItem Text="Zoom in" /></VetoMenu>
+                    @if (_split)
+                    {
+                        <VetoAppBarMenuSpacer TestId="split-spacer" />
+                    }
+                    <VetoMenu TestId="split-help" Label="Help" Size="VetoSize.Small" Placement="VetoMenuPlacement.BottomEnd"><VetoMenuItem Text="Documentation" /></VetoMenu>
+                    <VetoMenu TestId="split-about" Label="About" Size="VetoSize.Small" Placement="VetoMenuPlacement.BottomEnd"><VetoMenuItem Text="Version 2.0" /></VetoMenu>
+                </VetoAppBarMenu>
+                <VetoButton Variant="VetoVariant.Outlined" Size="VetoSize.Small" TestId="split-toggle"
+                            OnClick="() => _split = !_split">@(_split ? "Make it one group" : "Split it again")</VetoButton>
+            </VetoStack>
         </div>
     </DemoBlock>
 
@@ -73,18 +124,36 @@
     private string? _last;
     private bool _statusBar = true;
     private bool _wordWrap;
+    private bool _split = true;
 
     private void Record ( string command ) => _last = command;
+
+    private static readonly VetoVariant[] BarVariants =
+        [VetoVariant.Text, VetoVariant.Outlined, VetoVariant.Filled, VetoVariant.Elevated];
+
+    private static readonly VetoAlign[] BarAligns =
+        [VetoAlign.Start, VetoAlign.Center, VetoAlign.End, VetoAlign.Stretch];
+
+    private static readonly RenderFragment SmallMenus =
+        @<text>
+            <VetoMenu Label="File" Size="VetoSize.Small"><VetoMenuItem Text="Save" Shortcut="Ctrl+S" /></VetoMenu>
+            <VetoMenu Label="Edit" Size="VetoSize.Small"><VetoMenuItem Text="Undo" Shortcut="Ctrl+Z" /></VetoMenu>
+            <VetoMenu Label="View" Size="VetoSize.Small"><VetoMenuItem Text="Zoom in" Shortcut="Ctrl++" /></VetoMenu>
+        </text>;
 
     private static readonly ParameterTable.Row[] Parameters =
     [
         new("ChildContent", "RenderFragment?", "null", "The VetoMenus, left to right. Inside a bar they draw as flat text titles."),
         new("Label", "string?", "null", "The bar's accessible name."),
         new("HoverSwitch", "bool", "true", "While a menu is open, moving onto another title opens that one."),
+        new("Variant", "VetoVariant", "Text", "The bar's surface: Text (none - blends in), Outlined, Filled or Elevated."),
+        new("Align", "VetoAlign", "Start", "Start, Center, End, or Stretch to share the width. Not Start: the bar takes the full width."),
+        new("TitleBackground", "bool", "true", "Shade a hovered or open title. False: titles only change colour."),
+        new("VetoAppBarMenuSpacer", "component", "—", "Placed between menus, pushes the ones after it to the far end. Render it conditionally for one group or two."),
     ];
 
     private const string BasicCode = """
-        <VetoAppBarMenu Label="Main menu">
+        <VetoAppBarMenu Label="Main menu" Variant="VetoVariant.Outlined">
             <VetoMenu Label="File" Size="VetoSize.Small">
                 <VetoMenuItem Text="New" Shortcut="Ctrl+N" OnClick="New" />
                 <VetoMenuItem Text="Save" Shortcut="Ctrl+S" OnClick="Save" />
@@ -102,8 +171,39 @@
         </VetoAppBarMenu>
         """;
 
+    private const string AppearanceCode = """
+        @* No border, no background: blends into whatever holds it. *@
+        <VetoAppBarMenu>…</VetoAppBarMenu>
+
+        <VetoAppBarMenu Variant="VetoVariant.Outlined">…</VetoAppBarMenu>
+        <VetoAppBarMenu Variant="VetoVariant.Filled">…</VetoAppBarMenu>
+        <VetoAppBarMenu Variant="VetoVariant.Elevated">…</VetoAppBarMenu>
+
+        <VetoAppBarMenu Align="VetoAlign.Center">…</VetoAppBarMenu>
+        <VetoAppBarMenu Align="VetoAlign.End">…</VetoAppBarMenu>
+        <VetoAppBarMenu Align="VetoAlign.Stretch">…</VetoAppBarMenu>
+
+        @* Titles change colour only - no shade behind them. *@
+        <VetoAppBarMenu TitleBackground="false">…</VetoAppBarMenu>
+        """;
+
+    private const string SplitCode = """
+        <VetoAppBarMenu Variant="VetoVariant.Outlined" Label="Split menu">
+            <VetoMenu Label="File">…</VetoMenu>
+            <VetoMenu Label="Edit">…</VetoMenu>
+            <VetoMenu Label="View">…</VetoMenu>
+            @if (_split)
+            {
+                <VetoAppBarMenuSpacer />
+            }
+            @* Opening to the left keeps an end menu's panel inside the window. *@
+            <VetoMenu Label="Help" Placement="VetoMenuPlacement.BottomEnd">…</VetoMenu>
+            <VetoMenu Label="About" Placement="VetoMenuPlacement.BottomEnd">…</VetoMenu>
+        </VetoAppBarMenu>
+        """;
+
     private const string NoHoverCode = """
-        <VetoAppBarMenu Label="Editor menu" HoverSwitch="false">
+        <VetoAppBarMenu Label="Editor menu" HoverSwitch="false" Variant="VetoVariant.Outlined">
             <VetoMenu Label="File">…</VetoMenu>
             <VetoMenu Label="Edit">…</VetoMenu>
         </VetoAppBarMenu>

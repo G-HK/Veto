@@ -1,6 +1,6 @@
 # Veto.Menu
 
-A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider`.
+A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider` - plus `VetoContextMenu` for right-click menus and `VetoAppBarMenu` for a desktop File/Edit/View menu bar.
 
 Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
 
@@ -54,8 +54,50 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
     <VetoMenuItem Text="Rename" OnClick="Rename" />
 </VetoContextMenu>
 ```
+## Menu bars
+
+`VetoAppBarMenu` turns a row of ordinary `VetoMenu`s into a desktop menu bar: one menu open at a
+time, Left and Right between titles (carrying an open menu along), and - while a menu is open - the
+pointer sliding from title to title. Inside a bar each menu draws as a flat text title.
+
+```razor
+<VetoAppBarMenu Label="Main menu">
+    <VetoMenu Label="File" Size="VetoSize.Small">
+        <VetoMenuItem Text="Save" Shortcut="Ctrl+S" OnClick="Save" />
+    </VetoMenu>
+    <VetoMenu Label="Edit" Size="VetoSize.Small">
+        <VetoMenuItem Text="Undo" Shortcut="Ctrl+Z" OnClick="Undo" />
+    </VetoMenu>
+    <VetoAppBarMenuSpacer />  @* everything after it sits at the far end *@
+    <VetoMenu Label="Help" Size="VetoSize.Small" Placement="VetoMenuPlacement.BottomEnd">…</VetoMenu>
+</VetoAppBarMenu>
+```
+
+- `Variant`: `Text` (default) has no border and no background, so the bar blends into whatever
+  holds it; `Outlined`, `Filled` and `Elevated` give it a border, a background or a shadow.
+- `Align`: `Start` (default), `Center`, `End`, or `Stretch` to share the width between titles.
+- `TitleBackground="false"`: no shade behind a hovered or open title, only its colour changes.
+- `VetoAppBarMenuSpacer`: splits the bar into a start group and an end group. Render it
+  conditionally for one group or two.
+
+Live demo: `/docs/components/app-bar-menu`.
 
 ## API reference
+
+### VetoAppBarMenu
+
+A horizontal menu bar - the desktop File / Edit / View row. Its children are ordinary `VetoMenu`s, which inside a bar draw as flat text buttons and behave as one bar.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The `VetoMenu`s, left to right. |
+| `Label` | `string?` |  | The bar's accessible name, for a page with more than one menu bar. |
+| `HoverSwitch` | `bool` | `true` | While one menu is open, moving the pointer onto another menu's title opens that one. Off leaves every menu to its own click. |
+| `Variant` | `VetoVariant` | `VetoVariant.Text` | The bar's own surface. `Text` - the default - has no border and no background, so the bar blends into whatever it sits in, an app bar say. `Outlined` draws a border, `Filled` a raised background and `Elevated` a shadow. Any other variant draws as Text. |
+| `Align` | `VetoAlign` | `VetoAlign.Start` | Where the titles sit: `Start` (the default), `Center` or `End`, or `Stretch` to share the width between them. Anything but Start makes the bar take the full width it is given, so there is room to move into. |
+| `TitleBackground` | `bool` | `true` | Shades a title under the pointer, and the open one. Off leaves the titles as plain text that only change colour, for a bar that should stay out of the way. |
 
 ### VetoContextMenu
 

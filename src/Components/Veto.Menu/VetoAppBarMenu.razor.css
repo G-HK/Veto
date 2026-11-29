@@ -19,3 +19,67 @@
 .veto-app-bar-menu:has(> .veto-app-bar-menu__scrim) {
     z-index: 1300;
 }
+/* Variant: the bar's own surface. Text, the default, has none - it blends into what holds it. */
+.veto-app-bar-menu--outlined,
+.veto-app-bar-menu--filled,
+.veto-app-bar-menu--elevated {
+    padding: var(--veto-space-1);
+    border-radius: var(--veto-radius-md);
+}
+
+.veto-app-bar-menu--outlined {
+    background-color: var(--veto-color-surface);
+    border: 1px solid var(--veto-color-border);
+}
+
+.veto-app-bar-menu--filled {
+    background-color: var(--veto-color-surface-raised);
+}
+
+.veto-app-bar-menu--elevated {
+    background-color: var(--veto-color-surface);
+    box-shadow: var(--veto-shadow-md);
+}
+
+/* Align: anything but Start takes the full width it is given, so the titles have room to move. */
+.veto-app-bar-menu--center,
+.veto-app-bar-menu--end,
+.veto-app-bar-menu--stretch {
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+}
+
+.veto-app-bar-menu--center { justify-content: center; }
+.veto-app-bar-menu--end { justify-content: flex-end; }
+
+/* Stretch shares the width: each menu grows, its title centred in its share. The rules' subjects
+   are the menus' own elements, so they go through ::deep. */
+.veto-app-bar-menu--stretch ::deep .veto-menu {
+    flex: 1 1 0;
+}
+
+.veto-app-bar-menu--stretch ::deep .veto-menu__trigger {
+    width: 100%;
+    justify-content: center;
+}
+
+/* Plain titles: no shade under the pointer or behind the open one - only the colour changes.
+   Written one class heavier than VetoMenu's own hover and open rules, so it wins whichever
+   stylesheet the bundle puts last. */
+.veto-app-bar-menu--plain-titles ::deep .veto-menu.veto-menu--in-bar .veto-menu__trigger:not(:disabled) {
+    background: none;
+}
+
+.veto-app-bar-menu--plain-titles ::deep .veto-menu.veto-menu--in-bar .veto-menu__trigger:hover:not(:disabled),
+.veto-app-bar-menu--plain-titles ::deep .veto-menu.veto-menu--in-bar.veto-menu--open .veto-menu__trigger:not(:disabled) {
+    color: var(--veto-color-primary);
+}
+
+/* A spacer splits the bar into a start group and an end group, which needs the full width to
+   have anything to split. (:has survives the scoped-CSS rewrite intact.) */
+.veto-app-bar-menu:has(> .veto-app-bar-menu-spacer) {
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+}
