@@ -45,6 +45,7 @@ Facts an agent gets wrong without being told:
 - [Veto.Slider](https://veto.blackpanda.be/llms/Veto.Slider.md): A slider for any numeric type, with marks, snapping and an optional second thumb for ranges.
 - [Veto.Switch](https://veto.blackpanda.be/llms/Veto.Switch.md): A toggle switch. It is two-state on a `bool` and three-state on a `bool?`.
 - [Veto.Table](https://veto.blackpanda.be/llms/Veto.Table.md): A templated table: you supply the header, a row template and an optional footer.
+- [Veto.Tabs](https://veto.blackpanda.be/llms/Veto.Tabs.md): `VetoTabs` and `VetoTab`: a tab list and its panels, with arrow-key navigation, lazy panels, and underlined, pill or folder styles, across the page or down its side.
 - [Veto.TerminalBox](https://veto.blackpanda.be/llms/Veto.TerminalBox.md): A terminal window for landing pages and installation guides, with an optional typing animation and a copy button that leaves out the prompt. It only displays text and runs nothing.
 - [Veto.TextBox](https://veto.blackpanda.be/llms/Veto.TextBox.md): A text input with a label, helper text and validation, bound to any type that can be parsed from text.
 - [Veto.Tilt](https://veto.blackpanda.be/llms/Veto.Tilt.md): A wrapper that tilts its content in 3D toward the pointer on hover.
