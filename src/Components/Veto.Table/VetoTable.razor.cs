@@ -15,7 +15,8 @@ namespace Veto.Components.Table;
 /// <remarks>
 /// Rows come from <c>Items</c>, from <c>AsyncItems</c> - a stream read only as far as the
 /// current page or scroll position needs - or from <c>ItemsProvider</c>, which fetches only the
-/// rows in view. Sorting and selection are still outstanding - see <c>docs/Roadmap.md</c>.
+/// rows in view. Put <see cref="VetoTableSortHeader{TItem}"/> cells in <c>HeaderTemplate</c> to
+/// sort, and set <c>Selection</c> to add a selection column.
 /// </remarks>
 /// <typeparam name="TItem">The type of the items being listed.</typeparam>
 public partial class VetoTable<TItem> : VetoDataComponentBase<TItem>
@@ -288,6 +289,10 @@ public partial class VetoTable<TItem> : VetoDataComponentBase<TItem>
         }
     }
 
+    /// <summary>Digits in the highest page number, so every page slot can be sized for it.</summary>
+    private int PageDigits =>
+        (PageCount ?? Math.Max(1, (Rows.Count + _pageSize - 1) / _pageSize)).ToString(CultureInfo.InvariantCulture).Length;
+
     /// <summary>
     /// The page numbers to offer, from 0, with null for a gap: the first and last page, and the
     /// pages either side of the current one - 1 … 4 5 6 … 100. Always seven slots once there are
@@ -295,9 +300,6 @@ public partial class VetoTable<TItem> : VetoDataComponentBase<TItem>
     /// pager never changes width and Next stays under the pointer while someone clicks through.
     /// While a stream has not ended, the pages read so far and a gap.
     /// </summary>
-    /// <summary>Digits in the highest page number, so every page slot can be sized for it.</summary>
-    private int PageDigits => (PageCount ?? Math.Max(1, (Rows.Count + _pageSize - 1) / _pageSize)).ToString(CultureInfo.InvariantCulture).Length;
-
     private List<int?> PageWindow
     {
         get

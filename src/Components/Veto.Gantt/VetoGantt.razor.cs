@@ -1638,6 +1638,10 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
     public void HideTooltip ()
     {
         _hoveredId = null;
+
+        // Public, so it can be called through @ref outside any event handler - nothing else
+        // would re-render then.
+        StateHasChanged();
     }
 
     /// <summary>The item the templated tooltip belongs to, and the row it is drawn on.</summary>
@@ -1861,6 +1865,9 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
             _pagedDays += back;
             Rebuild();
             _centreNowPending = true;
+
+            // The centring happens after the next render; called through @ref there would be none.
+            StateHasChanged();
 
             await OnRangeChanged.InvokeAsync(new VetoGanttRange(Timeline.Start, Timeline.End));
             return;
@@ -2226,6 +2233,9 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
     {
         _overrides.Clear();
         Rebuild();
+
+        // Show the restored dates now, before the store is cleared, and outside an event handler too.
+        StateHasChanged();
 
         if (PersistKey is null || _storeModule is null)
         {
