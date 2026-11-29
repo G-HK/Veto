@@ -2420,7 +2420,7 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 # Veto.Menu
 
-A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider`.
+A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider` - plus `VetoContextMenu` for right-click menus and `VetoAppBarMenu` for a desktop File/Edit/View menu bar.
 
 Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
 
@@ -2474,8 +2474,38 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
     <VetoMenuItem Text="Rename" OnClick="Rename" />
 </VetoContextMenu>
 ```
+## Menu bars
+
+`VetoAppBarMenu` turns a row of ordinary `VetoMenu`s into a desktop menu bar: one menu open at a
+time, Left and Right between titles (carrying an open menu along), and - while a menu is open - the
+pointer sliding from title to title. Inside a bar each menu draws as a flat text title.
+
+```razor
+<VetoAppBarMenu Label="Main menu">
+    <VetoMenu Label="File" Size="VetoSize.Small">
+        <VetoMenuItem Text="Save" Shortcut="Ctrl+S" OnClick="Save" />
+    </VetoMenu>
+    <VetoMenu Label="Edit" Size="VetoSize.Small">
+        <VetoMenuItem Text="Undo" Shortcut="Ctrl+Z" OnClick="Undo" />
+    </VetoMenu>
+</VetoAppBarMenu>
+```
+
+Live demo: `/docs/components/app-bar-menu`.
 
 ## API reference
+
+### VetoAppBarMenu
+
+A horizontal menu bar - the desktop File / Edit / View row. Its children are ordinary `VetoMenu`s, which inside a bar draw as flat text buttons and behave as one bar.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The `VetoMenu`s, left to right. |
+| `Label` | `string?` |  | The bar's accessible name, for a page with more than one menu bar. |
+| `HoverSwitch` | `bool` | `true` | While one menu is open, moving the pointer onto another menu's title opens that one. Off leaves every menu to its own click. |
 
 ### VetoContextMenu
 
@@ -3436,3 +3466,4 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `CloseLabel` | `string` | `"Dismiss"` | The accessible name of a toast's close button. |
 
 ---
+

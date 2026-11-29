@@ -39,7 +39,7 @@ Facts an agent gets wrong without being told:
 - [Veto.Layouts.DocsLayout](https://veto.blackpanda.be/llms/Veto.Layouts.DocsLayout.md): A ready-made documentation page: an app bar, a navigation drawer, the page and an optional table of contents.
 - [Veto.Layouts.Shell](https://veto.blackpanda.be/llms/Veto.Layouts.Shell.md): The app shell to compose your own layout from: `VetoLayout`, `VetoAppBar`, `VetoDrawer` (persistent, temporary, mini or responsive), `VetoMainContent` and `VetoFooter`.
 - [Veto.MagicTextBox](https://veto.blackpanda.be/llms/Veto.MagicTextBox.md): A multi-line text box that holds a fixed height and offers to expand when the text outruns it. It has corner slots and a copy button.
-- [Veto.Menu](https://veto.blackpanda.be/llms/Veto.Menu.md): A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider`.
+- [Veto.Menu](https://veto.blackpanda.be/llms/Veto.Menu.md): A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider` - plus `VetoContextMenu` for right-click menus and `VetoAppBarMenu` for a desktop File/Edit/View menu bar.
 - [Veto.Navigation](https://veto.blackpanda.be/llms/Veto.Navigation.md): `VetoLink` (active-route aware), `VetoNavMenu` (driven by a list of `VetoNavEntry`, with groups and badges) and `VetoBreadcrumbs`.
 - [Veto.Rating](https://veto.blackpanda.be/llms/Veto.Rating.md): A star rating input that works with any icon, supports half values and binds to any numeric type.
 - [Veto.Slider](https://veto.blackpanda.be/llms/Veto.Slider.md): A slider for any numeric type, with marks, snapping and an optional second thumb for ranges.
