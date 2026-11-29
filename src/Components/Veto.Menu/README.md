@@ -68,7 +68,16 @@ pointer sliding from title to title. Inside a bar each menu draws as a flat text
     <VetoMenu Label="Edit" Size="VetoSize.Small">
         <VetoMenuItem Text="Undo" Shortcut="Ctrl+Z" OnClick="Undo" />
     </VetoMenu>
+    <VetoAppBarMenuSpacer />  @* everything after it sits at the far end *@
+    <VetoMenu Label="Help" Size="VetoSize.Small" Placement="VetoMenuPlacement.BottomEnd">…</VetoMenu>
 </VetoAppBarMenu>
 ```
+
+- `Variant`: `Text` (default) has no border and no background, so the bar blends into whatever
+  holds it; `Outlined`, `Filled` and `Elevated` give it a border, a background or a shadow.
+- `Align`: `Start` (default), `Center`, `End`, or `Stretch` to share the width between titles.
+- `TitleBackground="false"`: no shade behind a hovered or open title, only its colour changes.
+- `VetoAppBarMenuSpacer`: splits the bar into a start group and an end group. Render it
+  conditionally for one group or two.
 
 Live demo: `/docs/components/app-bar-menu`.

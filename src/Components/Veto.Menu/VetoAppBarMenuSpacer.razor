@@ -1,0 +1,10 @@
+@namespace Veto.Components.Menu
+@inherits Veto.Core.VetoComponentBase
+
+@* Takes the free space between two groups of titles. Not a menu: the keyboard walks straight
+   past it from the last title before to the first title after. *@
+@if (Visible)
+{
+    <span @attributes="InnerAttributes" id="@ElementId" class="@CssClass" style="@CssStyle"
+          role="none" data-testid="@TestId"></span>
+}

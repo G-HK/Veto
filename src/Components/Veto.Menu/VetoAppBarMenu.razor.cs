@@ -53,6 +53,43 @@ public partial class VetoAppBarMenu : VetoComponentBase
     [Parameter]
     public bool HoverSwitch { get; set; } = true;
 
+    /// <summary>
+    /// The bar's own surface. <see cref="VetoVariant.Text"/> - the default - has no border and
+    /// no background, so the bar blends into whatever it sits in, an app bar say.
+    /// <see cref="VetoVariant.Outlined"/> draws a border, <see cref="VetoVariant.Filled"/> a
+    /// raised background and <see cref="VetoVariant.Elevated"/> a shadow. Any other variant
+    /// draws as Text.
+    /// </summary>
+    [Parameter]
+    public VetoVariant Variant { get; set; } = VetoVariant.Text;
+
+    /// <summary>
+    /// Where the titles sit: <see cref="VetoAlign.Start"/> (the default),
+    /// <see cref="VetoAlign.Center"/> or <see cref="VetoAlign.End"/>, or
+    /// <see cref="VetoAlign.Stretch"/> to share the width between them. Anything but Start makes
+    /// the bar take the full width it is given, so there is room to move into.
+    /// </summary>
+    [Parameter]
+    public VetoAlign Align { get; set; } = VetoAlign.Start;
+
+    /// <summary>
+    /// Shades a title under the pointer, and the open one. Off leaves the titles as plain text
+    /// that only change colour, for a bar that should stay out of the way.
+    /// </summary>
+    [Parameter]
+    public bool TitleBackground { get; set; } = true;
+
+    /// <inheritdoc />
+    protected override CssBuilder StartCssClass () =>
+        base.StartCssClass()
+            .AddClass(Modifier(Variant is VetoVariant.Outlined or VetoVariant.Filled or VetoVariant.Elevated
+                ? Variant.ToModifier()
+                : "text"))
+            .AddClass(Modifier(Align is VetoAlign.Center or VetoAlign.End or VetoAlign.Stretch
+                ? Align.ToModifier()
+                : "start"))
+            .AddClass(Modifier("plain-titles"), !TitleBackground);
+
     internal void Register ( VetoMenu menu ) => _menus.Add(menu);
 
     internal void Unregister ( VetoMenu menu )
