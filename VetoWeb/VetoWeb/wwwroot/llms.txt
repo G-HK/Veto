@@ -1,0 +1,57 @@
+# Veto
+
+> Veto is a Blazor component library (WebAssembly, Server, or Blazor Web App) with no third-party
+> dependencies. Every component ships as its own NuGet package; the `Veto` package references them all.
+
+Facts an agent gets wrong without being told:
+
+- Install everything with `dotnet add package Veto`, or one component's package (for example `Veto.Buttons`).
+- Link the stylesheet once in `<head>`: `<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />`.
+- Add `@using Veto.Core` plus each package's namespace (`Veto.Components.<Name>`) to `_Imports.razor`. Each package page below lists its namespaces.
+- Sizing, spacing and position parameters shared by every component are prefixed `Root` (`RootWidth`, `RootPadding`, `RootZIndex`, ...). There is no plain `Width`/`Padding` on most components; those names belong to specific components only.
+- Every component accepts `Class`, `Style`, `Id`, `TestId`, `Visible` and arbitrary extra HTML attributes.
+- Colours, sizes and variants are enums: `VetoColor`, `VetoSize`, `VetoVariant`. Icons are string constants on `VetoIcons`.
+
+## Packages
+
+- [Veto.Core](https://veto.blackpanda.be/llms/Veto.Core.md): The foundation every Veto component is built on: `VetoComponentBase` and `VetoInputBase<T>`, the CSS and style builders, the shared enums (`VetoColor`, `VetoVariant`, `VetoSpacing`, …) and the design tokens stylesheet.
+- [Veto.Theming](https://veto.blackpanda.be/llms/Veto.Theming.md): Light, dark and system themes for Veto: `VetoThemeProvider`, the `IVetoThemeService` behind it, and `VetoThemeToggle`. The chosen theme is remembered and applied before first paint, so the page does not flash.
+- [Veto.BlinkText](https://veto.blackpanda.be/llms/Veto.BlinkText.md): Reveals text a character at a time behind a blinking caret. Changing `Text` restarts the reveal.
+- [Veto.Buttons](https://veto.blackpanda.be/llms/Veto.Buttons.md): `VetoButton`, `VetoIconButton`, `VetoButtonGroup` and `VetoButtonReveal`: filled, outlined and text variants, icon-only buttons with an accessible label, grouped buttons and toolbars, and a button that reveals more actions.
+- [Veto.Code](https://veto.blackpanda.be/llms/Veto.Code.md): A syntax-highlighted code block with a copy button.
+- [Veto.Cron](https://veto.blackpanda.be/llms/Veto.Cron.md): A visual cron expression builder, bound to a cron string, together with the parser, the plain-English describer and the next-run scheduler behind it.
+- [Veto.Feedback](https://veto.blackpanda.be/llms/Veto.Feedback.md): Loading and progress feedback: `VetoSpinner`, `VetoProgress` (bar or ring, determinate or not), `VetoSkeleton` placeholders and `VetoLoadingOverlay`.
+- [Veto.Gantt](https://veto.blackpanda.be/llms/Veto.Gantt.md): An interactive Gantt chart that opens on today's work, to the minute: nested tasks, or many jobs on one line grouped by server with overlaps stacked, drag to reschedule, zoom from hours to months, short ranges that fill the width, filters of your own, selection, export, and tooltips you can reword or replace with your own card.
+- [Veto.Gauge](https://veto.blackpanda.be/llms/Veto.Gauge.md): A radial gauge with a label, a unit and coloured bands for ranges.
+- [Veto.Handbook](https://veto.blackpanda.be/llms/Veto.Handbook.md): A long-form documentation page built from a list of sections, with `VetoHandbookToc` for the table of contents that tracks where the reader is.
+- [Veto.Icon](https://veto.blackpanda.be/llms/Veto.Icon.md): `VetoIcon` and `VetoIcons`, the built-in SVG icon set. No icon font and no external requests.
+- [Veto.Kbd](https://veto.blackpanda.be/llms/Veto.Kbd.md): Keyboard keys and shortcuts in text: `VetoKbd`, `VetoShortcut` and `VetoShortcutList`.
+- [Veto.Layout.Card](https://veto.blackpanda.be/llms/Veto.Layout.Card.md): A card surface for grouping related content, with optional composed sections: header, title, description, content and footer.
+- [Veto.Layout.Container](https://veto.blackpanda.be/llms/Veto.Layout.Container.md): Centres content and caps its width at one of a fixed set of sizes.
+- [Veto.Layout.Divider](https://veto.blackpanda.be/llms/Veto.Layout.Divider.md): A horizontal or vertical rule between pieces of content.
+- [Veto.Layout.Grid](https://veto.blackpanda.be/llms/Veto.Layout.Grid.md): A responsive CSS grid with per-breakpoint column counts, plus `VetoGridItem` for spans.
+- [Veto.Layout.Spacer](https://veto.blackpanda.be/llms/Veto.Layout.Spacer.md): Fixed space between two elements, or, inside a flex row, a spring that pushes what follows to the far end.
+- [Veto.Layout.Stack](https://veto.blackpanda.be/llms/Veto.Layout.Stack.md): Lays its children out in a row or a column with consistent spacing.
+- [Veto.Layouts.Dashboard](https://veto.blackpanda.be/llms/Veto.Layouts.Dashboard.md): A responsive dashboard grid, `VetoDashboard`, and titled tiles, `VetoDashboardTile`, that span columns and rows.
+- [Veto.Layouts.DashboardLayout](https://veto.blackpanda.be/llms/Veto.Layouts.DashboardLayout.md): A ready-made dashboard page: an app bar, a navigation drawer and a content area in one component.
+- [Veto.Layouts.Dock](https://veto.blackpanda.be/llms/Veto.Layouts.Dock.md): A dock of app icons that magnify under the pointer. It can sit on any edge and auto-hide.
+- [Veto.Layouts.DockLayout](https://veto.blackpanda.be/llms/Veto.Layouts.DockLayout.md): A ready-made desktop-style page: a wallpaper, your content and a dock.
+- [Veto.Layouts.DocsLayout](https://veto.blackpanda.be/llms/Veto.Layouts.DocsLayout.md): A ready-made documentation page: an app bar, a navigation drawer, the page and an optional table of contents.
+- [Veto.Layouts.Shell](https://veto.blackpanda.be/llms/Veto.Layouts.Shell.md): The app shell to compose your own layout from: `VetoLayout`, `VetoAppBar`, `VetoDrawer` (persistent, temporary, mini or responsive), `VetoMainContent` and `VetoFooter`.
+- [Veto.MagicTextBox](https://veto.blackpanda.be/llms/Veto.MagicTextBox.md): A multi-line text box that holds a fixed height and offers to expand when the text outruns it. It has corner slots and a copy button.
+- [Veto.Menu](https://veto.blackpanda.be/llms/Veto.Menu.md): A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider`.
+- [Veto.Navigation](https://veto.blackpanda.be/llms/Veto.Navigation.md): `VetoLink` (active-route aware), `VetoNavMenu` (driven by a list of `VetoNavEntry`, with groups and badges) and `VetoBreadcrumbs`.
+- [Veto.Rating](https://veto.blackpanda.be/llms/Veto.Rating.md): A star rating input that works with any icon, supports half values and binds to any numeric type.
+- [Veto.Slider](https://veto.blackpanda.be/llms/Veto.Slider.md): A slider for any numeric type, with marks, snapping and an optional second thumb for ranges.
+- [Veto.Switch](https://veto.blackpanda.be/llms/Veto.Switch.md): A toggle switch. It is two-state on a `bool` and three-state on a `bool?`.
+- [Veto.Table](https://veto.blackpanda.be/llms/Veto.Table.md): A templated table: you supply the header, a row template and an optional footer.
+- [Veto.TerminalBox](https://veto.blackpanda.be/llms/Veto.TerminalBox.md): A terminal window for landing pages and installation guides, with an optional typing animation and a copy button that leaves out the prompt. It only displays text and runs nothing.
+- [Veto.TextBox](https://veto.blackpanda.be/llms/Veto.TextBox.md): A text input with a label, helper text and validation, bound to any type that can be parsed from text.
+- [Veto.Tilt](https://veto.blackpanda.be/llms/Veto.Tilt.md): A wrapper that tilts its content in 3D toward the pointer on hover.
+- [Veto.Toast](https://veto.blackpanda.be/llms/Veto.Toast.md): Toast notifications. `VetoToastHost` renders them and `IVetoToastService` raises them from anywhere.
+
+## Optional
+
+- [Everything in one file](https://veto.blackpanda.be/llms-full.txt): every package page above, concatenated.
+- [Docs site with live demos](https://veto.blackpanda.be/)
+- [Source](https://github.com/G-HK/Veto)
