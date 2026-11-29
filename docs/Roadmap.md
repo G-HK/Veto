@@ -102,7 +102,7 @@ Assembled from the above. Opinionated on purpose - an app adopts one and fills s
 | `VetoBreadcrumbs` / `VetoBreadcrumb` | **done** | Steps from an `Items` list or as self-registering children, so a step can carry markup of its own. A step is a link only when it has an `Href` - without one it is text, or a button when `OnItemClick` is wired - which is what lets the same component draw a file path or a wizard rather than only navigation. Separator as a character, an icon or a fragment; long trails collapse their middle to an expander. 11 Playwright specs. |
 | `VetoTabs` | idea | Tab list + panels, arrow-key navigation, lazy panels. |
 | `VetoMenu` | **done** | Dropdown menu: a trigger button plus composable `VetoMenuItem` / `VetoMenuDivider` / `VetoMenuLabel` children. `OpenOn` = Click or Hover, and hover never becomes the only way in - a click toggles it, Enter and the arrows open it, touch gets the click. `Appearance` switches every item between icon-and-text, icon-only and text-only in one place, icon-only keeping the text as the accessible name and tooltip. Roving focus with wrapping arrows, Home/End, Escape returning focus to the trigger, Tab closing it; items register themselves so they stay ordinary children. Checkable and selected items, destructive styling, shortcut hints, and `Href` items that render real anchors. Positioned in CSS against the trigger - no interop, correct when prerendered, but no collision flip and no escape from an ancestor's `overflow: hidden`, which is what `VetoPopover` is still for. 27 Playwright specs. |
-| `VetoPagination` | idea | Page numbers, prev/next; pairs with `VetoTable`. |
+| `VetoPagination` | idea | Page numbers, prev/next, standalone. The pager inside `VetoTable` already does this (fixed-width window, go-to box, rows per page) - extract it from there rather than starting over. |
 | `VetoCommandPalette` | idea | Ctrl+K fuzzy command search. |
 
 ## 5. Form inputs
@@ -133,7 +133,7 @@ validation for free.
 
 | Component | Status | Notes |
 |---|---|---|
-| `VetoTable<TItem>` | partial | `Table<TItem>`: header/row/footer templates on the component contract, null-safe `Items`, empty state, caption, striped/bordered/hover/dense, sticky header, clickable rows, `RowClass`, `ItemKey`. Still needs sorting, paging, selection and virtualization - those need a column model. |
+| `VetoTable<TItem>` | **done** | header/row/footer templates on the component contract, null-safe `Items`, empty state, caption, striped/bordered/hover/dense, sticky header, clickable rows, `RowClass`, `ItemKey`. **Paging**: `Paging` = `Pages` (Previous/Next, bindable `PageIndex`) or `Scroll` (infinite feed: an `IntersectionObserver` sentinel plus a Load more button), over `Items` or `AsyncItems` - an `IAsyncEnumerable<TItem>` read only as far as the page or scroll needs, cancelled and disposed when replaced. **Virtualization**: `ItemsProvider` (Blazor's `Virtualize` contract, only the rows in view fetched and rendered) or `Paging="Virtualize"` over `Items`, with `RowHeight`, `OverscanCount`, an `ItemComparer` built from `ItemKey`, and `RefreshAsync()`. A new page or stream scrolls the table's own box back to its first row. The item sources - `Items`, `AsyncItems`, `ItemsProvider`, one at a time - live on `VetoDataComponentBase<TItem>` in Veto.Core for other data components to reuse. **Sorting**: `VetoTableSortHeader` cells in HeaderTemplate (`aria-sort`, ascending → descending → off); the table sorts Items by `By`, and reports a bindable `Sort` for AsyncItems/ItemsProvider sources to sort. **Pager**: first/previous/page numbers/next/last, go-to-page box, rows-per-page picker (`PageSizeOptions`, default 5/10/25/50/100), range line, and a fixed-width page window - seven slots once there are more than seven pages, each sized for the highest page number - so Previous and Next stay under the pointer while paging; it sits below an inner scroll box so it never covers rows. **Selection**: `Selection` = `Single` (a radio per row) or `Multiple` (a checkbox per row and a select-all for the rows in view), bindable `SelectedItems`, kept across pages and reloads by `ItemKey`. |
 | `VetoList<TItem>` | idea | Simpler than a table; rows with leading/trailing slots. |
 | `VetoTree<TItem>` | idea | Expand/collapse, lazy children, keyboard navigation. |
 | `VetoGantt` | **done** | Project/task tree, day/week/month zoom, text and category filters, today marker and navigation, milestones, per-row colours, CSV + JSON export with an `OnExport` hook, and dependency arrows between chained rows. |
@@ -234,6 +234,6 @@ Two things worth remembering from building it:
 
 2. Overlays: the popover engine, then `ToolTip`, `Menu`, `Dialog`
 3. Remaining form inputs - `TextArea`, `CheckBox`, `RadioGroup`, `Select`, date and time pickers
-4. `VetoTable` promoted to a real component - it is still the original sketch
+4. ~~`VetoTable` promoted to a real component~~ - done
 5. ~~Circular variant of `VetoProgress`~~ - done
 6. Retire the legacy fixture pages under `VetoWeb.Client/Pages/Components`, migrating their specs to the `/docs` routes

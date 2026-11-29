@@ -1,0 +1,3438 @@
+# Veto.Core
+
+The foundation every Veto component is built on: `VetoComponentBase` and `VetoInputBase<T>`, the
+CSS and style builders, the shared enums (`VetoColor`, `VetoVariant`, `VetoSpacing`, …) and the
+design tokens stylesheet.
+
+See the design tokens in the docs site: <https://veto.blackpanda.be/docs/theming/tokens>
+
+You rarely install this directly. Every Veto component package depends on it, and the `Veto`
+package brings in everything. Install it on its own to build your own components on the same
+contract and tokens.
+
+## Install
+
+```powershell
+dotnet add package Veto.Core
+```
+
+## Setup
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`. Every Veto component
+reads its colours, spacing and radii from the tokens defined in it:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+Two optional sheets, linked after it. Veto components need neither:
+
+```html
+<!-- A small reset (box-sizing, margins, media, form fonts). Focus outlines are left alone. -->
+<link rel="stylesheet" href="_content/Veto.Core/veto-reset.css" />
+<!-- Layout helpers: veto-d-flex, veto-items-center, veto-gap-4, veto-mb-6, veto-px-3, veto-w-100... -->
+<link rel="stylesheet" href="_content/Veto.Core/veto-utilities.css" />
+```
+
+Spacing utilities use steps 0-6 of the `--veto-space-*` scale. Breakpoint hiding
+(`veto-hide-below-md`, `veto-hide-from-lg`, ...) is already in `VetoStyles.css`.
+Shadow tokens run `--veto-shadow-sm`, `-md`, `-lg`, `-xl`.
+
+## Usage
+
+Style your own markup with the same tokens, so it follows the theme:
+
+```css
+.my-panel {
+    color: var(--veto-color-text);
+    background: var(--veto-color-surface-raised);
+    border: 1px solid var(--veto-color-border);
+    border-radius: var(--veto-radius-md);
+}
+```
+
+Every Veto tooltip layers at one token, so a single line moves them all above your own
+overlays:
+
+```css
+:root { --veto-z-tooltip: 2000; }
+```
+
+## Documentation
+
+The design tokens are documented on the Veto docs site at `/docs/theming/tokens`. Source and
+issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoComponentBase
+
+Base class for every Veto component that is not a form field - buttons, tables, tooltips, layout pieces. Supplies the `IVetoComponent` parameter surface and the class/style plumbing each component's markup binds to.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Class` | `string?` |  | Extra CSS classes appended after the component's own classes. |
+| `Style` | `string?` |  | Inline styles appended after the component's own. |
+| `Id` | `string?` |  | The root element's `id`. When not supplied a stable one is generated so labels and `aria-*` references always have something to point at. |
+| `TestId` | `string?` |  | Rendered as `data-testid`; the stable hook for end-to-end tests. |
+| `Visible` | `bool` | `true` | When false the component renders nothing at all. |
+| `AdditionalAttributes` | `IReadOnlyDictionary<string, object>?` |  | Unmatched attributes, splatted onto the root element. |
+| `RootWidth` | `string?` |  | The root element's width, as a CSS length. Null leaves it to the stylesheet. |
+| `RootHeight` | `string?` |  | The root element's height, as a CSS length. |
+| `RootMinWidth` | `string?` |  | The root element's minimum width, as a CSS length. |
+| `RootMaxWidth` | `string?` |  | The root element's maximum width, as a CSS length. |
+| `RootMinHeight` | `string?` |  | The root element's minimum height, as a CSS length. |
+| `RootMaxHeight` | `string?` |  | The root element's maximum height, as a CSS length. |
+| `RootMargin` | `VetoSpacing?` |  | Space outside the root element, as a step on the shared spacing scale. |
+| `RootPadding` | `VetoSpacing?` |  | Space inside the root element, as a step on the shared spacing scale. Distinct from the `Padding` that `VetoCard` and `VetoContainer` own, which pads the regions inside those components rather than their root. |
+| `RootOverflow` | `VetoOverflow?` |  | How the root element treats content that does not fit. Setting it to `Visible` is how a component that clips by default is made to let a popover out of it. |
+| `RootTop` | `string?` |  | The root element's offset from the top, as a CSS length. Setting any offset also makes the root positioned, since an offset on a static element does nothing. |
+| `RootRight` | `string?` |  | The root element's offset from the right, as a CSS length. |
+| `RootBottom` | `string?` |  | The root element's offset from the bottom, as a CSS length. |
+| `RootLeft` | `string?` |  | The root element's offset from the left, as a CSS length. |
+| `RootTooltip` | `string?` |  | The root element's native tooltip, rendered as its `title` attribute. |
+| `RootZIndex` | `int?` |  | The root element's `z-index`, for the times a component has to be lifted above - or pushed below - something it overlaps. Null leaves the stacking order to the stylesheet. |
+| `Glow` | `bool` |  | Surrounds the component with a neon glow that breathes in and out. Off by default: a glow means "look here", and a page where everything glows says nothing. |
+| `GlowColor` | `string?` |  | The glow's colour - any CSS colour. Defaults to the component's own accent where it has one, and to the theme's accent everywhere else. |
+| `Ping` | `bool` |  | Sends a ring expanding out of the component's border and fading, over and over, to draw the eye to something that has changed. Off by default. |
+| `PingColor` | `string?` |  | The ring's colour. Defaults to the same accent the glow uses. |
+| `RootBordered` | `bool?` |  | Whether the component draws its border. Null - the default - leaves the component's own stylesheet in charge, which is what nearly every component wants. |
+| `Extrude` | `bool` |  | Lifts the component off the page, as though it stood out of the screen. Off by default. |
+| `ExtrudeDepth` | `string?` |  | How far the component stands out, as a CSS length. Null uses the effect's own default. |
+
+### VetoDataComponentBase<TItem>
+
+Base class for Veto components that show a list of items - tables, lists, pickers. Adds the item sources and row keying to everything `VetoComponentBase` already provides.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Items` | `IEnumerable<TItem>?` |  | The items to show, all at once. Null is treated as empty. |
+| `AsyncItems` | `IAsyncEnumerable<TItem>?` |  | The items to show, as a stream read only as far as the component needs - a page, or the next screenful. Pass a new stream to start over (a new filter, say); the old one is cancelled and disposed. Keep the reference stable between renders otherwise: a stream created inline, `AsyncItems="Load()"`, is a new stream on every render. |
+| `ItemsProvider` | `ItemsProviderDelegate<TItem>?` |  | Fetches the items a range at a time - a start index and a count, answered with those items and the total. The derived component renders it through Blazor's `Virtualize`, which asks only for the rows in view and cancels requests the user has scrolled past. The base never calls it itself, so `ItemList` stays empty with a provider. |
+| `ItemKey` | `Func<TItem, object?>?` |  | A stable key for each item, used as its `@key` so items keep their DOM (and any state inside them) when the list is re-ordered. Keys must be unique. Unset, items are not keyed at all - the item itself is not used, since a list may hold the same item twice. |
+
+### VetoInputBase<TValue>
+
+Base class for every Veto form component. Inherits Blazor's `InputBase `, which is what supplies `@bind-Value`, `ValueExpression`, the ambient `EditContext` and the `FieldIdentifier` used for validation - none of that is re-implemented here. Because C# allows only one base class, this cannot also derive from `VetoComponentBase`. Both classes implement `IVetoComponent` and delegate to the same `VetoComponentCore`, so the shared behaviour is written once.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Class` | `string?` |  | Extra CSS classes appended after the component's own classes. |
+| `Style` | `string?` |  | Inline styles appended after the component's own. |
+| `Id` | `string?` |  | The root element's `id`. When not supplied a stable one is generated so labels and `aria-*` references always have something to point at. |
+| `TestId` | `string?` |  | Rendered as `data-testid`; the stable hook for end-to-end tests. |
+| `Visible` | `bool` | `true` | When false the component renders nothing at all. |
+| `RootWidth` | `string?` |  | The root element's width, as a CSS length. Null leaves it to the stylesheet. |
+| `RootHeight` | `string?` |  | The root element's height, as a CSS length. |
+| `RootMinWidth` | `string?` |  | The root element's minimum width, as a CSS length. |
+| `RootMaxWidth` | `string?` |  | The root element's maximum width, as a CSS length. |
+| `RootMinHeight` | `string?` |  | The root element's minimum height, as a CSS length. |
+| `RootMaxHeight` | `string?` |  | The root element's maximum height, as a CSS length. |
+| `RootMargin` | `VetoSpacing?` |  | Space outside the root element, as a step on the shared spacing scale. |
+| `RootPadding` | `VetoSpacing?` |  | Space inside the root element, as a step on the shared spacing scale. Distinct from the `Padding` that `VetoCard` and `VetoContainer` own, which pads the regions inside those components rather than their root. |
+| `RootOverflow` | `VetoOverflow?` |  | How the root element treats content that does not fit. Setting it to `Visible` is how a component that clips by default is made to let a popover out of it. |
+| `RootTop` | `string?` |  | The root element's offset from the top, as a CSS length. Setting any offset also makes the root positioned, since an offset on a static element does nothing. |
+| `RootRight` | `string?` |  | The root element's offset from the right, as a CSS length. |
+| `RootBottom` | `string?` |  | The root element's offset from the bottom, as a CSS length. |
+| `RootLeft` | `string?` |  | The root element's offset from the left, as a CSS length. |
+| `RootTooltip` | `string?` |  | The root element's native tooltip, rendered as its `title` attribute. |
+| `RootZIndex` | `int?` |  | The root element's `z-index`, for the times a component has to be lifted above - or pushed below - something it overlaps. Null leaves the stacking order to the stylesheet. |
+| `Glow` | `bool` |  | Surrounds the component with a neon glow that breathes in and out. Off by default: a glow means "look here", and a page where everything glows says nothing. |
+| `GlowColor` | `string?` |  | The glow's colour - any CSS colour. Defaults to the component's own accent where it has one, and to the theme's accent everywhere else. |
+| `Ping` | `bool` |  | Sends a ring expanding out of the component's border and fading, over and over, to draw the eye to something that has changed. Off by default. |
+| `PingColor` | `string?` |  | The ring's colour. Defaults to the same accent the glow uses. |
+| `RootBordered` | `bool?` |  | Whether the component draws its border. Null - the default - leaves the component's own stylesheet in charge, which is what nearly every component wants. |
+| `Extrude` | `bool` |  | Lifts the component off the page, as though it stood out of the screen. Off by default. |
+| `ExtrudeDepth` | `string?` |  | How far the component stands out, as a CSS length. Null uses the effect's own default. |
+| `Label` | `string?` |  | Text shown in the field's label. When null no label element is rendered. |
+| `HelperText` | `string?` |  | Guidance shown under the field. Replaced by the validation message while the field is invalid. |
+| `Placeholder` | `string?` |  | Placeholder text shown while the field is empty. |
+| `Disabled` | `bool` |  | When true the field cannot be focused or edited. |
+| `ReadOnly` | `bool` |  | When true the field can be focused and copied from but not edited. |
+| `Required` | `bool` |  | Marks the field as required: renders the required indicator and sets `aria-required`. Actual enforcement comes from the model's validation attributes, not from this flag. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The field's size. |
+| `Variant` | `VetoVariant` | `VetoVariant.Outlined` | The field's visual treatment. |
+| `Radius` | `string?` |  | Rounds all four corners of the field, as any CSS length (`0`, `8px`, `1rem`). Null keeps the theme's radius. A per-corner parameter wins over this for its corner. The Text variant stays square, and a switch or slider keeps its pill shape. |
+| `RadiusTopLeft` | `string?` |  | The top-left corner's radius. Overrides `Radius` for that corner. |
+| `RadiusTopRight` | `string?` |  | The top-right corner's radius. Overrides `Radius` for that corner. |
+| `RadiusBottomRight` | `string?` |  | The bottom-right corner's radius. Overrides `Radius` for that corner. |
+| `RadiusBottomLeft` | `string?` |  | The bottom-left corner's radius. Overrides `Radius` for that corner. |
+
+---
+
+# Veto.Theming
+
+Light, dark and system themes for Veto: `VetoThemeProvider`, the `IVetoThemeService` behind it,
+and `VetoThemeToggle`. The chosen theme is remembered and applied before first paint, so the
+page does not flash.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party
+dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/theming/provider>
+
+## Install
+
+```powershell
+dotnet add package Veto.Theming
+```
+
+## Setup
+
+Register the service in `Program.cs`:
+
+```csharp
+builder.Services.AddVetoTheming();
+```
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Theming
+```
+
+Load the init script and the stylesheet inside `<head>` in `App.razor` or `index.html`. Put the
+script first: it applies the saved theme before anything renders.
+
+```html
+<script src="_content/Veto.Theming/veto-theme-init.js"></script>
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+@* Once, in the layout: *@
+<VetoThemeProvider />
+
+@* Wherever the switch belongs: *@
+<VetoThemeToggle ShowSystemOption="true" />
+```
+
+Your own colours, one palette for each mode. Every Veto component follows them, including one
+pinned to a palette with `ColorScheme`:
+
+```csharp
+@inject IVetoThemeService Theme
+
+await Theme.SetThemeAsync(new VetoTheme
+{
+    Light = new VetoPalette { Primary = "#0f766e", Surface = "#ffffff", Text = "#0f172a" },
+    Dark = new VetoPalette { Primary = "#2dd4bf", Surface = "#0b1220", Text = "#e2e8f0" }
+});
+```
+
+A theme set this way stays applied as people move around the app. The layout's
+`<VetoThemeProvider Theme="…">` only applies its own theme again when that parameter changes.
+
+`BorderStrong` colours the edges of controls such as text fields and switches. Keep it at 3:1
+or better against `Surface`, so the field can be seen.
+
+## Documentation
+
+The provider and the tokens are documented on the Veto docs site at `/docs/theming/provider`.
+Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoThemeProvider
+
+Wraps the app, boots `IVetoThemeService` once the page is interactive, and emits the app's palette overrides as CSS custom properties. Place it around the router in the app's layout - one per app.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The app's content. |
+| `Theme` | `VetoTheme?` |  | Palette overrides to apply. Anything left null on the theme keeps the built-in token value from `VetoStyles.css`. |
+
+### VetoThemeToggle
+
+Switches the app between light and dark. Renders either a two-state switch or, with `ShowSystemOption`, a three-way Light / System / Dark segmented control.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ShowSystemOption` | `bool` |  | When true, renders Light / System / Dark as a segmented control so the user can hand control back to the operating system. When false (the default) it is a plain switch between light and dark. |
+| `Label` | `string` | `"Toggle dark mode"` | The control's accessible name. |
+
+---
+
+# Veto.BlinkText
+
+Reveals text a character at a time behind a blinking caret. Changing `Text` restarts the reveal.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/blink-text>
+
+## Install
+
+```powershell
+dotnet add package Veto.BlinkText
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.BlinkText
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoBlinkText Text="Initialising the component library."
+               CharactersPerSecond="34"
+               OnCompleted="OnDone" />
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/blink-text`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoBlinkText
+
+Reveals text a character at a time, like a terminal printing it, with a blinking cursor and longer pauses at punctuation.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Text` | `string?` |  | The text to reveal. Changing it restarts the reveal. |
+| `Stream` | `IAsyncEnumerable<string>?` |  | A stream of chunks appended as they arrive - the output of a model, a log tail, a slow endpoint. Drained at the reveal rate rather than dumped on arrival. |
+| `CharactersPerSecond` | `double` | `45` | How fast the text appears, in characters per second. |
+| `ByWord` | `bool` |  | Whether to reveal whole words rather than single characters. |
+| `PauseOn` | `IReadOnlyDictionary<char, int>` | `DefaultPauses` | Extra pauses, in milliseconds, after particular characters. Defaults to a short beat at commas and a longer one at the end of a sentence, which is what makes the reveal read like speech rather than a ticker. |
+| `StartDelay` | `int` |  | How long to wait before starting, in milliseconds. |
+| `Cursor` | `bool` | `true` | Whether to show a blinking cursor. |
+| `CursorWhenComplete` | `bool` |  | Whether the cursor stays once the text is complete. |
+| `CursorCharacter` | `string` | `"▋"` | The cursor's character. |
+| `Scramble` | `bool` |  | Flickers a few random glyphs ahead of the cursor before they settle - the effect the falling-code screens are known for. |
+| `ScrambleLength` | `int` | `3` | How many glyphs flicker ahead of the cursor when `Scramble` is on. |
+| `ScrambleCharacters` | `string` | `"アイウエオカキクケコサシスセソタチツテトナニヌネノ01"` | The glyphs drawn while scrambling. |
+| `Loop` | `bool` |  | Starts again from the beginning once complete. |
+| `LoopDelay` | `int` | `1600` | How long to hold the finished text before looping, in milliseconds. |
+| `PreserveSpace` | `bool` | `true` | Reserves room for the finished text so the surrounding layout does not shift as the reveal grows. Only meaningful with `Text`, where the length is known. |
+| `SkipOnClick` | `bool` |  | When true a click on the text finishes the reveal at once - for a reader who does not want to wait. The rest of a stream still arrives as it comes. |
+| `OnCompleted` | `EventCallback` |  | Raised once the whole text has been revealed. |
+| `Instant` | `bool` |  | Shows the text immediately, skipping the reveal. Also what `prefers-reduced-motion` produces, through CSS. |
+
+---
+
+# Veto.Buttons
+
+`VetoButton`, `VetoIconButton`, `VetoButtonGroup` and `VetoButtonReveal`: filled, outlined and text variants, icon-only buttons with an accessible label, grouped buttons and toolbars, and a button that reveals more actions.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try them live in the docs site: [Button](https://veto.blackpanda.be/docs/components/button) · [Icon button](https://veto.blackpanda.be/docs/components/icon-button) · [Button group](https://veto.blackpanda.be/docs/components/button-group) · [Button reveal](https://veto.blackpanda.be/docs/components/button-reveal)
+
+
+## Install
+
+```powershell
+dotnet add package Veto.Buttons
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Buttons
+@using Veto.Components.Icon
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoButton Variant="VetoVariant.Filled">Save changes</VetoButton>
+<VetoButton Variant="VetoVariant.Outlined">Cancel</VetoButton>
+
+<VetoIconButton Icon="@VetoIcons.Trash" Label="Delete" Color="VetoColor.Danger" />
+
+<VetoButtonGroup Label="View mode">
+    <VetoButton Variant="VetoVariant.Outlined">Day</VetoButton>
+    <VetoButton Variant="VetoVariant.Outlined">Week</VetoButton>
+</VetoButtonGroup>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/button`. Source and issues: https://github.com/G-HK/Veto
+
+## Right-click menu
+
+```razor
+<VetoButton ContextMenuLabel="Report actions" OnClick="Open">
+    <ChildContent>Report.pdf</ChildContent>
+    <ContextMenu>
+        <VetoMenuItem Text="Rename" OnClick="Rename" />
+        <VetoMenuItem Text="Delete" Destructive="true" OnClick="Delete" />
+    </ContextMenu>
+</VetoButton>
+```
+
+## API reference
+
+### VetoButton
+
+A button with a label, optional icons either side, and a loading state. Renders an anchor when `Href` is set, so navigation stays real navigation - middle-click, open in a new tab and the status bar all keep working.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The button's label. |
+| `StartIcon` | `string?` |  | An icon before the label, normally a constant from `VetoIcons`. |
+| `EndIcon` | `string?` |  | An icon after the label - a chevron on a disclosure, an arrow on a link. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The button's size. |
+| `Variant` | `VetoVariant` | `VetoVariant.Filled` | The button's visual treatment. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The colour role. |
+| `FullWidth` | `bool` |  | Stretches the button to the width of its container. |
+| `Rounded` | `bool` |  | Rounds the ends fully, rather than to the usual corner radius. |
+| `Loading` | `bool` |  | Swaps the leading icon for a spinner and disables the button. The label stays put, so the button does not change width and shift the layout around it. |
+| `Disabled` | `bool` |  | Disables the button. A disabled button never renders as a link. |
+| `Type` | `string` | `"button"` | The `type` attribute. Defaults to `button` so a button inside a form never submits it by accident. |
+| `Href` | `string?` |  | Navigates here instead of raising `OnClick`, rendering an anchor. |
+| `Target` | `string?` |  | The link target, when `Href` is set. |
+| `Rel` | `string?` |  | The link's `rel`, when `Href` is set. |
+| `OnClick` | `EventCallback<MouseEventArgs>` |  | Raised when the button is activated. |
+| `ContextMenu` | `RenderFragment?` |  | A menu opened at the pointer on right-click. Fill it with `VetoMenuItem`s: each does what its `OnClick` says, and choosing one closes the menu. Null leaves right-click to the browser, as does a disabled or loading button. |
+| `ContextMenuLabel` | `string?` |  | The accessible name of `ContextMenu`. |
+| `LoadingOnClick` | `bool` |  | When true the button shows its loading state for as long as its `OnClick` handler runs, and ignores clicks until it finishes - no double submit, without the page keeping a flag for it. `Loading` still works alongside. |
+
+### VetoButtonGroup
+
+A cluster of related buttons that reads and behaves as one control.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The buttons, separators and labels in the group. |
+| `Orientation` | `VetoOrientation` | `VetoOrientation.Horizontal` | Whether the group runs across or down. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The height every button in the group takes. Applied to the group rather than to each button, so the row cannot come out uneven. |
+| `Attached` | `bool` | `true` | When true - the default - the buttons share their touching borders and only the group's outer corners are rounded. False leaves them as separate buttons with a gap. |
+| `Separators` | `bool` |  | Draws a line between every child. For a line between only some of them, leave this off and place `VetoButtonGroupSeparator` by hand. |
+| `FullWidth` | `bool` |  | When true the group stretches to fill its container and the buttons share the width evenly. |
+| `Label` | `string?` |  | The group's accessible name. Give one whenever the buttons alone do not say what the cluster is for. |
+| `IsToolbar` | `bool` |  | When true the group reports itself as an ARIA `toolbar` rather than a `group`. Use it for the outermost container of a real toolbar; a toolbar should not contain another toolbar. |
+
+### VetoButtonGroupText
+
+A non-interactive label sitting inside a `VetoButtonGroup`.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The label's content. |
+| `Bordered` | `bool` | `true` | When false the label loses its border and its muted background, becoming plain text beside the buttons rather than a cap among them. |
+
+### VetoButtonReveal
+
+One button that unfolds into several when the pointer reaches it - the compact form of a toolbar that would otherwise take a whole row. The revealed actions are ordinary `VetoIconButton` children, so they behave exactly as they would anywhere else.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The buttons the trigger unfolds into. Normally `VetoIconButton`s. |
+| `TriggerContent` | `RenderFragment?` |  | Replaces the contents of the trigger button. The button element stays the component's, so `aria-expanded` and the keyboard handling cannot be lost with it. |
+| `Icon` | `string?` |  | The trigger's icon, normally a constant from `VetoIcons`. |
+| `Label` | `string?` |  | The trigger's accessible name, shown as text when `ShowLabel` is on and used as the cluster's group label. Always supply one. |
+| `ShowLabel` | `bool` |  | Whether the trigger's label is drawn beside its icon. Off by default: the point of the component is a cluster that takes one button's worth of room until it is needed. |
+| `Tooltip` | `string?` |  | The trigger's tooltip. Falls back to `Label`. |
+| `ActionsLabel` | `string?` |  | The revealed group's accessible name, when it should differ from `Label` - "Export formats" under a trigger labelled "Export". |
+| `Expanded` | `bool` |  | Whether the actions are showing. Supports `@bind-Expanded`. |
+| `ExpandedChanged` | `EventCallback<bool>` |  | Raised when the cluster opens or closes. |
+| `OpenOn` | `VetoRevealTrigger` | `VetoRevealTrigger.Hover` | What reveals the actions. Hover by default, with focus and touch alongside it. |
+| `Direction` | `VetoRevealDirection` | `VetoRevealDirection.End` | Which way the actions unfold. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The trigger's size. The revealed buttons keep their own. |
+| `Variant` | `VetoVariant` | `VetoVariant.Filled` | The trigger's visual treatment. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The trigger's colour role. |
+| `Round` | `bool` |  | Draws the trigger as a circle. The speed-dial look. |
+| `Gap` | `VetoSpacing` | `VetoSpacing.ExtraSmall` | The gap between the revealed buttons. |
+| `Stagger` | `bool` | `true` | Whether each action arrives a moment after the one before it, so the cluster unrolls rather than appearing whole. Ignored by a reader who asked for reduced motion. |
+| `OpenDelay` | `int` |  | How long the pointer must be on the cluster before it opens, in milliseconds. Zero by default: unlike a menu, the actions appear beside the trigger rather than over the page, so opening early costs the reader nothing. |
+| `CloseDelay` | `int` | `240` | How long the cluster stays open after the pointer leaves, in milliseconds. Long enough that crossing the gap between the trigger and the last action does not close it. |
+| `Disabled` | `bool` |  | Disables the trigger and closes the cluster. The actions keep their own state. |
+| `OnClick` | `EventCallback<MouseEventArgs>` |  | Makes the trigger a real action rather than a disclosure. When set, a click runs this instead of toggling the cluster - see the remarks on `VetoButtonReveal`. |
+
+### VetoIconButton
+
+A button whose whole content is an icon - toolbar actions, drawer toggles, close buttons. Renders as an anchor when `Href` is set, so navigation stays real navigation.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Icon` | `string?` |  | The icon's SVG markup, normally a constant from `VetoIcons`. |
+| `ChildContent` | `RenderFragment?` |  | SVG elements to render instead of `Icon`. |
+| `Label` | `string?` |  | The accessible name, also used as the tooltip. Always supply one - an icon on its own is announced as nothing. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The button's size. The icon scales with it. |
+| `Variant` | `VetoVariant` | `VetoVariant.Text` | The button's visual treatment. Transparent by default. |
+| `Color` | `VetoColor` | `VetoColor.Neutral` | The colour role. |
+| `Round` | `bool` |  | Renders the button as a circle rather than a rounded square. |
+| `Disabled` | `bool` |  | Disables the button. Ignored when `Href` is set. |
+| `Pressed` | `bool?` |  | Marks the button as a toggle and reports its state through `aria-pressed`. Leave null for an ordinary button. |
+| `Type` | `string` | `"button"` | The `type` attribute. Defaults to `button` so it never submits a form by accident. |
+| `Href` | `string?` |  | Navigates here instead of raising `OnClick`, rendering an anchor. |
+| `Target` | `string?` |  | The link target, when `Href` is set. |
+| `OnClick` | `EventCallback<MouseEventArgs>` |  | Raised when the button is activated. |
+| `Rel` | `string?` |  | The link's `rel`. With `Target="_blank"` it defaults to `noopener noreferrer`. |
+
+---
+
+# Veto.Code
+
+A syntax-highlighted code block with a copy button.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/code>
+
+## Install
+
+```powershell
+dotnet add package Veto.Code
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Code
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+The copy button confirms with a toast when `Veto.Toast` is registered (`builder.Services.AddVetoToast()` plus one `<VetoToastHost />` in the layout). Without it the copy still works, silently.
+
+## Usage
+
+```razor
+<VetoCode Language="csharp" Code="@Sample" />
+
+@code {
+    private const string Sample = "builder.Services.AddVeto();";
+}
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoCode
+
+A block of source code, monospaced and horizontally scrollable, with an optional copy button and language label.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Code` | `string?` |  | The code to display. |
+| `ChildContent` | `RenderFragment?` |  | Code supplied as content instead of through `Code`. |
+| `Language` | `string?` |  | The language label shown in the bar, e.g. `razor`. Null hides the label. |
+| `Copyable` | `bool` | `true` | Whether to show a copy button. True by default. |
+| `NotifyOnCopy` | `bool` | `true` | Whether a copy raises a toast. Needs a `VetoToastHost` in the layout and `AddVetoToast()` registered; without either, copying still works and says nothing. |
+| `CopyToastMessage` | `string` | `"Code copied to clipboard"` | What the toast says after a successful copy. |
+| `CopyFailedToastMessage` | `string` | `"Could not copy to the clipboard"` | What the toast says when the browser refused the write - outside a secure context, or with the clipboard permission denied. |
+| `MaxHeight` | `string?` |  | Caps the height and scrolls, for long listings. Null means no cap. |
+| `ShowLineNumbers` | `bool` |  | Numbers each line in a gutter. Needs `Code`: content supplied through `ChildContent` is markup, not lines, and is shown as it is. |
+| `FirstLineNumber` | `int` | `1` | The number given to the first line, for an excerpt from the middle of a file. |
+| `HighlightLines` | `string?` |  | Lines to highlight, as a comma-separated list of numbers and ranges - `"2, 5-7"`. Numbers are the displayed ones, so they follow `FirstLineNumber`. Needs `Code`. |
+| `Wrap` | `bool` |  | When true long lines wrap instead of scrolling sideways. |
+
+---
+
+# Veto.Cron
+
+A visual cron expression builder, bound to a cron string, together with the parser, the plain-English describer and the next-run scheduler behind it.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/cron>
+
+## Install
+
+```powershell
+dotnet add package Veto.Cron
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Cron
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+Descriptions are English by default. Pass your own `Describer` delegate to use another describer, such as `CronExpressionDescriptor` for other languages.
+
+## Usage
+
+```razor
+<VetoCron @bind-Value="_schedule" />
+
+@code {
+    private string _schedule = "0 9 * * 1-5";
+}
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/cron`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoCron
+
+A visual builder for a cron expression, with the expression read back in plain language and the next few runs worked out.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Value` | `string` | `"0 9 * * *"` | The cron expression. Use `@bind-Value`. |
+| `ValueChanged` | `EventCallback<string>` |  | Raised when the expression changes, so `@bind-Value` works. |
+| `OnValidChanged` | `EventCallback<VetoCronExpression>` |  | Raised when the expression changes and is valid, with the parsed form. |
+| `Describer` | `Func<string, string?>?` |  | Turns an expression into a sentence. Null uses `VetoCronDescriber`, which is English only; return null from your own describer to fall back to it. |
+| `AllowedModes` | `IReadOnlyList<VetoCronMode>?` |  | Which tabs are offered, in order. Null offers all of them. |
+| `InitialMode` | `VetoCronMode` | `VetoCronMode.Daily` | The tab shown first. Ignored once the user picks one. |
+| `ShowModes` | `bool` | `true` | Whether the tabs are shown at all. False leaves the raw expression and its description. |
+| `ShowExpression` | `bool` | `true` | Whether the raw expression is shown and editable. |
+| `ShowDescription` | `bool` | `true` | Whether the expression is read back in words. |
+| `ShowNextRuns` | `bool` | `true` | Whether the next few runs are listed. |
+| `NextRunCount` | `int` | `5` | How many upcoming runs to list. |
+| `NextRunFormat` | `string` | `"ddd dd MMM yyyy, HH:mm"` | How each upcoming run is formatted. |
+| `NextRunsLabel` | `string` | `"Next runs"` | The heading above the list of upcoming runs. |
+| `Now` | `DateTime?` |  | The moment the upcoming runs are counted from. Null uses `Now` - set it to pin the list, which is what makes a screenshot or a test reproducible. |
+| `Culture` | `CultureInfo?` |  | The culture the runs are formatted in. Null uses the current culture. |
+| `IncludeSeconds` | `bool` |  | Whether the expression carries a leading seconds field. Only affects what the raw expression is parsed as; the tabs always build five-field expressions. |
+| `Label` | `string?` |  | Text above the builder. |
+| `HelperText` | `string?` |  | Guidance under the builder. |
+| `Disabled` | `bool` |  | When true nothing can be changed and the controls cannot be focused. |
+| `ReadOnly` | `bool` |  | When true the builder can be read and focused but not changed. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The builder's size. |
+| `Bordered` | `bool` | `true` | When false every border is dropped - the box around the builder and the box around each control inside it - leaving the schedule reading as a sentence on the page rather than as a form. The focus ring stays: the borders are decoration, but the ring is how a keyboard user knows where they are. |
+
+---
+
+# Veto.Feedback
+
+Loading and progress feedback: `VetoSpinner`, `VetoProgress` (bar or ring, determinate or not), `VetoSkeleton` placeholders and `VetoLoadingOverlay`.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/loading>
+
+## Install
+
+```powershell
+dotnet add package Veto.Feedback
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Feedback
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoSpinner Label="Checking availability" />
+
+<VetoProgress Value="_done" Max="100" ShowValue="true" />
+
+<VetoSkeleton Lines="3" />
+
+<VetoLoadingOverlay Loading="_saving" Label="Saving">
+    The content being covered.
+</VetoLoadingOverlay>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/loading`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoLoadingOverlay
+
+Veils its content while something is refreshing, keeping what is already there visible underneath.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The content being veiled. |
+| `Loading` | `bool` |  | Whether the veil is showing. |
+| `Label` | `string` | `"Loading"` | What is being waited for. Announced, and shown beside the spinner. |
+| `Indicator` | `RenderFragment?` |  | Replaces the default spinner and label. |
+| `ShowDelay` | `int` |  | How long, in milliseconds, the veil waits before it fades in. A refresh that finishes sooner never shows it, so a fast response does not flash. The content is inert from the start either way. 0, the default, shows it at once. |
+| `Dim` | `bool` | `true` | Whether the content is dimmed as well as veiled. |
+
+### VetoProgress
+
+A horizontal progress bar. Determinate when you can say how far along the work is, indeterminate when you cannot.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Value` | `double` |  | How far along the work is, from 0 to `Max`. |
+| `Max` | `double` | `100` | The value that counts as finished. |
+| `Indeterminate` | `bool` |  | Animates continuously instead of filling, for work with no known total. |
+| `Label` | `string?` |  | Text above the bar saying what is happening. |
+| `ShowValue` | `bool` |  | Shows the percentage beside the label. Ignored when indeterminate. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The bar's thickness. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The colour role. |
+| `Rounded` | `bool` | `true` | Rounds the ends of the bar. True by default. |
+| `AccessibleLabel` | `string` | `"Progress"` | The accessible name used when no `Label` is given. A progress bar with no name is announced as a bare number. |
+| `Shape` | `VetoProgressShape` | `VetoProgressShape.Linear` | Whether the progress is drawn as a bar or a ring. |
+| `Thickness` | `double` | `10` | The ring's stroke width, in the drawing's own units where the ring is 100 across. Ignored by the linear shape, whose thickness comes from `Size`. |
+| `Trail` | `double?` |  | A second value drawn behind the fill and left behind when `Value` drops - the damage bar of a health meter. Null draws none. |
+| `Segments` | `int` | `1` | Divides the bar into notched segments - the pip-by-pip look of a game's health or experience meter. 1, the default, leaves it continuous. |
+| `Runner` | `RenderFragment<VetoProgress>?` |  | Content ridden along the leading edge of the fill - a car on a road, a jet climbing. Null rides nothing. The linear shape only. |
+| `ValueContent` | `RenderFragment<VetoProgress>?` |  | The printed reading, when a percentage is not what the number means. Given the component, so it can print bytes, items, or a time remaining from `Value` and `Max`. |
+| `ValueFormat` | `string` | `"0"` | A .NET format string for the printed reading, applied to the percentage. Ignored when `ValueContent` is given. |
+| `ValueSuffix` | `string` | `"%"` | What follows the printed reading. Set it to an empty string for a bare number. |
+
+### VetoSkeleton
+
+A placeholder in the shape of the content that is coming, for the wait before anything has arrived.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Variant` | `VetoSkeletonVariant` | `VetoSkeletonVariant.Text` | The shape being stood in for. |
+| `Lines` | `int` | `1` | How many lines to draw. Only applies to `Text`. |
+| `Width` | `string?` |  | The placeholder's width, as a CSS length. |
+| `Height` | `string?` |  | The placeholder's height, as a CSS length. Text and circles size themselves. |
+| `Animated` | `bool` | `true` | Whether the shimmer runs. Ignored under reduced motion, which always stills it. |
+
+### VetoSpinner
+
+A spinner for work whose duration is unknown. Use `VetoProgress` instead when you can say how far along it is - a spinner tells someone to wait, a bar tells them how long.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The spinner's size. |
+| `Color` | `VetoColor?` |  | The colour role. Inherits the surrounding text colour by default. |
+| `Label` | `string?` |  | What is being waited for, announced to assistive technology. Leaving it null keeps the spinner decorative and silent. |
+| `Thickness` | `string` | `"2px"` | The stroke's thickness, as a CSS length. |
+
+---
+
+# Veto.Gantt
+
+An interactive Gantt chart that opens on today's work, to the minute: nested tasks, or many jobs on one line grouped by server with overlaps stacked, drag to reschedule, zoom from hours to months, short ranges that fill the width, filters of your own, selection, export, and tooltips you can reword or replace with your own card.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/gantt>
+
+
+## Install
+
+```powershell
+dotnet add package Veto.Gantt
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Gantt
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+@* Opens on today by default: only today's work, stretched across the full width.
+   View="VetoGanttView.Schedule" opens the whole plan; a short Start/End range also fills
+   the width (FitToWidth="false" turns that off). *@
+<VetoGantt Items="Tasks"
+           View="VetoGanttView.Schedule"
+           @bind-Scale="_scale"
+           @bind-SelectedId="_selectedId"
+           Height="26rem">
+    @* Optional: your own hover card. TooltipText="..." rewrites the plain tooltip instead,
+       and ShowTooltips="false" turns tooltips off. *@
+    <TooltipTemplate Context="task">
+        <strong>@task.Name</strong>
+        <div>@task.DurationDays days · @task.Category</div>
+    </TooltipTemplate>
+</VetoGantt>
+
+@* Drive it from code through an @ref: SelectAsync, Expand/Collapse(All), SetScaleAsync,
+   ScrollToTodayAsync, ScrollToDateAsync, ExportAsync, ShowTooltip/HideTooltip, ResetAsync. *@
+<button @onclick="() => _chart.CollapseAll()">Collapse all</button>
+<VetoGantt @ref="_chart" Items="Tasks" />
+
+@* Many jobs on one line: a parent's sub-items side by side on its own row. The fold arrow
+   still opens them into rows; Collapsible="false" keeps them on one line. *@
+<VetoGantt Items="Pipelines" SubItemLayout="VetoGanttSubItemLayout.Inline" />
+
+@* Timed jobs: StartTime/EndTime on an item place it to the minute, and the today view is
+   drawn in hours. StartTime/EndTime on the chart trim the day to a window. *@
+<VetoGantt Items="Jobs" StartTime="new TimeOnly(14, 0)" EndTime="new TimeOnly(20, 0)" />
+
+@* An operations schedule: runs from exact timestamps, one line per server, overlapping
+   runs stacked into lanes. TodayScale="VetoGanttScale.QuarterHour" for 15-minute columns.
+   Today's date sits on its own line (DateLineFormat, ShowDateLine), the now marker carries
+   the time (NowLabelFormat, ShowNowLabel) and follows the clock, and the timeline scrolls
+   itself to it. Rows can differ in height (RowHeight on an item, GroupRowHeight), and the
+   hover card layers at TooltipZIndex - it is placed against the window, so the chart's
+   scrolling never cuts it off. *@
+<VetoGantt Items="Runs"
+           GroupBy="run => run.Category"
+           SubItemLayout="VetoGanttSubItemLayout.Inline"
+           GroupRowHeight="44"
+           DateLineFormat="ddd d MMM" />
+
+@* Dark and light: the chart follows the page's theme (Veto.Theming), so a VetoThemeToggle
+   anywhere switches it - the Toolbar slot puts one in the chart itself. ColorScheme pins one
+   chart to a palette; a VetoTheme with Light and Dark palettes recolours it in both modes.
+   NowLabelAppearance="Text" shows the needle's time without the tab. *@
+<VetoGantt Items="Tasks" ColorScheme="VetoColorScheme.Dark" NowLabelAppearance="VetoGanttNowLabelAppearance.Text">
+    <Toolbar>
+        <VetoThemeToggle />
+    </Toolbar>
+</VetoGantt>
+
+@* Filters of your own, bound both ways, with one event for any change. Scales and
+   ExportFormats choose which zoom levels and export formats are offered. *@
+<VetoGantt Items="Tasks"
+           Filters="LateFilter"
+           @bind-HiddenCategories="_hidden"
+           OnFilterChanged="state => _rows = state.VisibleItems.Count"
+           Scales="[VetoGanttScale.Day]"
+           ExportFormats="[VetoGanttExportFormat.Csv]" />
+
+@code {
+    private VetoGantt _chart = default!;
+    private IReadOnlyCollection<string> _hidden = [];
+    private int _rows;
+
+    // Pipelines and Jobs are lists like Tasks below: jobs under a parent, and items with times.
+
+    // Runs come straight from timestamps - DateTime or DateTimeOffset - with the server in Category.
+    private IReadOnlyList<VetoGanttItem> Runs => apiRuns
+        .Select(run => new VetoGanttItem(run.Id, run.Name, run.StartedAt, run.FinishedAt) { Category = run.Server })
+        .ToList();
+
+    private static readonly VetoGanttFilter[] LateFilter =
+    [
+        new("late", "Late", item => item.EndsAt < DateTime.Now && item.Progress < 1)
+    ];
+
+    private static readonly IReadOnlyList<VetoGanttItem> Tasks =
+    [
+        new() { Id = "platform", Name = "Platform",
+                Start = new(2026, 3, 2), End = new(2026, 4, 10),
+                Category = "Engineering", Progress = 0.55 },
+        new() { Id = "design", Name = "Design system", ParentId = "platform",
+                Start = new(2026, 3, 2), End = new(2026, 3, 13),
+                Category = "Design", Progress = 1 }
+    ];
+}
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/gantt`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoGantt
+
+A Gantt chart: a tree of projects and tasks on the left, a scrollable timeline on the right. Filters, zoom, date navigation and export are built in.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Items` | `IReadOnlyList<VetoGanttItem>` | `[]` | The rows to chart. Hierarchy comes from each item's `ParentId`. |
+| `Scale` | `VetoGanttScale` | `VetoGanttScale.Day` | How much time one column covers. Supports `@bind-Scale`. |
+| `ScaleChanged` | `EventCallback<VetoGanttScale>` |  | Raised when the scale changes. |
+| `Search` | `string?` |  | The text filter applied to row names. Supports `@bind-Search`. |
+| `SearchChanged` | `EventCallback<string?>` |  | Raised when the text filter changes. |
+| `SelectedId` | `string?` |  | The id of the selected row. Supports `@bind-SelectedId`. |
+| `SelectedIdChanged` | `EventCallback<string?>` |  | Raised when the selection changes. |
+| `OnItemSelected` | `EventCallback<VetoGanttItem>` |  | Raised when a bar is activated, with the row it belongs to. |
+| `ItemContextMenu` | `RenderFragment<VetoGanttItem>?` |  | A menu for the item under a right-click - on its bar or its name - opened at the pointer. Fill it with `VetoMenuItem`s: each does what its `OnClick` says, and choosing one closes the menu. Null leaves right-click to the browser. |
+| `OnExport` | `EventCallback<VetoGanttExportRequest>` |  | Raised when an export is requested, before anything is downloaded. Set `Handled` to take it over - to send the rows to a server, or produce a format the component does not. |
+| `Start` | `DateOnly?` |  | The first day on the axis. Worked out from the items when null. |
+| `End` | `DateOnly?` |  | The last day on the axis. Worked out from the items when null. |
+| `TodayOverride` | `DateOnly?` |  | The day treated as today, for the marker and the Today button. Defaults to the local date; set it explicitly to keep a screenshot or a test stable. |
+| `SidebarTitle` | `string` | `"Tasks"` | The heading above the row names. |
+| `ShowDateLine` | `bool` | `true` | Shows today's date on a line of its own above the timeline. It sits outside the part that scrolls, so the date stays in view however far the timeline is scrolled. |
+| `DateLineFormat` | `string` | `"dddd d MMMM yyyy"` | The format of the date line - any .NET date format, such as `"ddd d MMM"`. |
+| `DateLineTemplate` | `RenderFragment<DateOnly>?` |  | The date line drawn your own way, given today's date. Replaces the formatted text; `ShowDateLine` still decides whether the line is there at all. |
+| `HeaderFormat` | `string?` |  | The format of the header's lower row - the hours, days, weeks or months. Null keeps each scale's own: `HH:00`, the day of the month, `MMM`. |
+| `HeaderGroupFormat` | `string?` |  | The format of the header's upper row - the day above the hours, the month above the days, the year above the months. Null keeps each scale's own. |
+| `SearchPlaceholder` | `string` | `"Filter tasks"` | The text shown in the empty search box. |
+| `TodayViewLabel` | `string` | `"Today"` | The label of the view switch's today option. |
+| `ScheduleViewLabel` | `string` | `"Schedule"` | The label of the view switch's schedule option. |
+| `TodayButtonText` | `string` | `"Today"` | The text of the button that scrolls back to now. |
+| `ExportText` | `string` | `"Export"` | The text of the export menu's trigger, and its tooltip. |
+| `EmptyText` | `string` | `"No tasks match these filters."` | Shown in place of the rows when the filters match nothing. |
+| `SidebarWidth` | `string` | `"18rem"` | The width of the panel on the left, as a CSS length. |
+| `RowHeight` | `double` | `36` | The height of one row, in pixels. A number rather than a CSS length because the dependency arrows are drawn from it, and they need to agree with the rows exactly. |
+| `Height` | `string?` |  | The chart's overall height. Null lets it grow to fit its rows. |
+| `BarColor` | `string` | `"var(--veto-color-primary)"` | The colour of a bar with no colour of its own. Any CSS colour. |
+| `ShowToolbar` | `bool` | `true` | Whether to show the toolbar at all. |
+| `ShowSearch` | `bool` | `true` | Whether the toolbar includes the text filter. |
+| `ShowCategoryFilter` | `bool` | `true` | Whether the toolbar includes a toggle per category. |
+| `HiddenCategories` | `IReadOnlyCollection<string>?` |  | The categories switched off. Supports `@bind-HiddenCategories`, so the page can set the category filter itself and hear about every click on it. Null leaves it to the chart. |
+| `HiddenCategoriesChanged` | `EventCallback<IReadOnlyCollection<string>>` |  | Raised when a category is switched on or off. |
+| `Filters` | `IReadOnlyList<VetoGanttFilter>` | `[]` | Filters of the app's own, each a toggle in the toolbar. While one is on, only the rows its predicate keeps are listed; several on at once must all keep a row. |
+| `ActiveFilters` | `IReadOnlyCollection<string>?` |  | The ids of the `Filters` that are on. Supports `@bind-ActiveFilters`. |
+| `ActiveFiltersChanged` | `EventCallback<IReadOnlyCollection<string>>` |  | Raised when one of the `Filters` is switched on or off. |
+| `ShowFilters` | `bool` | `true` | Whether the toolbar shows a toggle for each of the `Filters`. |
+| `ItemFilter` | `Func<VetoGanttItem, bool>?` |  | A filter with no toggle: rows it rejects are never listed. For a rule the page applies on its own terms - a permission, a selected team - rather than one the reader switches. |
+| `OnFilterChanged` | `EventCallback<VetoGanttFilterState>` |  | Raised after any filter changes - the text, a category, one of the `Filters` - with all of them and the rows they leave, so a page can react to one event rather than three. |
+| `Scales` | `IReadOnlyList<VetoGanttScale>` | `[VetoGanttScale.QuarterHour, VetoGanttScale.Hour, VetoGanttScale.Day, VetoGanttScale.Week, VetoGanttScale.Month]` | The zoom levels the scale picker offers, in order. `[VetoGanttScale.Day]` offers day alone - and with one option there is nothing to pick, so the picker is not shown at all. |
+| `ShowScalePicker` | `bool` | `true` | Whether the toolbar includes the Day / Week / Month picker. |
+| `ShowNavigation` | `bool` | `true` | Whether the toolbar includes the Today and earlier/later buttons. |
+| `PageBeyondRange` | `bool` | `true` | What Earlier and Later do once the timeline cannot scroll any further that way - always, on a range fitted to the width. On, the range itself moves: a day at a time on the today view, and by a step of the scale otherwise (never more than the range is long, so no day is skipped). Off, the buttons only scroll, and do nothing at either end. |
+| `OnRangeChanged` | `EventCallback<VetoGanttRange>` |  | Raised when Earlier or Later moves the range, with the days now on the axis - for a page that loads its rows a range at a time. The Today button, which moves it back, raises it too. |
+| `Exportable` | `bool` | `true` | Whether the toolbar includes the export menu. |
+| `ExportFormats` | `IReadOnlyList<VetoGanttExportFormat>` | `[VetoGanttExportFormat.Csv, VetoGanttExportFormat.Json]` | The formats the export menu offers, in order. Leave one out to disable it; an empty list hides the menu, as `Exportable` = false does. |
+| `ExportOpenOn` | `VetoMenuTrigger` | `VetoMenuTrigger.Hover` | What opens the export menu. Hover by default: export is the toolbar's least-used control, so it costs one button of room and shows its formats when the reader goes looking. A click opens it as well, and so does the keyboard. |
+| `ExportAppearance` | `VetoMenuAppearance` | `VetoMenuAppearance.IconAndText` | How much of each export format is drawn: the icon and its name, the icon alone, or the name alone. Icon-only suits a crowded toolbar - the names stay as the items' accessible names and tooltips either way. |
+| `ShowExportLabel` | `bool` | `true` | Whether the export trigger shows the word "Export" beside its icon. On by default; off leaves a single square button, which is what a narrow toolbar wants. |
+| `ExportPlacement` | `VetoMenuPlacement` | `VetoMenuPlacement.BottomEnd` | Which corner of the trigger the export menu hangs from. The trailing edge by default, because the export control sits at the end of the toolbar and a menu aligned to its leading edge would hang off the chart. |
+| `ShowToday` | `bool` | `true` | Whether a line marks today on the timeline. |
+| `ShowWeekends` | `bool` | `true` | Whether Saturdays and Sundays are shaded. Only visible at day scale. |
+| `ShowProgress` | `bool` | `true` | Whether bars carry a progress fill. |
+| `ShowBarLabels` | `bool` | `true` | Whether bars carry their row's name. |
+| `ShowDates` | `bool` | `true` | Whether the panel on the left shows each row's dates. |
+| `SortBy` | `VetoGanttSort` | `VetoGanttSort.Source` | How rows are ordered. Source order by default, because the order an app supplies rows in usually means something the chart does not know about. |
+| `SortDescending` | `bool` |  | Reverses whatever `SortBy` produces. |
+| `ShowDependencies` | `bool` | `true` | Whether dependency arrows are drawn between chained rows. |
+| `ShowTooltips` | `bool` | `true` | Whether hovering or focusing a bar shows a tooltip. Turning it off leaves each bar's accessible name in place, so a screen reader still hears the row's name and dates. |
+| `TooltipText` | `Func<VetoGanttItem, string?>?` |  | Replaces the text of the browser's native tooltip - by default the name, the dates, the progress and the description. Return null to give that row no tooltip at all. |
+| `TooltipTemplate` | `RenderFragment<VetoGanttItem>?` |  | A rich hover card, drawn in place of the browser's native tooltip. It opens below the bar, or above it for rows in the lower half of the chart, when the bar is hovered or focused. Takes precedence over `TooltipText`. |
+| `TooltipZIndex` | `int?` |  | How high the `TooltipTemplate` card layers. Null uses the library's `--veto-z-tooltip` token, 1000 - above page content and sticky bars. The card is placed against the window rather than inside the timeline, so the chart's own scrolling never cuts it off; this decides what it may still be covered by. |
+| `View` | `VetoGanttView` | `VetoGanttView.Today` | What span the chart shows. `Today` by default: today alone, fitted to the width, listing only the rows with work today. Supports `@bind-View`. An explicit `Start` and `End` set the axis in either view. |
+| `ViewChanged` | `EventCallback<VetoGanttView>` |  | Raised when the view changes. |
+| `ShowViewPicker` | `bool` | `true` | Whether the toolbar includes the Today / Schedule switch. |
+| `FitToWidth` | `bool` | `true` | Stretches a short axis across the full width of the chart, rather than drawing it at the scale's own density and leaving the rest empty. A range longer than the chart is never squeezed - it keeps its density and scrolls. |
+| `SubItemLayout` | `VetoGanttSubItemLayout` | `VetoGanttSubItemLayout.Rows` | How a parent's sub-items are laid out: a row each (`Rows`), or side by side on the parent's own line (`Inline`) - many jobs on one row. |
+| `Collapsible` | `bool` | `true` | Whether parents can be folded and unfolded. Off, the fold arrows go: rows stay open, and an inline parent keeps its sub-items on its own line. |
+| `StartTime` | `TimeOnly?` |  | Trims the start of the axis to a time of day - with `EndTime`, a window such as 14:00 to 20:00, which is then stretched across the chart. Null starts at midnight. |
+| `EndTime` | `TimeOnly?` |  | Trims the end of the axis to a time of day. Null runs to the end of the last day. |
+| `TodayScale` | `VetoGanttScale` | `VetoGanttScale.Hour` | The scale the today view is drawn at. Hours by default: one day at a day scale would be a single column saying nothing about when in the day anything happens. |
+| `TimeOverride` | `TimeOnly?` |  | The time of day treated as now, for the marker at the hour scale. Defaults to the clock; set it, with `TodayOverride`, to keep a screenshot or a test stable. |
+| `ShowNowLabel` | `bool` | `true` | Shows the time on top of the now marker, in the header - so it stays in view when the rows are scrolled. |
+| `NowLabelFormat` | `string?` |  | The format of the time on the now marker. Null reads `HH:mm` on the hour scales and the date on the coarser ones, where the marker stands for the whole of today. |
+| `NowBandHeight` | `string` | `"1rem"` | The height of the band at the foot of the header that the time on the now marker sits in, as a CSS length. The band keeps the time clear of the hour and day labels. |
+| `NowLabelAppearance` | `VetoGanttNowLabelAppearance` | `VetoGanttNowLabelAppearance.Tab` | How the time on the now marker is drawn: a coloured tab, or the time alone. |
+| `ColorScheme` | `VetoColorScheme` | `VetoColorScheme.Inherit` | Pins the chart to the light or dark palette, whatever the page is in. Inherit, the default, follows the page - so a theme toggle anywhere on it switches the chart too. |
+| `LiveNowMarker` | `bool` | `true` | Moves the now marker, and its time, as the clock moves - checked twice a minute. Has no effect with `TimeOverride` set, which holds now still. |
+| `MinHourWidth` | `double` | `44` | The narrowest an hour is drawn, in pixels. Fitting a whole day into a narrow chart stops here: past it, the hours keep a width their "14:00" labels fit in, and the timeline scrolls instead. |
+| `StackOverlaps` | `bool` | `true` | Stacks jobs that overlap in time into lanes when they share a line, growing the row a lane at a time, so two jobs running at once are both visible. Off, they are drawn over each other at the row's own height. |
+| `GroupBy` | `Func<VetoGanttItem, string?>?` |  | Groups the top-level rows by a key - a server, a project, a team - under a row per key, without the app writing those rows itself. A group spans its jobs, folds like any parent, and with `SubItemLayout` set to inline keeps its jobs on one line. Rows whose key is null are left ungrouped. |
+| `GroupRowHeight` | `double?` |  | The height of the rows `GroupBy` makes, in pixels - they are the chart's own rows, so this is where their height is set. Null takes `RowHeight`. |
+| `Loading` | `bool` |  | Shows a placeholder chart instead of the rows, for the wait before any data has arrived. |
+| `Refreshing` | `bool` |  | Veils the chart while data is refreshed, leaving the rows already on screen visible underneath. |
+| `LoadingText` | `string` | `"Loading tasks"` | What is being waited for, announced while loading or refreshing. |
+| `LoadingRows` | `int` | `6` | How many placeholder rows the skeleton draws. |
+| `ScrollToTodayOnLoad` | `bool` | `true` | Whether the timeline scrolls the now marker to its centre by itself: on load, and again whenever the view or the scale changes. On the hour scales that is the current time; on the coarser ones, today. Off, the timeline opens at the start of its axis. |
+| `ExportFileName` | `string` | `"gantt"` | The base name for exported files, without an extension. |
+| `Toolbar` | `RenderFragment?` |  | Extra controls at the end of the toolbar. |
+| `Editable` | `bool` |  | Lets bars be dragged to move them and their edges dragged to resize, snapped to the current zoom. Arrow keys do the same, so it works without a mouse. |
+| `Resizable` | `bool` | `true` | Whether dragging an edge can change a row's duration. Requires `Editable`. |
+| `OnItemChanged` | `EventCallback<VetoGanttChange>` |  | Raised after a row is moved or resized. The chart does not edit the list it was given - it reports the change and leaves the decision to the app. |
+| `PersistKey` | `string?` |  | Remembers this reader's edits in their own browser, under this key. Null stores nothing. |
+| `PersistenceModuleUrl` | `string?` | `"https://cdn.jsdelivr.net/npm/@electric-sql/pglite/dist/index.js"` | Where PGlite is loaded from. Null skips it and stores edits in `localStorage` instead, which is also what happens if the module cannot be fetched. |
+| `ShowResetButton` | `bool` | `true` | Shows a control that clears everything stored about this reader for this chart. |
+
+---
+
+# Veto.Gauge
+
+A radial gauge with a label, a unit and coloured bands for ranges.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/gauge>
+
+
+## Install
+
+```powershell
+dotnet add package Veto.Gauge
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Gauge
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoGauge Value="_cpu" Label="CPU" Unit="%" />
+
+@code {
+    private double _cpu = 42;
+}
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/gauge`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoGauge
+
+A dial that reads one number against a range - a speedometer, a tachometer, a CPU meter.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Value` | `double` |  | The number the dial is showing. |
+| `Min` | `double` |  | The low end of the scale. |
+| `Max` | `double` | `100` | The high end of the scale. |
+| `StartAngle` | `double` | `-135` | Where the dial starts, in degrees clockwise from the top. The default pair leaves the bottom of the dial open, the way a car's instruments do. |
+| `EndAngle` | `double` | `135` | Where the dial ends, in degrees clockwise from the top. |
+| `Thickness` | `double` | `14` | How thick the dial is drawn, in the SVG's own 200-unit box. |
+| `Needle` | `bool` |  | When true the reading is a swinging needle rather than a filled arc. |
+| `RoundCaps` | `bool` | `true` | When true the arc's ends are rounded. Ignored for a needle. |
+| `Bands` | `IReadOnlyList<VetoGaugeBand>?` |  | Coloured stretches of the dial, such as a tachometer's red line. |
+| `Target` | `double?` |  | A goal or limit marked across the track - the target a sales dial is chasing, the redline on a rev counter. Null draws none. |
+| `TargetColor` | `string?` |  | The target marker's colour. Defaults to the text colour. |
+| `FollowBands` | `bool` |  | When true the reading takes the colour of the band it currently falls in, so the gauge turns red by itself. Falls back to `Color` outside every band. |
+| `FlickerFrom` | `double?` |  | The reading at or above which the dial flickers like a neon tube - the needle, the hub and the printed figure all pulsing on an irregular beat. Null never flickers. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The colour of the reading when no band applies. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The gauge's size. |
+| `Label` | `string?` |  | The name under the reading, and the dial's accessible name. |
+| `Background` | `string?` |  | The dial's face, as any CSS `background` value - a URL, a data URI, a gradient. It is clipped to the dial's circle and sits under everything the gauge draws, so the ticks and the needle sweep over it the way they do on a real instrument. |
+| `FaceContent` | `RenderFragment?` |  | Content placed in the middle of the dial, under the needle - a maker's badge, a model name, a warning symbol. Purely decorative as far as assistive technology is concerned: it sits in an `aria-hidden` layer, because the reading is what a gauge is for. |
+| `Unit` | `string?` |  | What the number is measured in - `%`, `rpm`, `km/h`. Printed straight after it. |
+| `Format` | `string?` |  | Numeric format for every number the gauge prints, e.g. `N0` or `0.0`. |
+| `ShowValue` | `bool` | `true` | Whether the reading is printed in the middle of the dial. |
+| `ShowTicks` | `bool` |  | Whether tick marks are drawn around the dial. |
+| `TickEvery` | `double` | `10` | The spacing of minor ticks, on the gauge's own scale. |
+| `MajorTickEvery` | `int` | `5` | How many minor ticks there are between major ones. |
+| `ShowTickLabels` | `bool` |  | Whether major ticks carry their number. |
+| `TickLabelSize` | `double` | `11` | The size of a tick's number, in the SVG's own 200-unit box. |
+| `TickLabelOffset` | `double` | `15` | How far a tick's number sits in from the dial, in the SVG's own 200-unit box. Raise it on a crowded scale to move the numbers clear of the ticks. |
+| `NeedleLength` | `double?` |  | How long the needle is, in the SVG's own 200-unit box. Null works one out that stops short of the numbers. |
+| `NeedleWidth` | `double` | `3` | How thick the needle is drawn. |
+| `NeedleColor` | `string?` |  | The needle's colour. Null follows the reading, so a needle in a red band turns red with everything else. |
+| `HubRadius` | `double` | `7` | The radius of the hub the needle turns on. Zero draws no hub at all. |
+| `HubColor` | `string?` |  | The hub's colour. Null follows the reading, like the needle. |
+| `ValueFontSize` | `string?` |  | The size of the printed reading, as any CSS length. Null uses the size modifier's own. Worth setting when a long unit - `km/h` - makes the default too wide for the dial. |
+| `LabelFontSize` | `string?` |  | The size of the name under the reading, as any CSS length. |
+| `TransitionDuration` | `int?` |  | How long the needle or arc takes to reach a new reading, in milliseconds. Null uses the theme's own motion. The default is right for a gauge that updates now and then - a CPU meter should glide rather than snap. It is wrong for one driven continuously: every new value restarts the ease from wherever the needle currently is, so a dragged or animated dial trails its input by the whole duration and only settles when the input stops. Set it to roughly the interval between updates - or to zero - and the needle tracks exactly. |
+| `ValueProvider` | `Func<Task<double>>?` |  | A function the gauge calls every `PollInterval` for the current value. The general way in: call a hub, a counter, or an endpoint needing your own headers. |
+| `PollUrl` | `string?` |  | A URL the gauge GETs every `PollInterval`. The shortcut for the common case; needs an `HttpClient` registered in the app. Ignored when `ValueProvider` is given, which is the more capable of the two. |
+| `PollJsonPath` | `string?` |  | Dotted path to the number inside the polled JSON, e.g. `cpu.percent`. Leave it null when the response is a bare number. |
+| `PollInterval` | `int` |  | How often to poll, in milliseconds. Zero - the default - means the gauge never polls and simply shows `Value`. |
+| `OnValueChanged` | `EventCallback<double>` |  | Raised after a poll changes the reading. |
+| `OnPollError` | `EventCallback<Exception>` |  | Raised when a poll fails, with the exception. The gauge keeps polling. |
+
+---
+
+# Veto.Handbook
+
+A long-form documentation page built from a list of sections, with `VetoHandbookToc` for the table of contents that tracks where the reader is.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/handbook-page>
+
+## Install
+
+```powershell
+dotnet add package Veto.Handbook
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Handbook
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoHandbookPage Eyebrow="Guides"
+                  Title="Getting started"
+                  Lead="Install the package and render your first component."
+                  Sections="Sections" />
+
+@code {
+    private static readonly IReadOnlyList<VetoHandbookSection> Sections =
+    [
+        new() { Id = "install", Title = "Install", Body = "…" },
+        new() { Id = "register", Title = "Register the services", Body = "…" }
+    ];
+}
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/handbook-page`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoHandbookPage
+
+A documentation article: an eyebrow, a title, a lead paragraph, and a list of anchored sections. Pairs with `VetoHandbookToc`, which builds its table of contents from the same list.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Sections` | `IReadOnlyList<VetoHandbookSection>` | `[]` | The page's sections, in the order they should appear. |
+| `Title` | `string?` |  | The page's heading. |
+| `Eyebrow` | `string?` |  | A short label above the title - the part of the documentation this page belongs to. |
+| `Lead` | `string?` |  | One sentence saying what the page covers. |
+| `Header` | `RenderFragment?` |  | Extra content in the page header, below the lead - badges, metadata, actions. |
+| `ChildContent` | `RenderFragment?` |  | Content rendered after the last section. |
+| `State` | `VetoHandbookState?` |  | State shared with this page's `VetoHandbookToc`. Supply the same instance to both for choosing a section in the rail to highlight it here. |
+| `HighlightOnNavigate` | `bool` | `true` | Briefly highlights a section when the reader jumps to it, so it is obvious where they landed on a long page. Requires `State` to be shared with the contents rail. |
+| `HighlightDuration` | `int` | `5000` | How long the highlight lasts, in milliseconds. Ignored when `HighlightPersists` is set. |
+| `HighlightPersists` | `bool` |  | Keeps the highlight until another section is chosen, rather than fading it after `HighlightDuration`. Off by default. |
+
+### VetoHandbookToc
+
+A table of contents for a `VetoHandbookPage`, built from the same section list so the two cannot drift apart.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Sections` | `IReadOnlyList<VetoHandbookSection>` | `[]` | The sections to list, in page order. |
+| `Title` | `string?` | `"On this page"` | The heading above the list. Set to null to render none. |
+| `Label` | `string` | `"On this page"` | The navigation landmark's accessible name. |
+| `State` | `VetoHandbookState?` |  | State shared with the `VetoHandbookPage` this rail belongs to. Supply the same instance to both and choosing a section here can highlight it there. |
+| `ScrollSpy` | `bool` |  | When true the rail follows the reader: the section they have scrolled to is marked as current, not only the one they last clicked. Needs the sections' headings on the same page as the rail. |
+| `ScrollSpyOffset` | `int` | `96` | How far below the top of the viewport, in pixels, a section's top has to pass before it counts as the one being read - the height of a fixed app bar, plus a little. |
+
+---
+
+# Veto.Icon
+
+`VetoIcon` and `VetoIcons`, the built-in SVG icon set. No icon font and no external requests.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/icon>
+
+## Install
+
+```powershell
+dotnet add package Veto.Icon
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Icon
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoIcon Icon="@VetoIcons.Search" />
+```
+
+## Credits
+
+The industry, energy and work icons (`Factory`, `EvCharger`, `Wrench`, `HardHat`, `Network`, `ArrowRight` and the rest of that section) are from [Lucide](https://lucide.dev), ISC licence.
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/icon`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoIcon
+
+Renders an SVG icon that inherits its colour and size from context. Pass a constant from `VetoIcons`, your own SVG markup, or SVG elements as child content.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Icon` | `string?` |  | The icon's SVG inner markup, normally a constant from `VetoIcons`. Any SVG markup works as long as it draws with `currentColor`. |
+| `ChildContent` | `RenderFragment?` |  | SVG elements to render instead of `Icon`. |
+| `Size` | `VetoIconSize` | `VetoIconSize.Medium` | The rendered size. |
+| `Title` | `string?` |  | The icon's accessible name. Supply it only when the icon carries meaning no nearby text already conveys; leaving it null keeps the icon decorative and out of the accessibility tree. |
+| `StrokeWidth` | `double` | `2` | Stroke width, for matching the weight of surrounding text. |
+| `ViewBox` | `string` | `"0 0 24 24"` | The SVG viewBox. Only needs changing for icons not drawn on a 24x24 grid. |
+| `Rotation` | `int` |  | Rotation in degrees - reuses one chevron for all four directions. |
+| `Spin` | `bool` |  | Spins the icon continuously, for loading states. Ignored under reduced motion. |
+| `Color` | `VetoColor?` |  | A theme colour for the icon. Null - the default - inherits the colour of the text around it, which is what an icon beside a label wants. |
+| `Flip` | `VetoIconFlip` | `VetoIconFlip.None` | Mirrors the icon - one arrow drawn once serves as its own reflection. |
+
+---
+
+# Veto.Kbd
+
+Keyboard keys and shortcuts in text: `VetoKbd`, `VetoShortcut` and `VetoShortcutList`.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/kbd>
+
+## Install
+
+```powershell
+dotnet add package Veto.Kbd
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Kbd
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+Press <VetoKbd Keys="Esc" /> to close, or
+<VetoKbd Keys="Ctrl+Shift+P" /> to open the command palette.
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/kbd`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoKbd
+
+A keyboard key, or a combination of them, drawn as physical key caps.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Keys` | `string?` |  | The key, or the combination, as one string - `Ctrl+Shift+P`. Split on `Separator`. Leave it null and use `ChildContent` for a single key whose text needs markup. |
+| `ChildContent` | `RenderFragment?` |  | A single key's content, when `Keys` is not used. |
+| `Separator` | `string` | `"+"` | What `Keys` is split on, and what is drawn between the caps. |
+| `ShowSeparator` | `bool` | `true` | When false the keys sit side by side with no character between them. |
+| `Symbols` | `bool` |  | When true the modifiers with a conventional glyph are drawn as that glyph. Off by default: a screen reader makes a poor job of reading ⌘ aloud. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The size of the key caps. Small is the one for running inline inside body text. |
+| `Bordered` | `bool` | `true` | When false the cap loses its border and its raised edge, leaving the key as tinted text. For dense hints - a menu, a tooltip - where a row of little 3D caps is more furniture than the hint is worth. |
+| `Mac` | `bool` |  | Whether the keys are for a Mac. Decides what the platform-neutral `Mod` key is drawn as: `Cmd` on a Mac, `Ctrl` everywhere else - so one string, `Mod+S`, documents both. |
+
+### VetoShortcut
+
+One row of a `VetoShortcutList`: what the shortcut does on the left, the keys that do it on the right.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Description` | `string?` |  | What the shortcut does. Ignored when `ChildContent` is given. |
+| `ChildContent` | `RenderFragment?` |  | The description, when it needs markup rather than plain text. |
+| `Keys` | `string?` |  | The keys, as one string - `Ctrl+Shift+P`. |
+| `KeysContent` | `RenderFragment?` |  | The keys, when the row needs something other than a plain combination. |
+| `Separator` | `string` | `"+"` | What `Keys` is split on. |
+| `Symbols` | `bool` |  | Whether the modifiers are drawn as their conventional glyphs. |
+| `ShowSeparator` | `bool` | `true` | When false the keys sit side by side with no character between them. |
+| `Mac` | `bool` |  | Whether `Mod` is drawn as Cmd (true) or Ctrl (false). |
+| `Bordered` | `bool` | `true` | When false the key caps lose their border and raised edge. |
+| `Size` | `VetoSize` | `VetoSize.Small` | The size of the key caps in this row. |
+
+### VetoShortcutList
+
+A reference list of keyboard shortcuts - descriptions on the left, keys aligned down the right.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The `VetoShortcut` rows. |
+| `Divided` | `bool` |  | When true a hairline runs between the rows. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | How much room each row takes. |
+
+---
+
+# Veto.Layout.Card
+
+A card surface for grouping related content, with optional composed sections: header, title, description, content and footer.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/card>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layout.Card
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Layout
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoCard Padding="VetoSpacing.None">
+    <VetoCardHeader>
+        <VetoCardTitle>Deploy to production</VetoCardTitle>
+        <VetoCardDescription>Three commits are waiting.</VetoCardDescription>
+    </VetoCardHeader>
+
+    <VetoCardContent>
+        <p>Deploying runs the full test suite first.</p>
+    </VetoCardContent>
+
+    <VetoCardFooter Justify="VetoJustify.End">
+        Footer actions go here.
+    </VetoCardFooter>
+</VetoCard>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/card`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoCard
+
+A surface that groups related content, with optional header and footer regions. The general-purpose content box - dashboard tiles, list rows, panels.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The card's main content. |
+| `Header` | `RenderFragment?` |  | Content for the header region. Takes precedence over `Title`. |
+| `Footer` | `RenderFragment?` |  | Content for the footer region - actions, metadata. |
+| `Title` | `string?` |  | A plain-text heading, rendered when no `Header` is given. |
+| `Elevation` | `VetoElevation` | `VetoElevation.Outlined` | How much the card lifts off the page. |
+| `Padding` | `VetoSpacing` | `VetoSpacing.Large` | Padding inside each region. |
+| `OnClick` | `EventCallback<MouseEventArgs>` |  | Raised when an interactive card is activated by click, Enter or Space. |
+| `Disabled` | `bool` |  | Disables an interactive card. Has no effect on a plain one. |
+
+### VetoCardContent
+
+The main content of a composed `VetoCard`.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The content. |
+
+### VetoCardDescription
+
+The supporting line inside a `VetoCardHeader` - muted, one size down from the title. Put it after the title for a subtitle, or before it for a label above a figure.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The description's content. |
+
+### VetoCardFooter
+
+The footer of a composed `VetoCard` - typically the card's actions.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The footer's content. |
+| `Justify` | `VetoJustify` | `VetoJustify.Start` | How the footer's children are distributed along the row. |
+| `Bordered` | `bool` |  | When true a hairline runs above the footer, separating it from the content. |
+
+### VetoCardHeader
+
+The header of a composed `VetoCard` - normally a `VetoCardTitle` and a `VetoCardDescription`, and whatever else belongs beside them.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The header's content. |
+| `Bordered` | `bool` |  | When true a hairline runs under the header, separating it from the content. |
+
+### VetoCardTitle
+
+The title inside a `VetoCardHeader`.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The title's content. |
+| `Level` | `int` | `3` | Heading level 1-6, or 0 for a plain `div` that is not a heading at all. |
+| `Display` | `bool` |  | When true the title is rendered at display size, for the figure on a statistic tile. |
+
+---
+
+# Veto.Layout.Container
+
+Centres content and caps its width at one of a fixed set of sizes.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/container>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layout.Container
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Layout
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoContainer Size="VetoContainerSize.Large">
+    Page content, at most 64rem wide.
+</VetoContainer>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/container`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoContainer
+
+Constrains content to a comfortable reading width and centres it in the space available. Wrap a page's content in one of these rather than letting text run the full width of a wide display.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The page content. |
+| `Size` | `VetoContainerSize` | `VetoContainerSize.Medium` | How wide the content is allowed to get. |
+| `Padding` | `VetoSpacing` | `VetoSpacing.Large` | Horizontal padding, so content never touches the viewport edge on small screens. |
+| `Centered` | `bool` | `true` | Whether the container is centred in the space available. True by default. |
+
+---
+
+# Veto.Layout.Divider
+
+A horizontal or vertical rule between pieces of content.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/divider>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layout.Divider
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Layout
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<span>Above</span>
+<VetoDivider />
+<span>Below</span>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/divider`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoDivider
+
+A rule that separates content. With a `Label` or child content the rule breaks to make room for it; without one it renders as a plain `<hr>`.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Orientation` | `VetoOrientation` | `VetoOrientation.Horizontal` | Which way the rule itself runs - horizontal by default, separating stacked content. A vertical divider needs a parent that gives it a height. |
+| `Label` | `string?` |  | Text to sit in a gap in the rule. |
+| `ChildContent` | `RenderFragment?` |  | Content to sit in a gap in the rule. Takes precedence over `Label`. |
+
+---
+
+# Veto.Layout.Grid
+
+A responsive CSS grid with per-breakpoint column counts, plus `VetoGridItem` for spans.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/grid>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layout.Grid
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Layout
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoGrid Columns="1" ColumnsSmall="2" ColumnsLarge="4" Gap="VetoSpacing.Medium">
+    <VetoCard>1</VetoCard>
+    <VetoCard>2</VetoCard>
+    <VetoCard>3</VetoCard>
+    <VetoCard>4</VetoCard>
+</VetoGrid>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/grid`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoGrid
+
+A responsive CSS grid. Set a column count per breakpoint and the grid picks the right one at each width; children are plain markup or `VetoGridItem` when one needs to span more than a single column.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The cells. |
+| `Columns` | `int` | `1` | Columns at every width, unless a larger breakpoint overrides it. |
+| `ColumnsSmall` | `int?` |  | Columns from 640px up. |
+| `ColumnsMedium` | `int?` |  | Columns from 960px up. |
+| `ColumnsLarge` | `int?` |  | Columns from 1280px up. |
+| `Gap` | `VetoSpacing` | `VetoSpacing.Large` | The space between cells, both directions. |
+| `Align` | `VetoAlign` | `VetoAlign.Stretch` | Alignment of cell content within its row. |
+| `MinItemWidth` | `string?` |  | Lays out as many columns as fit, none narrower than this CSS length (`16rem`, `240px`) - responsive without breakpoints. Overrides `Columns` and its per-breakpoint variants when set. |
+
+### VetoGridItem
+
+A cell in a `VetoGrid` that spans more than one column. Only needed for cells that are wider than one column - ordinary children can be placed in the grid directly.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The cell's content. |
+| `Span` | `int` | `1` | Columns to span at every width, unless a larger breakpoint overrides it. |
+| `SpanSmall` | `int?` |  | Columns to span from 640px up. |
+| `SpanMedium` | `int?` |  | Columns to span from 960px up. |
+| `SpanLarge` | `int?` |  | Columns to span from 1280px up. |
+
+---
+
+# Veto.Layout.Spacer
+
+Fixed space between two elements, or, inside a flex row, a spring that pushes what follows to the far end.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/stack>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layout.Spacer
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Layout
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<div style="display: flex">
+    <span>My app</span>
+    <VetoSpacer />
+    <span>Pushed to the far end</span>
+</div>
+
+<p>First paragraph.</p>
+<VetoSpacer Size="VetoSpacing.Large" />
+<p>Second paragraph, a large step below.</p>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/layouts/shell`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoSpacer
+
+Space between siblings. With no `Size` it takes whatever room is going, which pushes the items either side of it apart - the usual way to send one item in a toolbar to the far end. Give it a size and it becomes a fixed gap instead.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Size` | `VetoSpacing` | `VetoSpacing.None` | A fixed size from the spacing scale. Left at `None` the spacer is flexible and absorbs the free space instead. |
+
+---
+
+# Veto.Layout.Stack
+
+Lays its children out in a row or a column with consistent spacing.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/stack>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layout.Stack
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Layout
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Medium">
+    <div>One</div>
+    <div>Two</div>
+</VetoStack>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/stack`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoStack
+
+Lays children out in a row or a column with consistent spacing. The most-used layout component in the library - reach for it instead of writing a flex container by hand.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The content to lay out. |
+| `Orientation` | `VetoOrientation` | `VetoOrientation.Vertical` | The axis children are laid out on. Vertical by default. |
+| `Gap` | `VetoSpacing` | `VetoSpacing.Medium` | The space between children. |
+| `Align` | `VetoAlign` | `VetoAlign.Stretch` | Alignment across the layout axis. |
+| `Justify` | `VetoJustify` | `VetoJustify.Start` | Distribution along the layout axis. |
+| `Wrap` | `bool` |  | Whether children wrap onto further lines when they run out of room. |
+| `Reverse` | `bool` |  | Reverses the order children are laid out in, without reordering the markup. |
+| `FullHeight` | `bool` |  | Makes the stack fill the height available to it. Useful when it is the direct child of a layout region that already has a height. |
+| `Dividers` | `bool` |  | Draws a line between each pair of children, centred in the gap. Follows the orientation: horizontal lines in a column, vertical lines in a row. |
+| `DividerColor` | `string?` |  | The divider's colour, as any CSS colour. The theme's border colour when null. |
+| `DividerThickness` | `string?` |  | The divider's thickness, as a CSS length. 1px when null. |
+| `DividerStyle` | `VetoLineStyle` | `VetoLineStyle.Solid` | Solid, dashed or dotted. Solid by default. |
+| `DividerInset` | `string?` |  | How far each divider stops short of both ends, as a CSS length or percentage - "1rem", "15%". Full length when null. An inset line is always solid: `DividerStyle` is ignored while this is set. |
+| `DividerAlign` | `VetoLineAlign` | `VetoLineAlign.Center` | Where an inset divider sits: at the start (left in a column, top in a row), centred, or at the end. The line keeps the same length - `DividerInset` trimmed from both ends - and only moves. Centred by default; ignored without an inset. |
+
+---
+
+# Veto.Layouts.Dashboard
+
+A responsive dashboard grid, `VetoDashboard`, and titled tiles, `VetoDashboardTile`, that span columns and rows.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/layouts/dashboard>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layouts.Dashboard
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Layouts.Dashboard
+@using Veto.Components.Icon
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoDashboard Columns="1" ColumnsMedium="2" ColumnsLarge="4">
+    <VetoDashboardTile Title="Revenue" Icon="@VetoIcons.TrendUp" ColumnSpanLarge="2">
+        …
+    </VetoDashboardTile>
+    <VetoDashboardTile Title="Uptime">…</VetoDashboardTile>
+</VetoDashboard>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/layouts`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoDashboard
+
+A responsive grid of `VetoDashboardTile` panels. Tiles reflow by breakpoint, so a wall of widgets on a desktop becomes a single readable column on a phone.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The tiles. |
+| `Columns` | `int` | `1` | Columns at every width, unless a larger breakpoint overrides it. |
+| `ColumnsMedium` | `int?` | `2` | Columns from 960px up. |
+| `ColumnsLarge` | `int?` | `4` | Columns from 1280px up. |
+| `Gap` | `VetoSpacing` | `VetoSpacing.Large` | The space between tiles. |
+| `RowHeight` | `string` | `"11rem"` | The height of one grid row, as a CSS length. Tiles span whole rows. |
+
+### VetoDashboardTile
+
+One panel in a `VetoDashboard`, spanning a number of columns and rows.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The tile's content. |
+| `Actions` | `RenderFragment?` |  | Controls shown in the tile's header - a menu, a filter, a refresh button. |
+| `Title` | `string?` |  | The tile's heading, which is also its accessible name. |
+| `Icon` | `string?` |  | An icon beside the heading. |
+| `ColumnSpan` | `int` | `1` | Columns the tile spans at every width, unless a larger breakpoint overrides it. |
+| `ColumnSpanMedium` | `int?` |  | Columns the tile spans from 960px up. |
+| `ColumnSpanLarge` | `int?` |  | Columns the tile spans from 1280px up. |
+| `RowSpan` | `int` | `1` | Rows the tile spans, for a panel that needs to be taller than its neighbours. |
+
+---
+
+# Veto.Layouts.DashboardLayout
+
+A ready-made dashboard page: an app bar, a navigation drawer and a content area in one component.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/layouts/dashboard>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layouts.DashboardLayout
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Layouts.DashboardLayout
+@using Veto.Layouts.Dashboard
+@using Veto.Components.Navigation
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoDashboardLayout Title="Operations" Items="Nav">
+    <VetoDashboard Columns="1" ColumnsLarge="4">…</VetoDashboard>
+</VetoDashboardLayout>
+
+@code {
+    private static readonly IReadOnlyList<VetoNavEntry> Nav =
+    [
+        new() { Label = "Overview", Href = "/" },
+        new() { Label = "Incidents", Href = "/incidents", Badge = "3" }
+    ];
+}
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/layouts`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoDashboardLayout
+
+An admin frame: app bar, responsive navigation drawer and a content region sized for a `VetoDashboard` of tiles.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The page content - usually a `VetoDashboard`. |
+| `Toolbar` | `RenderFragment?` |  | Controls at the trailing end of the app bar. |
+| `DrawerFooter` | `RenderFragment?` |  | Content pinned below the navigation - an account switcher, a version string. |
+| `Items` | `IReadOnlyList<VetoNavEntry>` | `[]` | The navigation entries. |
+| `Title` | `string?` |  | The app or section name shown in the app bar. |
+| `DrawerWidth` | `string` | `"15rem"` | The navigation drawer's width. |
+
+---
+
+# Veto.Layouts.Dock
+
+A dock of app icons that magnify under the pointer. It can sit on any edge and auto-hide.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/layouts/dock>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layouts.Dock
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Layouts.Dock
+@using Veto.Components.Icon
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+@* TooltipZIndex lifts a hovered item and its label above its magnified neighbours. *@
+<VetoDock Label="Apps" TooltipZIndex="1000">
+    <VetoDockItem Icon="@VetoIcons.Home" Label="Home" Href="/" />
+    <VetoDockItem Icon="@VetoIcons.Search" Label="Search" Href="/search" />
+    <VetoDockItem Icon="@VetoIcons.Settings" Label="Settings" Badge="2" Href="/settings" />
+</VetoDock>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/layouts`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoDock
+
+A floating navigation bar that sits over the content, in the manner of a desktop dock or taskbar. Attaches to any edge, in either of two appearances.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The dock's items. |
+| `Position` | `VetoAnchor` | `VetoAnchor.Bottom` | Which edge the dock is attached to. |
+| `Appearance` | `VetoDockAppearance` | `VetoDockAppearance.Magnified` | Whether items magnify under the pointer or stay a fixed size. |
+| `Magnification` | `double` | `1.75` | How much the item under the pointer grows, as a multiplier. Only applies to `Magnified`. |
+| `Range` | `double` | `110` | How far the magnification reaches, in pixels. Wider values spread the swell across more neighbours; narrower ones make it hug the pointer. |
+| `AutoHide` | `bool` |  | Slides the dock off the edge until the pointer approaches it. The reveal strip stays behind, so it can always be brought back. |
+| `Offset` | `string` | `"1rem"` | Distance from the edge of the screen, as a CSS length. |
+| `ItemSize` | `string` | `"3rem"` | The resting size of an item, as a CSS length. |
+| `Label` | `string` | `"Dock"` | The dock's accessible name. |
+| `TooltipZIndex` | `int?` |  | How high a hovered item and its label layer within the dock. Null uses the library's `--veto-z-tooltip` token. The hovered item is lifted to it, so a magnified neighbour can never paint over its label. Where the dock as a whole sits among the page's other layers is `RootZIndex`. |
+
+### VetoDockItem
+
+One item in a `VetoDock`. Renders an anchor when `Href` is set and a button otherwise, so navigation stays navigation.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Icon` | `string?` |  | The item's icon, normally a constant from `VetoIcons`. |
+| `ChildContent` | `RenderFragment?` |  | Custom content in place of `Icon` - an image, an avatar, a logo. |
+| `Label` | `string?` |  | The item's name. Shown as a label on hover and used as the accessible name - an icon on its own is announced as nothing, so this is not optional in practice. |
+| `Badge` | `string?` |  | Short text on a badge - an unread count, a status. |
+| `Href` | `string?` |  | Where the item navigates. Renders an anchor rather than a button. |
+| `Target` | `string?` |  | The link target, when `Href` is set. |
+| `IsActive` | `bool` |  | Marks the item as the current one. |
+| `ShowIndicator` | `bool` |  | Shows the running dot beneath the item, as a taskbar does for an open app. |
+| `Disabled` | `bool` |  | Disables the item. Ignored when `Href` is set. |
+| `OnClick` | `EventCallback<MouseEventArgs>` |  | Raised when the item is activated. |
+
+---
+
+# Veto.Layouts.DockLayout
+
+A ready-made desktop-style page: a wallpaper, your content and a dock.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/layouts/dock>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layouts.DockLayout
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Layouts.DockLayout
+@using Veto.Layouts.Dock
+@using Veto.Components.Icon
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoDockLayout DockLabel="Apps">
+    <Items>
+        <VetoDockItem Icon="@VetoIcons.Home" Label="Home" Href="/" />
+        <VetoDockItem Icon="@VetoIcons.Settings" Label="Settings" Href="/settings" />
+    </Items>
+    <ChildContent>
+        Page content.
+    </ChildContent>
+</VetoDockLayout>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/layouts`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoDockLayout
+
+A full-bleed page frame with a floating dock over it - a desktop, rather than a document. Content fills the viewport and the dock sits on top of it.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The page content, filling the surface beneath the dock. |
+| `Items` | `RenderFragment?` |  | The dock's items - a sequence of `VetoDockItem`. |
+| `Wallpaper` | `RenderFragment?` |  | Content painted behind the surface: an image, a gradient, a canvas. |
+| `Position` | `VetoAnchor` | `VetoAnchor.Bottom` | Which edge the dock is attached to. |
+| `Appearance` | `VetoDockAppearance` | `VetoDockAppearance.Magnified` | Whether dock items magnify under the pointer or stay a fixed size. |
+| `AutoHide` | `bool` |  | Slides the dock off the edge until the pointer approaches. |
+| `Magnification` | `double` | `1.75` | How much the item under the pointer grows. |
+| `ItemSize` | `string` | `"3rem"` | The resting size of a dock item. |
+| `DockLabel` | `string` | `"Dock"` | The dock's accessible name. |
+| `Scrollable` | `bool` | `true` | Whether the content surface scrolls on its own. True by default, which is what keeps the dock in place while content moves beneath it. |
+
+---
+
+# Veto.Layouts.DocsLayout
+
+A ready-made documentation page: an app bar, a navigation drawer, the page and an optional table of contents.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/layouts/docs>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layouts.DocsLayout
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Layouts.DocsLayout
+@using Veto.Components.Navigation
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+@inherits LayoutComponentBase
+
+<VetoDocsLayout Items="Nav">
+    <Brand>My library</Brand>
+    <ChildContent>@Body</ChildContent>
+</VetoDocsLayout>
+
+@code {
+    private static readonly IReadOnlyList<VetoNavEntry> Nav =
+    [
+        new() { Label = "Getting started", Href = "/docs" },
+        new() { Label = "Components", Children =
+        [
+            new() { Label = "Button", Href = "/docs/button" }
+        ] }
+    ];
+}
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/layouts`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoDocsLayout
+
+A documentation frame: app bar, navigation drawer, a reading column, and an optional table of contents down the right-hand side.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The page content. |
+| `Brand` | `RenderFragment?` |  | The product name or logo, at the leading end of the app bar. |
+| `Toolbar` | `RenderFragment?` |  | Controls at the trailing end of the app bar - search, theme, links. |
+| `Toc` | `RenderFragment?` |  | The table of contents for the current page. |
+| `Footer` | `RenderFragment?` |  | Footer content. No footer is rendered without it. |
+| `Items` | `IReadOnlyList<VetoNavEntry>` | `[]` | The navigation entries. |
+| `DrawerWidth` | `string` | `"15rem"` | The navigation drawer's width. |
+| `ShowToc` | `bool` | `true` | Whether to reserve a column for the table of contents. |
+
+---
+
+# Veto.Layouts.Shell
+
+The app shell to compose your own layout from: `VetoLayout`, `VetoAppBar`, `VetoDrawer` (persistent, temporary, mini or responsive), `VetoMainContent` and `VetoFooter`.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/layouts/shell>
+
+## Install
+
+```powershell
+dotnet add package Veto.Layouts.Shell
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Layouts.Shell
+@using Veto.Components.Navigation
+@using Veto.Components.Layout
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+@inherits LayoutComponentBase
+
+<VetoLayout>
+    <VetoAppBar>
+        My app
+        <VetoSpacer />
+    </VetoAppBar>
+
+    <VetoDrawer @bind-Open="_open">
+        <VetoNavMenu Items="Nav" />
+    </VetoDrawer>
+
+    <VetoMainContent>
+        @Body
+    </VetoMainContent>
+</VetoLayout>
+
+@code {
+    private bool _open = true;
+
+    private static readonly IReadOnlyList<VetoNavEntry> Nav =
+    [
+        new() { Label = "Home", Href = "/" }
+    ];
+}
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/layouts/shell`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoAppBar
+
+The bar across the top of a `VetoLayout`. Put the app's name, a drawer toggle and any global actions in it; a `VetoSpacer` pushes the trailing items to the far end.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The bar's content, laid out in a row. |
+| `Height` | `string` | `"3.5rem"` | The bar's height, as a CSS length. The content region offsets itself by it. |
+| `Dense` | `bool` |  | Reduces the height and padding for dense interfaces. |
+| `Bordered` | `bool` | `true` | Whether the bar draws a bottom border. True by default. |
+| `Elevated` | `bool` |  | Casts a shadow instead of drawing a border. |
+| `Translucent` | `bool` |  | Lets content scroll underneath a translucent, blurred bar. Falls back to a solid background where `backdrop-filter` is unsupported. |
+
+### VetoDrawer
+
+The side panel of a `VetoLayout` - usually a `VetoNavMenu`. Every behaviour ships and is selected with `Variant`: persistent, temporary, a mini icon rail, or responsive, which switches between them by viewport width.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The drawer's content. |
+| `Open` | `bool` | `true` | Whether the drawer is open. Supports `@bind-Open`. |
+| `OpenChanged` | `EventCallback<bool>` |  | Raised when the drawer opens or closes. |
+| `Variant` | `VetoDrawerVariant` | `VetoDrawerVariant.Responsive` | How the drawer behaves. Responsive by default. |
+| `Anchor` | `VetoAnchor` | `VetoAnchor.Left` | Which edge the drawer is attached to. |
+| `Width` | `string` | `"16rem"` | The drawer's width when fully open, as a CSS length. |
+| `MiniWidth` | `string` | `"4rem"` | The drawer's width when collapsed to an icon rail, as a CSS length. |
+| `Breakpoint` | `VetoBreakpoint` | `VetoBreakpoint.Medium` | For `Responsive`: the width below which the drawer stops pushing content aside and becomes a temporary overlay. |
+| `MiniBreakpoint` | `VetoBreakpoint?` |  | For `Responsive`: when set, the drawer collapses to an icon rail between this breakpoint and `Breakpoint`, giving the full three steps of full width, rail, then overlay. |
+| `ClipMode` | `VetoClipMode` | `VetoClipMode.Clipped` | Whether the drawer starts below the app bar or runs the full height. |
+| `ExpandOnHover` | `bool` | `true` | Expands a mini drawer while the pointer is over it. |
+| `Bordered` | `bool` | `true` | Whether the drawer draws a border along its inner edge. True by default. |
+| `Label` | `string` | `"Navigation"` | The drawer's accessible name, for when it is a landmark users navigate to. |
+| `CloseOnNarrowStart` | `bool` | `true` | For `Responsive`: whether a drawer that starts open should close itself on first render when the viewport is below `Breakpoint`. True by default - otherwise a drawer defaulting to open covers the entire screen on a phone as soon as the page loads. |
+| `CloseOnNavigate` | `bool` | `true` | Whether the drawer closes itself after navigation while it is overlaying the content: a temporary drawer always, a responsive one below `Breakpoint`. A docked drawer stays as it is. True by default - a tapped link should not leave the page covered. |
+
+### VetoFooter
+
+The bar across the bottom of a `VetoLayout`.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The footer's content. |
+| `Sticky` | `bool` |  | Keeps the footer visible at the bottom of the viewport as content scrolls. |
+| `Bordered` | `bool` | `true` | Whether the footer draws a top border. True by default. |
+
+### VetoLayout
+
+The root of an app's page frame. Place `VetoAppBar`, `VetoDrawer`, `VetoMainContent` and `VetoFooter` inside it, in any order - the frame positions them, so the markup reads top to bottom rather than being nested to match the visual result.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The shell pieces and page content. |
+| `FillViewport` | `bool` | `true` | Makes the layout fill the viewport exactly, with the content region scrolling instead of the page. True by default, which is what keeps the app bar and drawer from scrolling away. |
+| `State` | `VetoLayoutState` | `new()` | The shared state this layout cascades. Exposed so an app can drive the drawer from outside the markup - a page can call `State.ToggleDrawer()` directly. |
+
+### VetoMainContent
+
+The content region of a `VetoLayout`. Offsets itself from the app bar and the drawer, and owns its own scrolling so the fsrame around it stays put.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The page content. |
+| `Scrollable` | `bool` | `true` | Whether this region scrolls rather than the page. True by default, which is what keeps the app bar and drawer fixed while content moves. |
+
+---
+
+# Veto.MagicTextBox
+
+A multi-line text box that holds a fixed height and offers to expand when the text outruns it. It has corner slots and a copy button.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/magic-text-box>
+
+## Install
+
+```powershell
+dotnet add package Veto.MagicTextBox
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.MagicTextBox
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+The copy button confirms with a toast when `Veto.Toast` is registered (`builder.Services.AddVetoToast()` plus one `<VetoToastHost />` in the layout). Without it the copy still works, silently.
+
+## Usage
+
+```razor
+<VetoMagicTextBox TValue="string"
+                  Label="Release notes"
+                  CollapsedLines="3"
+                  ExpandedLines="10"
+                  @bind-Value="_notes" />
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/magic-text-box`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoMagicTextBox<TValue>
+
+A multi-line text box that keeps its place in the page when the text outgrows it: it holds itself to a few lines, and offers to open when - and only when - there is more text than fits. Carries corner slots for the consumer's own buttons and a copy-to-clipboard button.
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CollapsedLines` | `int` | `3` | How many lines the field shows while closed. The measurement that decides whether a toggle is needed is taken against this height. |
+| `ExpandedLines` | `int?` |  | How many lines the field grows to when opened. Null - the default - lets it grow to fit the whole value, however long that is. |
+| `Expandable` | `bool` | `true` | Whether the field may be opened at all. False keeps it permanently at `CollapsedLines` and renders no toggle; the text still scrolls. |
+| `Expanded` | `bool` |  | Whether the field is currently open. Two-way bindable with `@bind-Expanded`. |
+| `ExpandedChanged` | `EventCallback<bool>` |  | Raised when the field opens or closes, with the new state. |
+| `Copyable` | `bool` | `true` | Whether to offer a copy-to-clipboard button. True by default. |
+| `CopyReveal` | `VetoCopyReveal` | `VetoCopyReveal.Hover` | When the copy button is shown. On hover and focus by default. |
+| `Bordered` | `bool` |  | Whether the field draws a border. False by default: the field is usually one of several in a form that already groups them, and a border around a box that changes height draws the eye to the change rather than to the text. Turn it on for a field standing alone. |
+| `ExpandDuration` | `string` | `"320ms"` | How long the field takes to open or close, as a CSS duration. Long enough to be followed by eye - the movement is what tells the reader the text was not cut off but folded, and an instant jump reads as the page breaking. |
+| `NotifyOnCopy` | `bool` | `true` | Whether a copy raises a toast. Needs a `VetoToastHost` in the layout and `AddVetoToast()` registered; without either, copying still works and simply says nothing. |
+| `CopyToastMessage` | `string` | `"Copied to clipboard"` | What the toast says after a successful copy. |
+| `CopyFailedToastMessage` | `string` | `"Could not copy to the clipboard"` | What the toast says when the browser refused the write - outside a secure context, or with the clipboard permission denied. |
+| `CopyLabel` | `string` | `"Copy text"` | The copy button's accessible name and tooltip, before it has been used. |
+| `CopiedLabel` | `string` | `"Copied"` | The copy button's accessible name and tooltip for the moment after a successful copy. |
+| `ExpandLabel` | `string` | `"Show more"` | The toggle's text while the field is closed. |
+| `CollapseLabel` | `string` | `"Show less"` | The toggle's text while the field is open. |
+| `LeadingContent` | `RenderFragment?` |  | Content pinned to the field's leading corner - the consumer's own buttons. It sits over the text, and the field reserves a gutter for it so no line ever runs underneath. |
+| `TrailingContent` | `RenderFragment?` |  | Content pinned to the field's trailing corner, before the copy button. Same reasoning as `LeadingContent`. |
+| `Immediate` | `bool` |  | When true the bound value updates on every keystroke; when false (the default) it updates when the field loses focus, matching plain `@bind-Value`. |
+| `Format` | `string?` |  | The format passed to `BindConverter` when converting the value to and from its string form. |
+| `MaxLength` | `int?` |  | The textarea's `maxlength`: the most characters the browser lets the user type. |
+| `ShowCounter` | `bool` |  | Shows a "length / MaxLength" counter under the field. Needs `MaxLength`. |
+| `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
+| `OnCopied` | `EventCallback<bool>` |  | Raised after the copy button is used, with whether the browser accepted the write. It refuses outside a secure context, which is worth surfacing rather than swallowing. |
+
+---
+
+# Veto.Menu
+
+A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider`.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/menu>
+
+## Install
+
+```powershell
+dotnet add package Veto.Menu
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Menu
+@using Veto.Components.Icon
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoMenu Label="Actions" Icon="@VetoIcons.Bolt">
+    <VetoMenuItem Icon="@VetoIcons.Edit" Text="Rename" Shortcut="F2" OnClick="Rename" />
+    <VetoMenuItem Icon="@VetoIcons.Copy" Text="Duplicate" Shortcut="Ctrl+D" OnClick="Duplicate" />
+    <VetoMenuDivider />
+    <VetoMenuItem Icon="@VetoIcons.Trash" Text="Delete" Destructive="true" OnClick="Delete" />
+</VetoMenu>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/menu`. Source and issues: https://github.com/G-HK/Veto
+
+## Right-click menus
+
+`VetoContextMenu` opens at the pointer instead of under a trigger. Call `Open(args)` from any element's `contextmenu` event; `VetoButton` wires one up for you through its `ContextMenu` parameter.
+
+```razor
+<div @oncontextmenu="args => _menu.Open(args)" @oncontextmenu:preventDefault>Right-click me</div>
+
+<VetoContextMenu @ref="_menu" Label="Row actions">
+    <VetoMenuItem Text="Rename" OnClick="Rename" />
+</VetoContextMenu>
+```
+
+## API reference
+
+### VetoContextMenu
+
+A menu opened at the pointer, for a right-click. It has no trigger of its own: the element it belongs to calls `Open` from its `contextmenu` event.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The menu's items. |
+| `Label` | `string?` |  | The menu's accessible name. |
+
+### VetoMenu
+
+A button that drops a list of actions below it - the overflow menu on a toolbar, the export choices on a chart, the account menu in an app bar.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The items, dividers and labels in the menu. |
+| `TriggerContent` | `RenderFragment?` |  | Replaces the contents of the trigger button. The button itself - and with it `aria-haspopup`, `aria-expanded` and the keyboard handling - stays the component's, so a custom trigger cannot accidentally drop the menu's semantics. |
+| `Label` | `string?` |  | The trigger's text. Also the accessible name when `Appearance` hides it. |
+| `Icon` | `string?` |  | The trigger's icon, normally a constant from `VetoIcons`. |
+| `Tooltip` | `string?` |  | The trigger's tooltip. Falls back to `Label`, which is what an icon-only trigger needs and what an icon-only trigger would otherwise be missing. |
+| `Open` | `bool` |  | Whether the menu is open. Supports `@bind-Open`. |
+| `OpenChanged` | `EventCallback<bool>` |  | Raised when the menu opens or closes. |
+| `OpenOn` | `VetoMenuTrigger` | `VetoMenuTrigger.Click` | What opens the menu. A click by default. |
+| `Placement` | `VetoMenuPlacement` | `VetoMenuPlacement.BottomStart` | Which corner of the trigger the panel hangs from. |
+| `Appearance` | `VetoMenuAppearance` | `VetoMenuAppearance.IconAndText` | How much of each item is drawn: the icon and its text, the icon alone, or the text alone. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The trigger's size. The panel's text scales with it. |
+| `Variant` | `VetoVariant` | `VetoVariant.Outlined` | The trigger's visual treatment. |
+| `Color` | `VetoColor` | `VetoColor.Neutral` | The trigger's colour role. |
+| `Round` | `bool` |  | Draws the trigger as a circle. For an icon-only overflow button. |
+| `Chevron` | `bool?` |  | Whether the trigger shows a chevron. On by default for a trigger with text, off for an icon-only one, where a second glyph beside the first only adds noise. |
+| `Dense` | `bool` |  | Packs the items tightly, for a long menu or a dense toolbar. |
+| `CloseOnSelect` | `bool` | `true` | Closes the menu when an item is chosen. True by default. |
+| `MinWidth` | `string` | `"11rem"` | The panel's minimum width as a CSS length. Keeps a short menu from looking pinched. |
+| `Offset` | `string` | `"0.375rem"` | The gap between the trigger and the panel, as a CSS length. |
+| `HoverOpenDelay` | `int` | `120` | How long the pointer must rest on a hover trigger before the menu opens, in milliseconds. Stops a menu flashing open as the pointer crosses the toolbar on its way somewhere else. |
+| `HoverCloseDelay` | `int` | `280` | How long a hover menu stays open after the pointer leaves, in milliseconds. Long enough to forgive a pointer that clips the corner on its way to an item. |
+| `Disabled` | `bool` |  | Disables the trigger. An open menu closes. |
+| `OnClosed` | `EventCallback` |  | Raised when the menu closes, whatever closed it. |
+
+### VetoMenuItem
+
+One action in a `VetoMenu`. Renders as an anchor when `Href` is set, so a menu of links stays real navigation - middle-click and "open in new tab" included.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Text` | `string?` |  | The item's text. Also its accessible name when the appearance hides it. |
+| `ChildContent` | `RenderFragment?` |  | The item's content, for when `Text` is not enough. |
+| `Icon` | `string?` |  | The item's icon, normally a constant from `VetoIcons`. |
+| `IconContent` | `RenderFragment?` |  | Markup to render instead of `Icon` - an avatar, a colour swatch. |
+| `Label` | `string?` |  | The accessible name, when neither `Text` nor the content supplies a usable one. Needed for an icon-only item built from `ChildContent`. |
+| `Shortcut` | `string?` |  | A keyboard hint shown at the end of the item, e.g. `Ctrl+S`. Decoration only: the item does not bind the shortcut, the app does. |
+| `Tooltip` | `string?` |  | The item's tooltip. Falls back to `Text` or `Label`, which is what tells a reader what an icon-only item does. |
+| `Checked` | `bool?` |  | Makes the item a checkable one, reported through `aria-checked` and drawn with a tick. Leave null for an ordinary action. |
+| `Selected` | `bool` |  | Marks the item as the current choice - the selected sort order, the active theme. Unlike `Checked` this is a highlight, not a checkbox. |
+| `Destructive` | `bool` |  | Draws the item in the danger colour. For delete, discard, revoke. |
+| `Disabled` | `bool` |  | Disables the item. It stays visible and is skipped by the arrow keys. |
+| `Href` | `string?` |  | Navigates here instead of raising `OnClick`, rendering an anchor. |
+| `Target` | `string?` |  | The link target, when `Href` is set. |
+| `Rel` | `string?` |  | The link's `rel`, when `Href` is set. |
+| `OnClick` | `EventCallback<MouseEventArgs>` |  | Raised when the item is chosen. |
+| `KeepOpen` | `bool` |  | Keeps the menu open after this item is chosen, whatever the menu's own setting says - for an item that toggles something the reader will want to toggle again. |
+
+### VetoMenuLabel
+
+A heading over a group of items in a `VetoMenu` - "Export as", "Sort by".
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Text` | `string?` |  | The heading's text. |
+| `ChildContent` | `RenderFragment?` |  | The heading's content, for when `Text` is not enough. |
+
+---
+
+# Veto.Navigation
+
+`VetoLink` (active-route aware), `VetoNavMenu` (driven by a list of `VetoNavEntry`, with groups and badges) and `VetoBreadcrumbs`.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try them live in the docs site: [Link](https://veto.blackpanda.be/docs/components/link) · [Breadcrumbs](https://veto.blackpanda.be/docs/components/breadcrumbs)
+
+## Install
+
+```powershell
+dotnet add package Veto.Navigation
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Navigation
+@using Veto.Components.Icon
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoNavMenu Items="Nav" />
+
+<VetoBreadcrumbs Items="Trail" />
+
+@code {
+    private static readonly IReadOnlyList<VetoNavEntry> Nav =
+    [
+        new() { Label = "Home", Href = "/", Icon = VetoIcons.Home },
+        new() { Label = "Docs", Href = "/docs" }
+    ];
+
+    private static readonly VetoBreadcrumbItem[] Trail =
+    [
+        new("Home", "/", VetoIcons.Home),
+        new("Docs", "/docs"),
+        new("Breadcrumbs")          // no Href: this is where you are
+    ];
+}
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/link`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoBreadcrumb
+
+One step of a `VetoBreadcrumbs` trail, written as a child rather than passed in a list.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Label` | `string?` |  | The step's text. Ignored when `ChildContent` is given. |
+| `Href` | `string?` |  | Where the step goes. Null renders it as text instead of a link. |
+| `Icon` | `string?` |  | SVG markup drawn before the label, normally a constant from `VetoIcons`. |
+| `Disabled` | `bool` |  | When true the step is drawn as text even if it carries an `Href`. |
+| `ChildContent` | `RenderFragment?` |  | The step's content, for anything a plain label cannot say. |
+
+### VetoBreadcrumbs
+
+A trail of steps showing where you are, with the last step marked as the current one.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Items` | `IReadOnlyList<VetoBreadcrumbItem>?` |  | The steps, in order from the root of the trail to where you are now. |
+| `ChildContent` | `RenderFragment?` |  | `VetoBreadcrumb` children, for steps that need markup of their own. |
+| `Separator` | `string` | `"/"` | What is drawn between two steps when no icon or fragment is given. |
+| `SeparatorIcon` | `string?` |  | SVG markup drawn between two steps, normally a constant from `VetoIcons`. Beats `Separator`. |
+| `SeparatorContent` | `RenderFragment?` |  | Arbitrary markup drawn between two steps. Beats both `SeparatorIcon` and `Separator`. |
+| `MaxItems` | `int` |  | The most steps to show before the middle collapses into a single expand button. Zero - the default - never collapses. |
+| `ItemsBeforeCollapse` | `int` | `1` | How many steps stay visible at the start of a collapsed trail. |
+| `ItemsAfterCollapse` | `int` | `1` | How many steps stay visible at the end of a collapsed trail. |
+| `CollapsedSeparator` | `string` | `"…"` | What the expand button shows in place of the hidden steps. |
+| `ExpandLabel` | `string` | `"Show the rest of the trail"` | Accessible name for the expand button. |
+| `AriaLabel` | `string` | `"Breadcrumb"` | The trail's accessible name. Leave it as "Breadcrumb" for navigation; rename it when the trail is something else, so it is not announced as navigation it is not. |
+| `LinkCurrent` | `bool` |  | When true the last step is a link like any other. Off by default: the last step is where you already are, and a link to the current page is noise. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The trail's size. |
+| `OnItemClick` | `EventCallback<VetoBreadcrumbItem>` |  | Raised when a step is activated, with the step's item. |
+
+### VetoLink
+
+A text link that starts bare and reveals a thin neon underline, growing from the middle, when the pointer or the keyboard reaches it.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The link's text. |
+| `Href` | `string?` |  | Where the link goes. |
+| `Underline` | `VetoUnderline` | `VetoUnderline.Reveal` | How the underline behaves. |
+| `UnderlineColor` | `string?` |  | The underline's colour - any CSS colour. Defaults to the theme's accent. |
+| `Inherit` | `bool` |  | Takes its colour from the surrounding text instead of the accent. |
+| `Target` | `string?` |  | The link's `target`. |
+| `Rel` | `string?` |  | The link's `rel`. Left alone a link opening in a new tab is given `noopener noreferrer`, because the page it opens can otherwise reach back through `window.opener`. |
+| `MatchExact` | `bool` |  | Matches the current URL exactly rather than as a prefix. Needed on a link to "/", which every other path would otherwise start with. |
+
+### VetoNavMenu
+
+A vertical navigation list, normally the contents of a `VetoDrawer`. Takes its entries as data rather than markup, so the same navigation can feed a drawer, a dock and a footer without being written out three times.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Items` | `IReadOnlyList<VetoNavEntry>` | `[]` | The entries to render. |
+| `ChildContent` | `RenderFragment?` |  | Extra content rendered after the list. |
+| `Label` | `string` | `"Main"` | The menu's accessible name, which distinguishes it from other nav landmarks. |
+| `IconsOnly` | `bool` |  | Hides the labels and shows icons only, for when the drawer is collapsed to a rail. Labels remain in the markup as accessible names. |
+| `Dense` | `bool` |  | Reduces the height of each row. |
+| `Underline` | `VetoUnderline` | `VetoUnderline.None` | Gives each link the underline reveal - a thin neon line growing out from the middle of the label as the row is hovered or focused. Off by default, because a drawer already marks the current page and a menu full of moving lines is busy. |
+| `UnderlineColor` | `string?` |  | The underline's colour. Defaults to the theme's accent. |
+| `Accordion` | `bool` |  | The effect class for the label, or null when the underline is off. |
+
+---
+
+# Veto.Rating
+
+A star rating input that works with any icon, supports half values and binds to any numeric type.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/rating>
+
+## Install
+
+```powershell
+dotnet add package Veto.Rating
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Rating
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoRating TValue="int"
+            Label="How was it?"
+            ShowValue="true"
+            @bind-Value="_score" />
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/rating`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoRating<TValue>
+
+A row of icons the user picks a score from - stars out of the box, or any other icon.
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Max` | `int` | `6` | How many icons the row holds, and so the highest score. Six by default. |
+| `Icon` | `string` | `VetoIcons.Star` | The icon the row is drawn from, normally a constant from `VetoIcons`. Defaults to a star. |
+| `EmptyIcon` | `string?` |  | The icon drawn for the unearned part of the row. Defaults to `Icon`, which is what you want when the same shape reads as full or empty by colour alone; set it to draw a different outline for the empty slots. |
+| `AllowHalf` | `bool` |  | When true a score may land on a half - 3.5 out of 6. Requires a fractional `TValue`. |
+| `Clearable` | `bool` | `true` | When true - the default - picking the score the rating already holds clears it back to zero, which is the only way to undo a rating with the pointer alone. |
+| `HoverPreview` | `bool` | `true` | When true - the default - the row previews the score under the pointer before it is picked. |
+| `ShowValue` | `bool` |  | When true the score is printed after the row. |
+| `ItemLabels` | `IReadOnlyList<string>?` |  | A name per score, from one upwards - `["Terrible", "Poor", ..]`. Used for each icon's tooltip and accessible name, and for the announced value. Shorter than `Max` is fine; the rest fall back to the number. |
+| `ShowItemLabel` | `bool` |  | When true the name from `ItemLabels` for the score is printed after the row, and follows the pointer while it previews - "Poor", "Good", "Excellent". |
+| `Color` | `VetoColor` | `VetoColor.Warning` | The colour the earned icons take. |
+| `OnValueChanged` | `EventCallback<TValue>` |  | Raised after the score changes, with the new value. |
+
+---
+
+# Veto.Slider
+
+A slider for any numeric type, with marks, snapping and an optional second thumb for ranges.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/slider>
+
+## Install
+
+```powershell
+dotnet add package Veto.Slider
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Slider
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoSlider TValue="int"
+            Label="Volume"
+            ShowValue="true"
+            Suffix="%"
+            @bind-Value="_volume" />
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/slider`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoSlider<TValue>
+
+A value picked by dragging along a rail. Bound to one number by default; set `Range` and it grows a second thumb and picks a span between two numbers.
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Min` | `TValue` | `TValue.Zero` | The low end of the scale. |
+| `Max` | `TValue` | `TValue.CreateSaturating(100)` | The high end of the scale. |
+| `Step` | `TValue` | `TValue.One` | The smallest change a drag or an arrow key can make. |
+| `Range` | `bool` |  | When true the slider has two thumbs and picks a span: `Value` is the low end and `UpperValue` the high end. |
+| `UpperValue` | `TValue` | `TValue.CreateSaturating(100)` | The high end of the selected span. Use `@bind-UpperValue`. Ignored unless `Range` is set. |
+| `UpperValueChanged` | `EventCallback<TValue>` |  | Raised when the high end changes, so `@bind-UpperValue` works. |
+| `Marks` | `IReadOnlyList<VetoSliderMark>?` |  | The notches on the rail. Each carries a position on the slider's own scale and, optionally, a label - a number for a plain scale, a word where the number means nothing to the reader. Supplying this overrides `ShowMarks`. |
+| `ShowMarks` | `bool` |  | When true and no `Marks` are supplied, lays out a labelled notch every `MarkEvery` - or every `Step` when that is not set. |
+| `MarkEvery` | `double?` |  | The spacing of generated marks. Defaults to `Step`. |
+| `ShowMarkLabels` | `bool` | `true` | When false the notches are drawn but their labels are not. |
+| `SnapToMarks` | `bool` |  | When true a thumb settles on the nearest mark instead of anywhere on the scale, turning a continuous slider into a chooser between named stops. |
+| `ShowValue` | `bool` |  | When true the current value is printed above the rail. |
+| `Format` | `string?` |  | Standard or custom numeric format for every number the slider prints, e.g. `N0` or `0.##`. |
+| `Prefix` | `string?` |  | Text put in front of a printed value, such as a currency symbol. |
+| `Suffix` | `string?` |  | Text put after a printed value, such as `%` or `kg`. |
+| `RangeSeparator` | `string` | `" – "` | What goes between the two numbers when a range prints its value. |
+| `LowerThumbLabel` | `string` | `"Minimum"` | Accessible name for the low thumb of a range. |
+| `UpperThumbLabel` | `string` | `"Maximum"` | Accessible name for the high thumb of a range. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The accent the filled part of the rail takes. |
+| `Immediate` | `bool` | `true` | When true - the default - the bound value follows the thumb as it is dragged. Set it false to update only when the drag ends. |
+| `ThumbValue` | `VetoSliderThumbValue` | `VetoSliderThumbValue.Never` | A bubble over each thumb carrying its value, formatted like `ShowValue`. `Active` shows it while the thumb is hovered, focused or dragged; `Always` keeps it up. |
+| `OnValueChanged` | `EventCallback<TValue>` |  | Raised after the bound value changes, with the new value. |
+
+---
+
+# Veto.Switch
+
+A toggle switch. It is two-state on a `bool` and three-state on a `bool?`.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/switch>
+
+## Install
+
+```powershell
+dotnet add package Veto.Switch
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Switch
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoSwitch TValue="bool"
+            Label="Email notifications"
+            HelperText="We will only mail you about things you asked for."
+            @bind-Value="_notify" />
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/switch`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoSwitch<TValue>
+
+A sliding on/off control, and - bound to a `bool`? with `ThreeState` set - a three-state one that also carries an indeterminate value for "not answered yet".
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ThreeState` | `bool` |  | When true the switch cycles through three states - off, on and indeterminate - instead of two. Requires `TValue` to be `bool`?; the indeterminate state is `null`. |
+| `Order` | `VetoSwitchOrder` | `VetoSwitchOrder.OffOnIndeterminate` | The order a three-state switch walks its states in. Ignored when `ThreeState` is false. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The accent the track takes when the switch is on. |
+| `LabelPlacement` | `VetoSwitchLabelPlacement` | `VetoSwitchLabelPlacement.End` | Which side of the control the label sits on. |
+| `ShowIcons` | `bool` |  | When true the thumb carries an icon for the current state. |
+| `ShowStateText` | `bool` |  | When true the current state's text is rendered beside the control. |
+| `OnText` | `string` | `"On"` | Text for the on state. Used by `ShowStateText`, and as the accessible name when no `Label` is supplied. |
+| `OffText` | `string` | `"Off"` | Text for the off state. |
+| `IndeterminateText` | `string` | `"Indeterminate"` | Text for the indeterminate state. |
+| `OnIcon` | `string?` | `VetoIcons.Check` | Thumb icon shown in the on state when `ShowIcons` is set. |
+| `OffIcon` | `string?` | `VetoIcons.Close` | Thumb icon shown in the off state when `ShowIcons` is set. |
+| `IndeterminateIcon` | `string?` | `VetoIcons.Minus` | Thumb icon shown in the indeterminate state when `ShowIcons` is set. |
+| `BeforeChange` | `Func<bool?, Task<bool>>?` |  | Asked before every change, with the state the switch is about to take. Return false to keep the current state - after a confirmation the user declined, or a save that failed. While it runs the switch is busy: it ignores further input and shows a spinner in the thumb. |
+| `Loading` | `bool` |  | Shows the busy state without a `BeforeChange` - for a switch whose value is being loaded or saved elsewhere. Input is ignored while it is set. |
+| `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
+
+---
+
+# Veto.Table
+
+A templated table: you supply the header, a row template and an optional footer.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/table>
+
+
+## Install
+
+```powershell
+dotnet add package Veto.Table
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Table
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoTable TItem="Person" Items="People" Caption="Team" EmptyText="Nobody here yet."
+       OnRowClick="Open" StickyHeader="true" RootMaxHeight="20rem">
+    <HeaderTemplate>
+        <th>Name</th>
+        <th>Role</th>
+    </HeaderTemplate>
+    <RowTemplate>
+        <td>@context.Name</td>
+        <td>@context.Role</td>
+    </RowTemplate>
+</VetoTable>
+```
+
+### Paging
+
+`Paging="VetoTablePaging.Pages"` shows `PageSize` rows with Previous and Next; bind `PageIndex`
+to follow or set the page. `Paging="VetoTablePaging.Scroll"` is an infinite feed: the next
+`PageSize` rows load as the end of the table comes into view, and a Load more button does the
+same from the keyboard.
+
+Either works with `Items`, or with `AsyncItems` - an `IAsyncEnumerable<TItem>` read only as far
+as the page or scroll position needs:
+
+```razor
+<VetoTable TItem="Car" AsyncItems="_cars" Paging="VetoTablePaging.Pages" PageSize="20">
+    ...
+</VetoTable>
+
+@code {
+    // Keep it in a field: the same stream between renders. Assign a new one to start over.
+    private IAsyncEnumerable<Car> _cars = Api.StreamCarsAsync();
+}
+```
+
+With a stream, the pager shows "Page 3" until the stream ends, then "Page 6 of 6". A stream that
+throws shows `ErrorText` and stops there. A new page, or a new stream, starts at its first row.
+
+The pager offers first, previous, the page numbers around the current one, next and last, a box
+to go straight to a page, and a rows-per-page picker - 5, 10, 25, 50 or 100, or your own list:
+`PageSizeOptions="[20, 40, 80]"` (null hides it). Bind `PageSize` to follow the picker.
+
+### Sorting
+
+Write a `VetoTableSortHeader` in place of a plain `<th>` for each column that sorts. Clicking cycles
+ascending, descending, then back to the source's order, and the cell carries `aria-sort`:
+
+```razor
+<HeaderTemplate>
+    <VetoTableSortHeader Title="Car" By="c => c.Name" />
+    <VetoTableSortHeader Title="Price" By="c => c.Price" />
+    <th>Notes</th>
+</HeaderTemplate>
+```
+
+With `Items` the table sorts by `By` itself. With `AsyncItems` or `ItemsProvider` the table cannot
+reorder rows it does not hold, so bind `Sort` and let the source sort: a provider reads it (the
+table asks again when a header is clicked), and a stream is replaced with one in the new order.
+
+### Virtualized rows
+
+For data too large to hold, `ItemsProvider` fetches only the rows in view - Blazor's own
+`Virtualize` contract, a start and a count in, those rows and the total out:
+
+```razor
+<VetoTable @ref="_table" TItem="Car" ItemsProvider="LoadCarsAsync" RootMaxHeight="20rem" ItemKey="c => c.ID">
+    ...
+</VetoTable>
+
+@code {
+    private async ValueTask<ItemsProviderResult<Car>> LoadCarsAsync ( ItemsProviderRequest request )
+    {
+        var page = await Api.GetCarsAsync(request.StartIndex, request.Count, request.CancellationToken);
+        return new ItemsProviderResult<Car>(page.Items, page.TotalCount);
+    }
+}
+```
+
+`Paging="VetoTablePaging.Virtualize"` does the same over `Items` already in memory. Set `RowHeight`
+to the real row height so the scrollbar is right, and call `RefreshAsync()` after the data behind
+the provider changes. Virtualized rows are not striped: rows come and go as you scroll, and
+alternate shading would flicker.
+
+### Selection
+
+`Selection="VetoTableSelection.Multiple"` adds a checkbox per row and a select-all for the rows in
+view; `Single` adds a radio per row. Bind `SelectedItems`. With `ItemKey` set, the selection is
+matched by key, so it survives paging, sorting and a reloaded source.
+
+```razor
+<VetoTable TItem="Car" Items="_cars" ItemKey="c => c.ID" Paging="VetoTablePaging.Pages"
+       Selection="VetoTableSelection.Multiple" @bind-SelectedItems="_selected">
+    <HeaderTemplate><th>Car</th><th>Price</th></HeaderTemplate>
+    <RowTemplate><td>@context.Name</td><td>@context.Price</td></RowTemplate>
+</VetoTable>
+
+@code {
+    private IReadOnlyCollection<Car> _selected = [];
+}
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/table`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoTable<TItem>
+
+A templated table over a list of items: you supply the header cells, a row template and an optional footer, and the table draws the rows, an empty state, stripes, hover, a sticky header, and paging - Previous and Next, an infinite scroll, or virtualized rows.
+
+Inherits `VetoDataComponentBase<TItem>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `HeaderTemplate` | `RenderFragment?` |  | Content for the table's header row - usually a `<th>` per column. |
+| `RowTemplate` | `RenderFragment<TItem>` | `default!` | **Required.** Content for each row, given the item it represents - a `<td>` per column. |
+| `FooterTemplate` | `RenderFragment?` |  | Content for the table's footer row. No footer is rendered without it. |
+| `EmptyContent` | `RenderFragment?` |  | What the body shows when there are no items, when it needs markup. |
+| `EmptyText` | `string` | `"No data to show."` | What the body shows when there are no items. Ignored when `EmptyContent` is set. |
+| `Caption` | `string?` |  | A caption naming the table, for sighted readers and assistive technology alike. |
+| `Striped` | `bool` | `true` | Shades every other row. |
+| `Bordered` | `bool` | `true` | Draws a border around every cell. Off leaves only the lines between rows. |
+| `Hover` | `bool` | `true` | Highlights the row under the pointer. |
+| `Dense` | `bool` |  | Tighter cell padding, for data-heavy tables. |
+| `StickyHeader` | `bool` |  | Keeps the header in view while the rows scroll. Give the table a height to scroll within, with `RootMaxHeight`. |
+| `OnRowClick` | `EventCallback<TItem>` |  | Raised when a row is clicked, or activated with Enter or Space. Setting it makes each row focusable. |
+| `RowClass` | `Func<TItem, string?>?` |  | Extra classes for a row, worked out from its item - to flag an overdue invoice, say. |
+| `Selection` | `VetoTableSelection` | `VetoTableSelection.None` | Adds a selection column: a radio per row for `Single`, a checkbox per row and a select-all in the header for `Multiple`. Bind `SelectedItems` to read or set what is selected. |
+| `SelectedItems` | `IReadOnlyCollection<TItem>?` |  | The selected items; bind it with `@bind-SelectedItems`. Items are matched by `ItemKey` when it is set, so a selection survives paging, sorting and a reloaded source whose items are new objects. Without ItemKey they are matched by equality. |
+| `SelectedItemsChanged` | `EventCallback<IReadOnlyCollection<TItem>>` |  | Raised with the new selection whenever a row's box, or the header's, is changed. |
+| `SelectRowText` | `string` | `"Select row"` | The accessible name of each row's selection box. |
+| `SelectAllText` | `string` | `"Select all rows in view"` | The accessible name of the header's select-all box. |
+| `Paging` | `VetoTablePaging` | `VetoTablePaging.None` | How the rows are split up: all at once, in pages, or as an infinite scroll. |
+| `PageSize` | `int` | `25` | Rows per page, or per batch when scrolling. At least 1. |
+| `PageIndex` | `int` |  | The page shown, counting from 0, with `Pages`. Bind it to follow or set the page. |
+| `PageIndexChanged` | `EventCallback<int>` |  | Raised when Previous or Next moves to another page, or a new stream starts over at 0. |
+| `PageSizeOptions` | `IReadOnlyList<int>?` | `[5, 10, 25, 50, 100]` | The page sizes offered in the pager's rows-per-page picker - 5, 10, 25, 50 and 100 unless you set your own, `PageSizeOptions="[20, 40, 80]"`. Null or empty hides the picker. The current `PageSize` is always offered, in the list or not. |
+| `PageSizeChanged` | `EventCallback<int>` |  | Raised when the rows-per-page picker changes the page size. Bind PageSize to follow it. |
+| `RangeText` | `Func<int, int, int?, string>?` |  | The range line in the pager, from the first and last row shown (counting from 1) and the total - null while a stream has not ended. Defaults to "11–20 of 1,000". |
+| `PageStatus` | `Func<int, int?, string>?` |  | The pager's status line, from the page number (counting from 1) and the page count - null while a stream has not ended and the count is not known yet. |
+| `PagerLabel` | `string` | `"Table pages"` | The accessible name of the pager. |
+| `FirstText` | `string` | `"First page"` | The First page button's accessible name and tooltip. |
+| `PreviousText` | `string` | `"Previous page"` | The Previous button's accessible name and tooltip. |
+| `NextText` | `string` | `"Next page"` | The Next button's accessible name and tooltip. |
+| `LastText` | `string` | `"Last page"` | The Last page button's accessible name and tooltip. |
+| `PageText` | `string` | `"Page"` | The word before a page number, for the numbered buttons' accessible names: "Page 4". |
+| `RowsPerPageText` | `string` | `"Rows per page"` | The rows-per-page picker's label. |
+| `GoToPageText` | `string` | `"Go to page"` | The go-to-page box's label. |
+| `LoadMoreText` | `string` | `"Load more"` | The Load more button's text, with `Scroll`. |
+| `LoadingText` | `string` | `"Loading…"` | Shown while rows are being read from `AsyncItems`. |
+| `ErrorText` | `string` | `"The rows could not be loaded."` | Shown when `AsyncItems` throws. The stream stops there. |
+| `RowHeight` | `float` | `37f` | The height of one row in pixels, when virtualized. Virtualize uses it to size the space for the rows not rendered, so match it to the real row height - 37 for the default padding, about 29 with `Dense`. |
+| `OverscanCount` | `int` | `5` | How many rows beyond the visible ones to render when virtualized, so a quick scroll does not show gaps. |
+| `Sort` | `VetoTableSort?` |  | The column the rows are sorted by and which way, or null for the source's own order. Bind it to follow or set the sort - and, with AsyncItems or ItemsProvider, to sort the source. |
+| `SortChanged` | `EventCallback<VetoTableSort?>` |  | Raised when a sortable header is clicked. |
+
+### VetoTableSortHeader<TItem>
+
+A sortable header cell for `VetoTable `, written in its HeaderTemplate in place of a plain `<th>`. Clicking cycles ascending, descending, then back to the table's own order.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Title` | `string` | `default!` | **Required.** The column's name, shown in the cell unless ChildContent replaces it, and its key by default. |
+| `By` | `Func<TItem, object?>?` |  | The value to sort by - `c => c.Price`. Needed when the table sorts Items itself; the values should be comparable (numbers, strings, dates). |
+| `SortKey` | `string?` |  | The key reported in the table's `Sort`. Defaults to `Title`. |
+| `ChildContent` | `RenderFragment?` |  | The cell's content, when it needs more than `Title`. |
+
+---
+
+# Veto.TerminalBox
+
+A terminal window for landing pages and installation guides, with an optional typing animation and a copy button that leaves out the prompt. It only displays text and runs nothing.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/terminal-box>
+
+
+## Install
+
+```powershell
+dotnet add package Veto.TerminalBox
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.TerminalBox
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+The copy button confirms with a toast when `Veto.Toast` is registered (`builder.Services.AddVetoToast()` plus one `<VetoToastHost />` in the layout). Without it the copy still works, silently.
+
+## Usage
+
+```razor
+<VetoTerminalBox Command="dotnet add package Veto" Typed="true" />
+
+<VetoTerminalBox Title="bash">
+    <VetoTerminalLine Command="dotnet run" />
+    <VetoTerminalLine Prompt="@null" Output="Now listening on: http://localhost:5000" />
+</VetoTerminalBox>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/terminal-box`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoTerminalBox
+
+A terminal window: chrome, a title bar and a copy button around one or more `VetoTerminalLine`s. For the "here is the command to run" block on a landing page or an installation guide, where a plain code block would read as an afterthought.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Title` | `string?` | `"Terminal"` | The title shown in the bar. Null renders the bar without a title. |
+| `Icon` | `string?` | `VetoIcons.Terminal` | The icon beside the title, normally a constant from `VetoIcons`. Null renders none. |
+| `ShowHeader` | `bool` | `true` | Whether the title bar is rendered at all. False leaves the body on its own - a bare terminal, for a page that has already said what it is. |
+| `Command` | `string?` |  | A single command, as a shorthand for one child `VetoTerminalLine`. The window's most common shape is one line long, and this saves nesting for it. |
+| `Prompt` | `string?` | `"$"` | The prompt drawn before `Command`. Any sign you like - `$`, `>`, `PS>`. Null renders none. Applies to the shorthand line only; child lines carry their own. |
+| `PromptChanged` | `EventCallback<string?>` |  | Raised when the shorthand line's prompt is edited, so `@bind-Prompt` works. |
+| `PromptContent` | `RenderFragment?` |  | Content drawn in place of `Prompt` on the shorthand line - an icon, a coloured host name, a branch. |
+| `PromptEditable` | `bool` |  | Whether the reader can type over the shorthand line's prompt. Off by default. |
+| `PromptLabel` | `string` | `"Prompt"` | The editable prompt's accessible name. |
+| `Typed` | `bool` |  | Whether `Command` types itself in rather than appearing at once. |
+| `Loop` | `bool` | `true` | Whether a typed `Command` repeats, or types once and stays. |
+| `TypingDuration` | `string` | `"8s"` | How long one cycle of the typing animation takes, as a CSS duration. |
+| `ChildContent` | `RenderFragment?` |  | The window's lines - normally `VetoTerminalLine`s. |
+| `Copyable` | `bool` | `true` | Whether to offer a copy button in the title bar. True by default. |
+| `CopyText` | `string?` |  | What the copy button puts on the clipboard. Null - the default - copies the commands in the window, skipping prompts and output lines, which is what someone pressing copy on a terminal wants to paste into their own. |
+| `NotifyOnCopy` | `bool` | `true` | Whether a copy raises a toast. Needs a `VetoToastHost` in the layout and `AddVetoToast()` registered; without either, copying still works and says nothing. |
+| `CopyToastMessage` | `string` | `"Command copied to clipboard"` | What the toast says after a successful copy. |
+| `CopyFailedToastMessage` | `string` | `"Could not copy to the clipboard"` | What the toast says when the browser refused the write - outside a secure context, or with the clipboard permission denied. |
+| `CopyLabel` | `string` | `"Copy command"` | The copy button's accessible name and tooltip, before it has been used. |
+| `CopiedLabel` | `string` | `"Copied"` | The copy button's accessible name and tooltip for the moment after a successful copy. |
+| `OnCopied` | `EventCallback<bool>` |  | Raised after the copy button is used, with whether the browser accepted the write. It refuses outside a secure context, which is worth surfacing rather than swallowing. |
+| `MaxHeight` | `string?` |  | Caps the height of the window's body, which then scrolls - for a long session or a log. Any CSS length. Null lets the window grow with its lines. |
+
+### VetoTerminalLine
+
+One line inside a `VetoTerminalBox`: a prompt, a command, and optionally the output it produced.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Prompt` | `string?` | `"$"` | The prompt drawn before the command. Any sign you like - `$`, `>`, `PS>`, `~/veto $`. Null renders none. |
+| `PromptChanged` | `EventCallback<string?>` |  | Raised when the prompt is edited, so `@bind-Prompt` works. |
+| `PromptContent` | `RenderFragment?` |  | Content drawn in place of `Prompt` - an icon, a coloured host name, a branch. For a prompt being used to say something rather than to mark a line. |
+| `PromptEditable` | `bool` |  | Whether the reader can type over the prompt. Off by default. Turning it on is what makes `@bind-Prompt` mean anything, and what lets the prompt be used as a small input of its own - a host, a profile, a working directory. |
+| `PromptLabel` | `string` | `"Prompt"` | The editable prompt's accessible name. It has no visible label, so without this a screen reader announces an unnamed text box. |
+| `Command` | `string?` |  | The command. This is the part the window's copy button collects. |
+| `Output` | `string?` |  | Output the command produced, drawn muted and never copied. A line with output and no command is one of the program's own, so give it no `Prompt`. |
+| `Typed` | `bool` |  | Whether the command types itself in rather than appearing at once. |
+| `Loop` | `bool` | `true` | Whether a typed command repeats, or types once and stays. Looping suits a landing page; a page the reader is working through wants it to settle. |
+| `TypingDuration` | `string` | `"8s"` | How long one cycle of the typing animation takes, as a CSS duration. |
+| `ChildContent` | `RenderFragment?` |  | The line's content, when the prompt/command/output shape does not fit. |
+
+---
+
+# Veto.TextBox
+
+A text input with a label, helper text and validation, bound to any type that can be parsed from text.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/text-box>
+
+## Install
+
+```powershell
+dotnet add package Veto.TextBox
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.TextBox
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoTextBox TValue="string"
+             Label="Project name"
+             Placeholder="e.g. Veto"
+             HelperText="Shown until the field becomes invalid."
+             @bind-Value="_name" />
+
+<VetoTextBox TValue="string" Label="Title" Clearable="true"
+             MaxLength="40" ShowCounter="true" @bind-Value="_title" />
+
+<VetoTextBox TValue="decimal?" Label="Price" Prefix="$" Suffix="USD" @bind-Value="_price" />
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/text-box`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoTextBox<TValue>
+
+A single-line text input with a label, helper text, and validation message. This is the reference implementation of the Veto component contract - new components should follow its shape (see `docs/Contributing.md`).
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Type` | `string` | `"text"` | The input's `type` attribute: `text`, `email`, `password`, `search`, `tel`, `url`, or `number`. |
+| `Multiline` | `bool` |  | Renders a `<textarea>` instead of an `<input>`. `Type` is ignored. |
+| `Rows` | `int` | `3` | The textarea's visible line count when `Multiline` is on. |
+| `Immediate` | `bool` |  | When true the bound value updates on every keystroke; when false (the default) it updates when the field loses focus, matching plain `@bind-Value`. |
+| `Format` | `string?` |  | The format passed to `BindConverter` when converting the value to and from its string form, e.g. `yyyy-MM-dd` for a date. |
+| `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
+| `MaxLength` | `int?` |  | The input's `maxlength`: the most characters the browser lets the user type. |
+| `ShowCounter` | `bool` |  | Shows a "length / MaxLength" counter under the field. Needs `MaxLength`. |
+| `Clearable` | `bool` |  | Shows a button that clears the field while it has a value and can be edited. |
+| `ClearLabel` | `string` | `"Clear"` | The clear button's accessible name. |
+| `Prefix` | `string?` |  | Text shown inside the field before the value, e.g. `$` or `https://`. |
+| `Suffix` | `string?` |  | Text shown inside the field after the value, e.g. `kg` or `.com`. |
+
+---
+
+# Veto.Tilt
+
+A wrapper that tilts its content in 3D toward the pointer on hover.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/tilt>
+
+## Install
+
+```powershell
+dotnet add package Veto.Tilt
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Tilt
+@using Veto.Components.Layout
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoTilt3D>
+    <VetoCard Title="Hover me" Elevation="VetoElevation.Raised">
+        The whole card is the tilt surface.
+    </VetoCard>
+</VetoTilt3D>
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/tilt`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoTilt3D
+
+Tilts its content in three dimensions as the pointer moves across it, as though the surface were being pushed. Wrap anything: a card, an image, a whole panel.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The content to tilt. |
+| `MaxTilt` | `double` | `12` | How far the surface tilts at the edges, in degrees. Small values read as depth; past roughly 20 it starts to look like a fairground mirror. |
+| `Perspective` | `string` | `"1000px"` | The depth of the perspective, as a CSS length. Shorter values exaggerate the effect because the vanishing point is nearer the surface. |
+| `Scale` | `double` | `1.02` | How much the surface grows while the pointer is over it. 1 leaves it unscaled. |
+| `Glare` | `bool` |  | Adds a soft highlight that follows the pointer, like light across a glossy surface. |
+| `Reset` | `bool` | `true` | Whether the surface returns to flat when the pointer leaves. True by default. |
+| `ResetDuration` | `int` | `400` | How long the surface takes to settle when the pointer leaves, in milliseconds. |
+| `Reverse` | `bool` |  | When true the surface leans towards the pointer instead of being pushed away from it - as though it were being pulled. |
+| `Axis` | `VetoTiltAxis` | `VetoTiltAxis.Both` | Limits the tilt to one axis: left-right only, or up-down only. |
+| `Disabled` | `bool` |  | Turns the effect off while leaving the content and its layout untouched. |
+
+---
+
+# Veto.Toast
+
+Toast notifications. `VetoToastHost` renders them and `IVetoToastService` raises them from anywhere.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/toast>
+
+## Install
+
+```powershell
+dotnet add package Veto.Toast
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Toast
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+Register the service in `Program.cs`:
+
+```csharp
+builder.Services.AddVetoToast();
+```
+
+## Usage
+
+```razor
+@* Once, in the layout: *@
+<VetoToastHost />
+
+@* Anywhere else: *@
+@inject IVetoToastService Toasts
+
+<button @onclick="Save">Save</button>
+
+@code {
+    private void Save() => Toasts.Success("Saved");
+}
+```
+
+## Following a task
+
+```csharp
+await Toasts.TrackAsync(SaveAsync(), "Saving…", "Saved", "Could not save");
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/toast`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoToastHost
+
+Renders every toast `IVetoToastService` raises. Place one in the app's layout - once, near the root - and nothing else has to know toasts exist.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Position` | `VetoToastPosition` | `VetoToastPosition.TopRight` | Where toasts go unless one asks for somewhere else. |
+| `Animation` | `VetoToastAnimation` | `VetoToastAnimation.Fade` | How toasts arrive and leave unless one asks for something else. |
+| `Duration` | `int` | `5000` | How long a toast stays, in milliseconds, unless it says otherwise. |
+| `AnimationDuration` | `int` | `250` | How long the arrival and departure animations run, in milliseconds. Also how long a dismissed toast stays in the DOM, since removing it any sooner would cut its exit short. |
+| `MaxToasts` | `int` | `5` | The most toasts on screen at once. Raising one beyond the limit retires the oldest that is not sticky. Zero means no limit. |
+| `Duplicates` | `VetoToastDuplicates` | `VetoToastDuplicates.Allow` | What happens when a toast is raised whose message is already on screen: show it anyway, drop it, or fold it into the existing one and count the repeat. |
+| `ShowProgress` | `bool` | `true` | Whether a bar counts each toast's remaining time down. Never drawn on a sticky toast. |
+| `ShowCloseButton` | `bool` | `true` | Whether toasts carry a close button. |
+| `CloseOnClick` | `bool` |  | Whether clicking anywhere on a toast dismisses it. |
+| `PauseOnHover` | `bool` | `true` | Whether the countdown holds while the pointer is over a toast. On by default, so a toast is never snatched away mid-read. |
+| `NewestOnTop` | `bool` | `true` | Whether the newest toast sits nearest the screen edge. On by default: the newest message is the one worth reading first. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The size of a toast. |
+| `Bordered` | `bool` | `true` | When false a toast drops its outline and its type stripe, leaning on the shadow alone to lift it off the page. The icon keeps the type's colour, so what kind of message it is survives losing the stripe. |
+| `AriaLabel` | `string` | `"Notifications"` | The accessible name of each stack region. |
+| `CloseLabel` | `string` | `"Dismiss"` | The accessible name of a toast's close button. |
+
+---

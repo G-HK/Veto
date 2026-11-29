@@ -1,0 +1,70 @@
+# Veto.TextBox
+
+A text input with a label, helper text and validation, bound to any type that can be parsed from text.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/text-box>
+
+## Install
+
+```powershell
+dotnet add package Veto.TextBox
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.TextBox
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoTextBox TValue="string"
+             Label="Project name"
+             Placeholder="e.g. Veto"
+             HelperText="Shown until the field becomes invalid."
+             @bind-Value="_name" />
+
+<VetoTextBox TValue="string" Label="Title" Clearable="true"
+             MaxLength="40" ShowCounter="true" @bind-Value="_title" />
+
+<VetoTextBox TValue="decimal?" Label="Price" Prefix="$" Suffix="USD" @bind-Value="_price" />
+```
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/text-box`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoTextBox<TValue>
+
+A single-line text input with a label, helper text, and validation message. This is the reference implementation of the Veto component contract - new components should follow its shape (see `docs/Contributing.md`).
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Type` | `string` | `"text"` | The input's `type` attribute: `text`, `email`, `password`, `search`, `tel`, `url`, or `number`. |
+| `Multiline` | `bool` |  | Renders a `<textarea>` instead of an `<input>`. `Type` is ignored. |
+| `Rows` | `int` | `3` | The textarea's visible line count when `Multiline` is on. |
+| `Immediate` | `bool` |  | When true the bound value updates on every keystroke; when false (the default) it updates when the field loses focus, matching plain `@bind-Value`. |
+| `Format` | `string?` |  | The format passed to `BindConverter` when converting the value to and from its string form, e.g. `yyyy-MM-dd` for a date. |
+| `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
+| `MaxLength` | `int?` |  | The input's `maxlength`: the most characters the browser lets the user type. |
+| `ShowCounter` | `bool` |  | Shows a "length / MaxLength" counter under the field. Needs `MaxLength`. |
+| `Clearable` | `bool` |  | Shows a button that clears the field while it has a value and can be edited. |
+| `ClearLabel` | `string` | `"Clear"` | The clear button's accessible name. |
+| `Prefix` | `string?` |  | Text shown inside the field before the value, e.g. `$` or `https://`. |
+| `Suffix` | `string?` |  | Text shown inside the field after the value, e.g. `kg` or `.com`. |
