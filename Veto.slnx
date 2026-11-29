@@ -50,6 +50,7 @@
     <Project Path="src/Components/Veto.Slider/Veto.Slider.csproj" />
     <Project Path="src/Components/Veto.Switch/Veto.Switch.csproj" />
     <Project Path="src/Components/Veto.Table/Veto.Table.csproj" />
+    <Project Path="src/Components/Veto.Tabs/Veto.Tabs.csproj" />
     <Project Path="src/Components/Veto.TerminalBox/Veto.TerminalBox.csproj" />
     <Project Path="src/Components/Veto.TextBox/Veto.TextBox.csproj" />
     <Project Path="src/Components/Veto.Tilt/Veto.Tilt.csproj" />

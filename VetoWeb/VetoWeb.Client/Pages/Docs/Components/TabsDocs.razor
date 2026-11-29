@@ -1,0 +1,283 @@
+@page "/docs/components/tabs"
+@rendermode InteractiveWebAssembly
+@using Veto.Components.Tabs
+
+<PageTitle>Tabs — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Tabs"
+          Lead="A tab list and its panels: one Tab stop for the whole list, the arrow keys between tabs, and panels that keep their state while hidden.">
+
+    <DemoBlock TestId="demo-basic"
+               Title="Tabs, bound by key"
+               Description="Each VetoTab is a tab, and its content is the panel. Bind ActiveKey to follow or set the open tab - it names a tab by its Key, or its Title when it has none, so it keeps meaning the same tab when tabs move. A disabled tab is skipped by the pointer and the arrow keys alike."
+               Code="@BasicCode">
+        <VetoStack Gap="VetoSpacing.Medium">
+            <VetoTabs TestId="basic" @bind-ActiveKey="_basic" Label="Account settings">
+                <VetoTab Title="Profile" Icon="@VetoIcons.User">Your name, photo and the email address people see.</VetoTab>
+                <VetoTab Title="Notifications" Icon="@VetoIcons.Bell">What we email you about, and how often.</VetoTab>
+                <VetoTab Title="Billing" Icon="@VetoIcons.CreditCard" Disabled="true">Invoices and saved cards.</VetoTab>
+                <VetoTab Title="Security" Icon="@VetoIcons.Lock">Password, two-step sign-in and active sessions.</VetoTab>
+            </VetoTabs>
+            <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Small" Align="VetoAlign.Center">
+                <VetoButton Variant="VetoVariant.Outlined" Size="VetoSize.Small" TestId="basic-set-security"
+                            OnClick='() => _basic = "Security"'>Set ActiveKey to Security</VetoButton>
+                <span class="demo-value">ActiveKey: <strong data-testid="basic-value">@(_basic ?? "null")</strong></span>
+            </VetoStack>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-variants"
+               Title="Variants"
+               Description="Underlined draws a line under the open tab. Filled and Soft are pills, solid or tinted. Outlined draws folder tabs, the open one joined to the panel. Color sets the open tab's colour."
+               Code="@VariantCode">
+        <VetoStack Gap="VetoSpacing.Large">
+            @foreach (var variant in Variants)
+            {
+                <VetoTabs TestId="@($"variant-{variant.ToString().ToLowerInvariant()}")" Variant="variant"
+                          Label="@($"{variant} tabs")">
+                    <VetoTab Title="Overview">@variant: the overview.</VetoTab>
+                    <VetoTab Title="Activity">@variant: recent activity.</VetoTab>
+                    <VetoTab Title="Settings">@variant: settings.</VetoTab>
+                </VetoTabs>
+            }
+            <VetoTabs TestId="color-success" Variant="VetoVariant.Filled" Color="VetoColor.Success" Size="VetoSize.Small" Label="Deployments">
+                <VetoTab Title="Live">Color="Success", Size="Small".</VetoTab>
+                <VetoTab Title="Staging">Staging.</VetoTab>
+            </VetoTabs>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-vertical"
+               Title="Vertical"
+               Description="Orientation=&quot;Vertical&quot; puts the tabs in a column beside the panel. Up and Down move between them instead of Left and Right."
+               Code="@VerticalCode">
+        <VetoTabs TestId="vertical" Orientation="VetoOrientation.Vertical" Label="Project settings">
+            <VetoTab Title="General">The project's name and description.</VetoTab>
+            <VetoTab Title="Members">Who can see and change the project.</VetoTab>
+            <VetoTab Title="Integrations">Connected services.</VetoTab>
+        </VetoTabs>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-panels"
+               Title="Lazy, active and eager panels"
+               Description="Type in the first tab, switch away and back. Lazy - the default - renders a panel on its first visit and keeps it hidden afterwards, so what you typed is still there. Active keeps only the open panel, so it is gone. Eager renders every panel up front, before it is ever opened."
+               Code="@PanelsCode">
+        <VetoStack Gap="VetoSpacing.Large">
+            @foreach (var rendering in Renderings)
+            {
+                var name = rendering.ToString().ToLowerInvariant();
+                <VetoTabs TestId="@($"panels-{name}")" PanelRendering="rendering" Variant="VetoVariant.Soft" Label="@($"{rendering} panels")">
+                    <VetoTab Title="Draft">
+                        <label class="demo-field">@rendering: <input class="demo-input" data-testid="@($"panels-{name}-input")" placeholder="Type here" /></label>
+                    </VetoTab>
+                    <VetoTab Title="Preview">@rendering: the preview.</VetoTab>
+                </VetoTabs>
+            }
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-manual"
+               Title="Manual activation"
+               Description="ActivateOnFocus=&quot;false&quot;: the arrow keys only move the focus, and Enter or Space opens the tab. Use it when opening a tab is slow - a fetch, say - so arrowing past a tab does not start one."
+               Code="@ManualCode">
+        <VetoTabs TestId="manual" ActivateOnFocus="false" Label="Reports">
+            <VetoTab Title="Daily">The daily report.</VetoTab>
+            <VetoTab Title="Weekly">The weekly report.</VetoTab>
+            <VetoTab Title="Monthly">The monthly report.</VetoTab>
+        </VetoTabs>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-markers"
+               Title="Custom headers, dots and badges"
+               Description="HeaderContent replaces a tab's title with markup of your own. Badge puts a count after the title and Dot a small mark - both read out by screen readers. Here a form is spread over tabs: press Create account with the fields empty, and each tab shows how many of its fields need fixing, including the Address tab you have not opened yet."
+               Code="@MarkersCode">
+        <EditForm Model="_signup" OnValidSubmit="Submitted" OnInvalidSubmit="CountErrors">
+            <DataAnnotationsValidator />
+            <VetoStack Gap="VetoSpacing.Medium" Align="VetoAlign.Start">
+                <VetoTabs TestId="form" Variant="VetoVariant.Outlined" Label="Create an account">
+                    <VetoTab Title="Account" Badge="@_accountErrors">
+                        <VetoStack Gap="VetoSpacing.Small">
+                            <VetoTextBox TValue="string" Label="Name" @bind-Value="_signup.Name" TestId="form-name" />
+                            <VetoTextBox TValue="string" Label="Email" @bind-Value="_signup.Email" TestId="form-email" />
+                        </VetoStack>
+                    </VetoTab>
+                    <VetoTab Title="Address" Badge="@_addressErrors">
+                        <VetoStack Gap="VetoSpacing.Small">
+                            <VetoTextBox TValue="string" Label="Street" @bind-Value="_signup.Street" TestId="form-street" />
+                            <VetoTextBox TValue="string" Label="City" @bind-Value="_signup.City" TestId="form-city" />
+                        </VetoStack>
+                    </VetoTab>
+                    <VetoTab Title="Updates" Dot="true" DotLabel="new messages" BadgeColor="VetoColor.Primary">
+                        Two messages from the team since you last looked.
+                    </VetoTab>
+                    <VetoTab Key="owner">
+                        <HeaderContent>
+                            <span class="demo-avatar" aria-hidden="true">AL</span>
+                            <span class="demo-header" data-testid="form-owner-header">
+                                <span>Ada Lovelace</span>
+                                <small>Owner</small>
+                            </span>
+                        </HeaderContent>
+                        <ChildContent>The account's owner, shown with a header of its own.</ChildContent>
+                    </VetoTab>
+                </VetoTabs>
+                <VetoButton Type="submit" TestId="form-submit">Create account</VetoButton>
+                <span class="demo-value" data-testid="form-value">@_result</span>
+            </VetoStack>
+        </EditForm>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+</DocsPage>
+
+@code {
+    private string? _basic = "Profile";
+
+    private readonly Signup _signup = new();
+    private string? _accountErrors;
+    private string? _addressErrors;
+    private string? _result;
+
+    /// <summary>
+    /// On a failed submit, counts the messages for each tab's own fields and shows them on its
+    /// header. The whole model is validated, so a lazy tab never opened is counted as well.
+    /// </summary>
+    private void CountErrors ( EditContext form )
+    {
+        _accountErrors = ErrorCount(form, nameof(Signup.Name), nameof(Signup.Email));
+        _addressErrors = ErrorCount(form, nameof(Signup.Street), nameof(Signup.City));
+        _result = null;
+    }
+
+    private void Submitted ()
+    {
+        _accountErrors = _addressErrors = null;
+        _result = "Account created";
+    }
+
+    private static string? ErrorCount ( EditContext form, params string[] fields )
+    {
+        var count = fields.Sum(field => form.GetValidationMessages(form.Field(field)).Count());
+        return count == 0 ? null : count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private sealed class Signup
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Enter your name.")]
+        public string? Name { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Enter your email address.")]
+        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "That is not an email address.")]
+        public string? Email { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Enter a street.")]
+        public string? Street { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Enter a city.")]
+        public string? City { get; set; }
+    }
+
+    private static readonly VetoVariant[] Variants =
+        [VetoVariant.Underlined, VetoVariant.Filled, VetoVariant.Soft, VetoVariant.Outlined];
+
+    private static readonly VetoTabsPanelRendering[] Renderings =
+        [VetoTabsPanelRendering.Lazy, VetoTabsPanelRendering.Active, VetoTabsPanelRendering.Eager];
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("ActiveKey", "string?", "null", "The open tab's Key (or Title). Bind it. Null, unknown or disabled opens the first enabled tab."),
+        new("ActiveKeyChanged", "EventCallback<string?>", "—", "Raised with the new key when the user opens another tab."),
+        new("Variant", "VetoVariant", "Underlined", "Underlined, Filled or Soft pills, or Outlined folder tabs. Others draw as Underlined."),
+        new("Orientation", "VetoOrientation", "Horizontal", "A row of tabs above the panel, or a column beside it."),
+        new("Color", "VetoColor", "Primary", "The open tab's colour."),
+        new("Size", "VetoSize", "Medium", "The size of the tabs."),
+        new("PanelRendering", "VetoTabsPanelRendering", "Lazy", "Lazy keeps visited panels, Active only the open one, Eager renders all up front."),
+        new("ActivateOnFocus", "bool", "true", "Arrow keys open the tab they reach. False: they move focus, Enter or Space opens."),
+        new("Label", "string?", "null", "The tab list's accessible name."),
+        new("VetoTab", "component", "—", "One tab: Title, Key (defaults to Title), Icon, Disabled; its content is the panel."),
+        new("VetoTab.HeaderContent", "RenderFragment?", "null", "The tab's own header markup instead of Title and Icon. Keep Title or Key for ActiveKey."),
+        new("VetoTab.Badge", "string?", "null", "A count or short word after the title, read out with it - an error count, say."),
+        new("VetoTab.Dot", "bool", "false", "A small dot after the title. DotLabel is what a screen reader hears."),
+        new("VetoTab.BadgeColor", "VetoColor", "Danger", "The colour of the badge and the dot."),
+    ];
+
+    private const string BasicCode = """
+        <VetoTabs @bind-ActiveKey="_tab" Label="Account settings">
+            <VetoTab Title="Profile" Icon="@VetoIcons.User">…</VetoTab>
+            <VetoTab Title="Notifications" Icon="@VetoIcons.Bell">…</VetoTab>
+            <VetoTab Title="Billing" Icon="@VetoIcons.CreditCard" Disabled="true">…</VetoTab>
+            <VetoTab Title="Security" Icon="@VetoIcons.Lock">…</VetoTab>
+        </VetoTabs>
+
+        @code {
+            private string? _tab = "Profile";
+        }
+        """;
+
+    private const string VariantCode = """
+        <VetoTabs Variant="VetoVariant.Underlined">…</VetoTabs>
+        <VetoTabs Variant="VetoVariant.Filled">…</VetoTabs>
+        <VetoTabs Variant="VetoVariant.Soft">…</VetoTabs>
+        <VetoTabs Variant="VetoVariant.Outlined">…</VetoTabs>
+
+        <VetoTabs Variant="VetoVariant.Filled" Color="VetoColor.Success" Size="VetoSize.Small">…</VetoTabs>
+        """;
+
+    private const string VerticalCode = """
+        <VetoTabs Orientation="VetoOrientation.Vertical" Label="Project settings">
+            <VetoTab Title="General">…</VetoTab>
+            <VetoTab Title="Members">…</VetoTab>
+            <VetoTab Title="Integrations">…</VetoTab>
+        </VetoTabs>
+        """;
+
+    private const string PanelsCode = """
+        <VetoTabs PanelRendering="VetoTabsPanelRendering.Lazy">…</VetoTabs>   @* default *@
+        <VetoTabs PanelRendering="VetoTabsPanelRendering.Active">…</VetoTabs>
+        <VetoTabs PanelRendering="VetoTabsPanelRendering.Eager">…</VetoTabs>
+        """;
+
+    private const string MarkersCode = """
+        <EditForm Model="_signup" OnValidSubmit="Submitted" OnInvalidSubmit="CountErrors">
+            <DataAnnotationsValidator />
+            <VetoTabs Variant="VetoVariant.Outlined" Label="Create an account">
+                <VetoTab Title="Account" Badge="@_accountErrors">…Name, Email…</VetoTab>
+                <VetoTab Title="Address" Badge="@_addressErrors">…Street, City…</VetoTab>
+                <VetoTab Title="Updates" Dot="true" DotLabel="new messages" BadgeColor="VetoColor.Primary">…</VetoTab>
+                <VetoTab Key="owner">
+                    <HeaderContent>
+                        <span class="avatar">AL</span> Ada Lovelace <small>Owner</small>
+                    </HeaderContent>
+                    <ChildContent>…</ChildContent>
+                </VetoTab>
+            </VetoTabs>
+            <VetoButton Type="submit">Create account</VetoButton>
+        </EditForm>
+
+        @code {
+            private string? _accountErrors, _addressErrors;
+
+            // The whole model is validated, so a tab never opened is counted too.
+            private void CountErrors ( EditContext form )
+            {
+                _accountErrors = ErrorCount(form, nameof(Signup.Name), nameof(Signup.Email));
+                _addressErrors = ErrorCount(form, nameof(Signup.Street), nameof(Signup.City));
+            }
+
+            private static string? ErrorCount ( EditContext form, params string[] fields )
+            {
+                var count = fields.Sum(f => form.GetValidationMessages(form.Field(f)).Count());
+                return count == 0 ? null : count.ToString();
+            }
+        }
+        """;
+
+    private const string ManualCode = """
+        <VetoTabs ActivateOnFocus="false" Label="Reports">
+            <VetoTab Title="Daily">…</VetoTab>
+            <VetoTab Title="Weekly">…</VetoTab>
+            <VetoTab Title="Monthly">…</VetoTab>
+        </VetoTabs>
+        """;
+}

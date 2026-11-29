@@ -28,6 +28,7 @@
     <ProjectReference Include="..\Components\Veto.TerminalBox\Veto.TerminalBox.csproj" />
     <ProjectReference Include="..\Components\Veto.Switch\Veto.Switch.csproj" />
     <ProjectReference Include="..\Components\Veto.Table\Veto.Table.csproj" />
+    <ProjectReference Include="..\Components\Veto.Tabs\Veto.Tabs.csproj" />
     <ProjectReference Include="..\Components\Veto.Toast\Veto.Toast.csproj" />
     <ProjectReference Include="..\Components\Layout\Veto.Layout.Card\Veto.Layout.Card.csproj" />
     <ProjectReference Include="..\Components\Layout\Veto.Layout.Container\Veto.Layout.Container.csproj" />
