@@ -56,7 +56,8 @@ public static class DocsNav
                     [
                         new VetoNavEntry { Label = "Link", Href = "/docs/components/link" },
                         new VetoNavEntry { Label = "Breadcrumbs", Href = "/docs/components/breadcrumbs" },
-                        new VetoNavEntry { Label = "Menu", Href = "/docs/components/menu" }
+                        new VetoNavEntry { Label = "Menu", Href = "/docs/components/menu" },
+                        new VetoNavEntry { Label = "App bar menu", Href = "/docs/components/app-bar-menu" }
                     ]
                 },
                 new VetoNavEntry

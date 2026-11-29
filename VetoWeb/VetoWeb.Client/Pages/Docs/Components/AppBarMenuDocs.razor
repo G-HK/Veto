@@ -1,0 +1,111 @@
+@page "/docs/components/app-bar-menu"
+@rendermode InteractiveWebAssembly
+@using Veto.Components.Menu
+
+<PageTitle>App bar menu — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="App bar menu"
+          Lead="The desktop File, Edit, View row: ordinary menus that behave as one bar - one open at a time, the arrow keys between them, and the pointer sliding from one title to the next.">
+
+    <DemoBlock TestId="demo-basic"
+               Title="A menu bar"
+               Description="The children are ordinary VetoMenus; inside a bar they draw as flat titles. Open one, then move the pointer across the others - the open menu follows it. With the keyboard, Tab reaches the bar once, Left and Right move between titles, and Down or Enter opens one."
+               Code="@BasicCode">
+        <div class="demo-bar-stage">
+        <VetoStack Gap="VetoSpacing.Medium">
+            <div class="demo-bar">
+                <VetoAppBarMenu TestId="bar" Label="Main menu">
+                    <VetoMenu TestId="file" Label="File" Size="VetoSize.Small">
+                        <VetoMenuItem Text="New" Shortcut="Ctrl+N" TestId="file-new" OnClick='() => Record("New")' />
+                        <VetoMenuItem Text="Open…" Shortcut="Ctrl+O" TestId="file-open" OnClick='() => Record("Open")' />
+                        <VetoMenuItem Text="Save" Shortcut="Ctrl+S" TestId="file-save" OnClick='() => Record("Save")' />
+                        <VetoMenuDivider />
+                        <VetoMenuItem Text="Exit" TestId="file-exit" OnClick='() => Record("Exit")' />
+                    </VetoMenu>
+                    <VetoMenu TestId="edit" Label="Edit" Size="VetoSize.Small">
+                        <VetoMenuItem Text="Undo" Shortcut="Ctrl+Z" TestId="edit-undo" OnClick='() => Record("Undo")' />
+                        <VetoMenuItem Text="Redo" Shortcut="Ctrl+Y" TestId="edit-redo" OnClick='() => Record("Redo")' />
+                        <VetoMenuDivider />
+                        <VetoMenuItem Text="Copy" Shortcut="Ctrl+C" TestId="edit-copy" OnClick='() => Record("Copy")' />
+                    </VetoMenu>
+                    <VetoMenu TestId="view" Label="View" Size="VetoSize.Small">
+                        <VetoMenuItem Text="Status bar" Checked="_statusBar" KeepOpen="true" TestId="view-status"
+                                      OnClick="() => _statusBar = !_statusBar" />
+                        <VetoMenuItem Text="Word wrap" Checked="_wordWrap" KeepOpen="true" TestId="view-wrap"
+                                      OnClick="() => _wordWrap = !_wordWrap" />
+                    </VetoMenu>
+                    <VetoMenu TestId="tools" Label="Tools" Size="VetoSize.Small" Disabled="true">
+                        <VetoMenuItem Text="Options" />
+                    </VetoMenu>
+                    <VetoMenu TestId="help" Label="Help" Size="VetoSize.Small">
+                        <VetoMenuItem Text="About" TestId="help-about" OnClick='() => Record("About")' />
+                    </VetoMenu>
+                </VetoAppBarMenu>
+            </div>
+            <span class="demo-value">Last command: <strong data-testid="bar-value">@(_last ?? "none")</strong></span>
+        </VetoStack>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-no-hover"
+               Title="Without hover switching"
+               Description="HoverSwitch=&quot;false&quot; leaves every menu to its own click: moving the pointer onto another title while a menu is open does nothing."
+               Code="@NoHoverCode">
+        <div class="demo-bar-stage">
+        <div class="demo-bar">
+            <VetoAppBarMenu TestId="click-bar" Label="Editor menu" HoverSwitch="false">
+                <VetoMenu TestId="click-file" Label="File" Size="VetoSize.Small">
+                    <VetoMenuItem Text="Save" Shortcut="Ctrl+S" />
+                </VetoMenu>
+                <VetoMenu TestId="click-edit" Label="Edit" Size="VetoSize.Small">
+                    <VetoMenuItem Text="Undo" Shortcut="Ctrl+Z" />
+                </VetoMenu>
+            </VetoAppBarMenu>
+        </div>
+        </div>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+</DocsPage>
+
+@code {
+    private string? _last;
+    private bool _statusBar = true;
+    private bool _wordWrap;
+
+    private void Record ( string command ) => _last = command;
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("ChildContent", "RenderFragment?", "null", "The VetoMenus, left to right. Inside a bar they draw as flat text titles."),
+        new("Label", "string?", "null", "The bar's accessible name."),
+        new("HoverSwitch", "bool", "true", "While a menu is open, moving onto another title opens that one."),
+    ];
+
+    private const string BasicCode = """
+        <VetoAppBarMenu Label="Main menu">
+            <VetoMenu Label="File" Size="VetoSize.Small">
+                <VetoMenuItem Text="New" Shortcut="Ctrl+N" OnClick="New" />
+                <VetoMenuItem Text="Save" Shortcut="Ctrl+S" OnClick="Save" />
+                <VetoMenuDivider />
+                <VetoMenuItem Text="Exit" OnClick="Exit" />
+            </VetoMenu>
+            <VetoMenu Label="Edit" Size="VetoSize.Small">
+                <VetoMenuItem Text="Undo" Shortcut="Ctrl+Z" OnClick="Undo" />
+            </VetoMenu>
+            <VetoMenu Label="View" Size="VetoSize.Small">
+                <VetoMenuItem Text="Status bar" Checked="_statusBar" KeepOpen="true"
+                              OnClick="() => _statusBar = !_statusBar" />
+            </VetoMenu>
+            <VetoMenu Label="Tools" Size="VetoSize.Small" Disabled="true">…</VetoMenu>
+        </VetoAppBarMenu>
+        """;
+
+    private const string NoHoverCode = """
+        <VetoAppBarMenu Label="Editor menu" HoverSwitch="false">
+            <VetoMenu Label="File">…</VetoMenu>
+            <VetoMenu Label="Edit">…</VetoMenu>
+        </VetoAppBarMenu>
+        """;
+}
