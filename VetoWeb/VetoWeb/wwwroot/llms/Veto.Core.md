@@ -115,7 +115,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ### VetoInputBase<TValue>
 
-Base class for every Veto form component. Inherits Blazor's `InputBase<TValue>`, which is what supplies `@bind-Value`, `ValueExpression`, the ambient `EditContext` and the `FieldIdentifier` used for validation - none of that is re-implemented here. Because C# allows only one base class, this cannot also derive from `VetoComponentBase`. Both classes implement `IVetoComponent` and delegate to the same `VetoComponentCore`, so the shared behaviour is written once.
+Base class for every Veto form component. Inherits Blazor's `InputBase `, which is what supplies `@bind-Value`, `ValueExpression`, the ambient `EditContext` and the `FieldIdentifier` used for validation - none of that is re-implemented here. Because C# allows only one base class, this cannot also derive from `VetoComponentBase`. Both classes implement `IVetoComponent` and delegate to the same `VetoComponentCore`, so the shared behaviour is written once.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |

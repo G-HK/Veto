@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Veto.Tests.E2E;
 
-/// <summary>End-to-end specs for <c>Table&lt;TItem&gt;</c>, driven against /docs/components/table.</summary>
+/// <summary>End-to-end specs for <c>VetoTable&lt;TItem&gt;</c>, driven against /docs/components/table.</summary>
 public class VetoTableTests(BlazorAppFixture app) : VetoPageTest(app)
 {
     private const string Route = "docs/components/table";
@@ -65,6 +65,62 @@ public class VetoTableTests(BlazorAppFixture app) : VetoPageTest(app)
         await rows.Nth(4).FocusAsync();
         await rows.Nth(4).PressAsync("Enter");
         await Expect(Page.GetByTestId("clickable-value")).ToHaveTextAsync("#2005");
+    }
+
+    [Fact]
+    public async Task Multiple_selection_ticks_rows_and_keeps_them_across_pages()
+    {
+        await GotoComponentAsync(Route);
+
+        var rows = Component("multi").Locator("tbody tr");
+        var count = Page.GetByTestId("multi-count");
+
+        await rows.Nth(0).GetByRole(AriaRole.Checkbox).CheckAsync();
+        await rows.Nth(2).GetByRole(AriaRole.Checkbox).CheckAsync();
+        await Expect(count).ToHaveTextAsync("2");
+        await Expect(rows.Nth(0)).ToHaveClassAsync(new Regex(@"\bveto-table__row--selected\b"));
+        await Expect(rows.Nth(1)).Not.ToHaveClassAsync(new Regex(@"\bveto-table__row--selected\b"));
+
+        // Matched by ItemKey, so the ticks are still there after a round trip through page 2.
+        await Component("multi-next").ClickAsync();
+        await Expect(rows.Nth(0).GetByRole(AriaRole.Checkbox)).Not.ToBeCheckedAsync();
+        await Component("multi-previous").ClickAsync();
+        await Expect(rows.Nth(0).GetByRole(AriaRole.Checkbox)).ToBeCheckedAsync();
+        await Expect(rows.Nth(2).GetByRole(AriaRole.Checkbox)).ToBeCheckedAsync();
+
+        // Select-all covers the page in view: the three left, then all five off again.
+        var all = Component("multi-select-all");
+        await Expect(all).Not.ToBeCheckedAsync();
+        await all.CheckAsync();
+        await Expect(count).ToHaveTextAsync("5");
+        await all.UncheckAsync();
+        await Expect(count).ToHaveTextAsync("0");
+    }
+
+    [Fact]
+    public async Task Single_selection_keeps_one_row_and_does_not_click_the_row()
+    {
+        await GotoComponentAsync(Route);
+
+        var rows = Component("single").Locator("tbody tr");
+        var value = Page.GetByTestId("single-value");
+
+        await rows.Nth(0).GetByRole(AriaRole.Radio).CheckAsync();
+        await Expect(value).ToHaveTextAsync("#1001");
+
+        await rows.Nth(2).GetByRole(AriaRole.Radio).CheckAsync();
+        await Expect(value).ToHaveTextAsync("#1003");
+        await Expect(rows.Nth(0).GetByRole(AriaRole.Radio)).Not.ToBeCheckedAsync();
+        await Expect(Component("single-select-all")).ToHaveCountAsync(0);
+
+        // The box swallows its click and Space, so the row's OnRowClick never sees them.
+        await rows.Nth(1).GetByRole(AriaRole.Radio).PressAsync(" ");
+        await Expect(value).ToHaveTextAsync("#1002");
+        await Expect(Page.GetByTestId("clickable-value")).ToHaveTextAsync("none");
+
+        // The row itself still clicks through.
+        await rows.Nth(1).GetByRole(AriaRole.Cell).Nth(1).ClickAsync();
+        await Expect(Page.GetByTestId("clickable-value")).ToHaveTextAsync("#1002");
     }
 
     [Fact]
@@ -298,6 +354,35 @@ public class VetoTableTests(BlazorAppFixture app) : VetoPageTest(app)
 
         await Component("paged-first").ClickAsync();
         await Expect(Component("paged-page")).ToHaveTextAsync("Page 1 of 100");
+    }
+
+    [Fact]
+    public async Task The_pager_buttons_stay_under_the_pointer_while_paging()
+    {
+        await GotoComponentAsync(Route);
+
+        // Pages 1-12 cover the window filling from the start, sliding (two-digit pages in the
+        // middle from page 10), and the gaps opening on both sides. The pager keeps one width
+        // throughout, so neither Previous nor Next moves - whichever edge the pager sits on.
+        var next = Component("paged-next");
+        var previous = Component("paged-previous");
+        var nextX = (await next.BoundingBoxAsync())!.X;
+        var previousX = (await previous.BoundingBoxAsync())!.X;
+
+        for (var page = 2; page <= 12; page++)
+        {
+            await next.ClickAsync();
+            await Expect(Component("paged-page")).ToHaveTextAsync($"Page {page} of 100");
+            Assert.Equal(nextX, (await next.BoundingBoxAsync())!.X, 0.5);
+            Assert.Equal(previousX, (await previous.BoundingBoxAsync())!.X, 0.5);
+        }
+
+        // Seven slots from the first page on, filled out rather than gapped near the ends.
+        await Component("paged-first").ClickAsync();
+        foreach (var page in new[] { 1, 2, 3, 4, 5, 100 })
+        {
+            await Expect(Component($"paged-page-{page}")).ToBeVisibleAsync();
+        }
     }
 
     [Fact]

@@ -71,7 +71,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Background` | `string?` |  | The dial's face, as any CSS `background` value - a URL, a data URI, a gradient. It is clipped to the dial's circle and sits under everything the gauge draws, so the ticks and the needle sweep over it the way they do on a real instrument. |
 | `FaceContent` | `RenderFragment?` |  | Content placed in the middle of the dial, under the needle - a maker's badge, a model name, a warning symbol. Purely decorative as far as assistive technology is concerned: it sits in an `aria-hidden` layer, because the reading is what a gauge is for. |
 | `Unit` | `string?` |  | What the number is measured in - `%`, `rpm`, `km/h`. Printed straight after it. |
-| `Format` | `string?` |  | Numeric format for every number the gauge prints, e.g. `N0` or `0`. |
+| `Format` | `string?` |  | Numeric format for every number the gauge prints, e.g. `N0` or `0.0`. |
 | `ShowValue` | `bool` | `true` | Whether the reading is printed in the middle of the dial. |
 | `ShowTicks` | `bool` |  | Whether tick marks are drawn around the dial. |
 | `TickEvery` | `double` | `10` | The spacing of minor ticks, on the gauge's own scale. |
@@ -89,7 +89,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `TransitionDuration` | `int?` |  | How long the needle or arc takes to reach a new reading, in milliseconds. Null uses the theme's own motion. The default is right for a gauge that updates now and then - a CPU meter should glide rather than snap. It is wrong for one driven continuously: every new value restarts the ease from wherever the needle currently is, so a dragged or animated dial trails its input by the whole duration and only settles when the input stops. Set it to roughly the interval between updates - or to zero - and the needle tracks exactly. |
 | `ValueProvider` | `Func<Task<double>>?` |  | A function the gauge calls every `PollInterval` for the current value. The general way in: call a hub, a counter, or an endpoint needing your own headers. |
 | `PollUrl` | `string?` |  | A URL the gauge GETs every `PollInterval`. The shortcut for the common case; needs an `HttpClient` registered in the app. Ignored when `ValueProvider` is given, which is the more capable of the two. |
-| `PollJsonPath` | `string?` |  | Dotted path to the number inside the polled JSON, e.g. `percent`. Leave it null when the response is a bare number. |
+| `PollJsonPath` | `string?` |  | Dotted path to the number inside the polled JSON, e.g. `cpu.percent`. Leave it null when the response is a bare number. |
 | `PollInterval` | `int` |  | How often to poll, in milliseconds. Zero - the default - means the gauge never polls and simply shows `Value`. |
 | `OnValueChanged` | `EventCallback<double>` |  | Raised after a poll changes the reading. |
 | `OnPollError` | `EventCallback<Exception>` |  | Raised when a poll fails, with the exception. The gauge keeps polling. |

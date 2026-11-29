@@ -15,7 +15,7 @@
                Title="Basic"
                Description="HeaderTemplate holds the header cells, RowTemplate one row's cells with the item as context, and FooterTemplate an optional totals row."
                Code="@BasicCode">
-        <Table TItem="Order" TestId="basic" Items="_orders" Caption="Recent orders">
+        <VetoTable TItem="Order" TestId="basic" Items="_orders" Caption="Recent orders">
             <HeaderTemplate>
                 <th>Order</th>
                 <th>Customer</th>
@@ -30,7 +30,7 @@
                 <td colspan="2">Total</td>
                 <td data-testid="basic-total">@(_orders.Sum(o => o.Total).ToString("0.00"))</td>
             </FooterTemplate>
-        </Table>
+        </VetoTable>
     </DemoBlock>
 
     <DemoBlock TestId="demo-empty"
@@ -38,15 +38,15 @@
                Description="With no items - or a null list - the body says so instead of collapsing to nothing. EmptyText for a sentence, EmptyContent for markup."
                Code="@EmptyCode">
         <VetoStack Gap="VetoSpacing.Medium">
-            <Table TItem="Order" TestId="empty" Items="null">
+            <VetoTable TItem="Order" TestId="empty" Items="null">
                 <HeaderTemplate><th>Order</th><th>Customer</th></HeaderTemplate>
                 <RowTemplate><td>@context.Number</td><td>@context.Customer</td></RowTemplate>
-            </Table>
-            <Table TItem="Order" TestId="empty-custom" Items="Array.Empty<Order>()">
+            </VetoTable>
+            <VetoTable TItem="Order" TestId="empty-custom" Items="Array.Empty<Order>()">
                 <HeaderTemplate><th>Order</th><th>Customer</th></HeaderTemplate>
                 <RowTemplate><td>@context.Number</td><td>@context.Customer</td></RowTemplate>
                 <EmptyContent><strong>No orders yet.</strong> They show up here as they come in.</EmptyContent>
-            </Table>
+            </VetoTable>
         </VetoStack>
     </DemoBlock>
 
@@ -54,10 +54,10 @@
                Title="Look"
                Description="Striped, Bordered and Hover are on by default and can each be turned off. Dense tightens the cells."
                Code="@OptionsCode">
-        <Table TItem="Order" TestId="plain" Items="_orders" Striped="false" Bordered="false" Hover="false" Dense="true">
+        <VetoTable TItem="Order" TestId="plain" Items="_orders" Striped="false" Bordered="false" Hover="false" Dense="true">
             <HeaderTemplate><th>Order</th><th>Customer</th><th>Total</th></HeaderTemplate>
             <RowTemplate><td>@context.Number</td><td>@context.Customer</td><td>@context.Total.ToString("0.00")</td></RowTemplate>
-        </Table>
+        </VetoTable>
     </DemoBlock>
 
     <DemoBlock TestId="demo-interactive"
@@ -65,12 +65,34 @@
                Description="OnRowClick makes every row focusable and raises the item on click, Enter or Space. RowClass adds classes worked out from the item. StickyHeader keeps the header in view while the rows scroll inside RootMaxHeight."
                Code="@InteractiveCode">
         <VetoStack Gap="VetoSpacing.Small">
-            <Table TItem="Order" TestId="clickable" Items="_manyOrders" StickyHeader="true" RootMaxHeight="12rem"
+            <VetoTable TItem="Order" TestId="clickable" Items="_manyOrders" StickyHeader="true" RootMaxHeight="12rem"
                    OnRowClick="o => _picked = o.Number" RowClass='o => o.Total > 100 ? "demo-large-order" : null'>
                 <HeaderTemplate><th>Order</th><th>Customer</th><th>Total</th></HeaderTemplate>
                 <RowTemplate><td>@context.Number</td><td>@context.Customer</td><td>@context.Total.ToString("0.00")</td></RowTemplate>
-            </Table>
+            </VetoTable>
             <span class="demo-value" data-testid="clickable-value">@(_picked ?? "none")</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-selection" Title="Selection"
+               Description="Selection=&quot;Multiple&quot; adds a checkbox per row and a select-all for the rows in view; Selection=&quot;Single&quot; a radio per row. Bind SelectedItems to read or set it. With ItemKey the selection is kept across pages and sorting - tick a car, page on, and it is still ticked when you come back."
+               Code="@SelectionCode">
+        <VetoStack Gap="VetoSpacing.Medium">
+            <VetoTable TItem="Car" TestId="multi" Items="TwentyCars" ItemKey="c => c.ID"
+                   Paging="VetoTablePaging.Pages" PageSize="5" PageSizeOptions="null"
+                   Selection="VetoTableSelection.Multiple" @bind-SelectedItems="_selectedCars">
+                <HeaderTemplate><th>Car</th><th>Fuel</th><th>Power</th><th>Price</th><th>Dealer</th></HeaderTemplate>
+                <RowTemplate>@CarCells(context)</RowTemplate>
+            </VetoTable>
+            <span class="demo-value">Selected: <strong data-testid="multi-count">@_selectedCars.Count</strong></span>
+
+            <VetoTable TItem="Order" TestId="single" Items="_orders" ItemKey="o => o.Number"
+                   Selection="VetoTableSelection.Single" @bind-SelectedItems="_selectedOrder"
+                   OnRowClick="o => _picked = o.Number">
+                <HeaderTemplate><th>Order</th><th>Customer</th><th>Total</th></HeaderTemplate>
+                <RowTemplate><td>@context.Number</td><td>@context.Customer</td><td>@context.Total.ToString("0.00")</td></RowTemplate>
+            </VetoTable>
+            <span class="demo-value">Chosen: <strong data-testid="single-value">@(_selectedOrder.FirstOrDefault()?.Number ?? "none")</strong></span>
         </VetoStack>
     </DemoBlock>
 
@@ -78,17 +100,17 @@
                Description="Paging=&quot;Pages&quot; over all 1,000 demo cars. The pager has first, previous, the page numbers, next and last, a box to go straight to a page, and a rows-per-page picker - 5, 10, 25, 50 or 100 unless you set PageSizeOptions. Click a column header to sort: with Items the table sorts by the header's By itself. Bind PageIndex to follow or set the page from outside."
                Code="@PagesCode">
         <VetoStack Gap="VetoSpacing.Small">
-            <Table TItem="Car" TestId="paged" Items="Data.Get().Cars" Paging="VetoTablePaging.Pages" PageSize="10"
+            <VetoTable TItem="Car" TestId="paged" Items="Data.Get().Cars" Paging="VetoTablePaging.Pages" PageSize="10"
                    @bind-PageIndex="_page" StickyHeader="true" RootMaxHeight="16rem" ItemKey="c => c.ID">
                 <HeaderTemplate>
-                    <TableSortHeader Title="Car" By="c => c.Name" TestId="paged-sort-car" />
-                    <TableSortHeader Title="Fuel" By="c => c.FuelType.ToString()" />
-                    <TableSortHeader Title="Power" By="c => c.HorsePower" TestId="paged-sort-power" />
-                    <TableSortHeader Title="Price" By="c => c.Price" TestId="paged-sort-price" />
-                    <TableSortHeader Title="Dealer" By="c => c.Dealer.Name" />
+                    <VetoTableSortHeader Title="Car" By="c => c.Name" TestId="paged-sort-car" />
+                    <VetoTableSortHeader Title="Fuel" By="c => c.FuelType.ToString()" />
+                    <VetoTableSortHeader Title="Power" By="c => c.HorsePower" TestId="paged-sort-power" />
+                    <VetoTableSortHeader Title="Price" By="c => c.Price" TestId="paged-sort-price" />
+                    <VetoTableSortHeader Title="Dealer" By="c => c.Dealer.Name" />
                 </HeaderTemplate>
                 <RowTemplate>@CarCells(context)</RowTemplate>
-            </Table>
+            </VetoTable>
             <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Small" Align="VetoAlign.Center">
                 <VetoButton Variant="VetoVariant.Outlined" Size="VetoSize.Small" TestId="paged-set-first" OnClick="() => _page = 0">Set PageIndex to 0</VetoButton>
                 <VetoButton Variant="VetoVariant.Outlined" Size="VetoSize.Small" TestId="paged-set-last"
@@ -101,11 +123,11 @@
     <DemoBlock TestId="demo-stream-pages" Title="Pages from a stream"
                Description="Give AsyncItems an IAsyncEnumerable instead and each page is read only when it is asked for - one row further, so Next knows whether there is another page. The page count, and the Last button, arrive once the stream runs out. Here: one dealer's stock, with the developer's own page sizes - PageSizeOptions=&quot;[5, 15, 30]&quot;."
                Code="@StreamPagesCode">
-        <Table TItem="Car" TestId="stream-paged" AsyncItems="_pagedStream" Paging="VetoTablePaging.Pages" PageSize="5"
+        <VetoTable TItem="Car" TestId="stream-paged" AsyncItems="_pagedStream" Paging="VetoTablePaging.Pages" PageSize="5"
                PageSizeOptions="[5, 15, 30]" ItemKey="c => c.ID">
             <HeaderTemplate><th>Car</th><th>Fuel</th><th>Power</th><th>Price</th><th>Dealer</th></HeaderTemplate>
             <RowTemplate>@CarCells(context)</RowTemplate>
-        </Table>
+        </VetoTable>
     </DemoBlock>
 
     <DemoBlock TestId="demo-scroll" Title="Infinite scroll"
@@ -120,29 +142,29 @@
                             aria-pressed="@(_electricOnly ? "true" : "false")" TestId="feed-electric"
                             OnClick="() => Filter(true)">Electric only</VetoButton>
             </VetoStack>
-            <Table TItem="Car" TestId="feed" AsyncItems="_feed" Paging="VetoTablePaging.Scroll" PageSize="10"
+            <VetoTable TItem="Car" TestId="feed" AsyncItems="_feed" Paging="VetoTablePaging.Scroll" PageSize="10"
                    StickyHeader="true" RootMaxHeight="18rem" ItemKey="c => c.ID">
                 <HeaderTemplate><th>Car</th><th>Fuel</th><th>Power</th><th>Price</th><th>Dealer</th></HeaderTemplate>
                 <RowTemplate>@CarCells(context)</RowTemplate>
-            </Table>
+            </VetoTable>
         </VetoStack>
     </DemoBlock>
 
     <DemoBlock TestId="demo-virtual" Title="Virtualized: a thousand rows"
                Description="ItemsProvider fetches rows a range at a time - a start and a count in, those rows and the total out. Only the rows in view are in the page; Virtualize sizes the space for the rest from RowHeight, and asks for each range as it scrolls into view. The table cannot reorder rows it does not hold, so sorting here is the provider's job: it reads the bound Sort, and the table asks again when a header is clicked."
                Code="@VirtualCode">
-        <Table TItem="Car" TestId="virtual" ItemsProvider="LoadCarsAsync" @bind-Sort="_virtualSort"
+        <VetoTable TItem="Car" TestId="virtual" ItemsProvider="LoadCarsAsync" @bind-Sort="_virtualSort"
                StickyHeader="true" RootMaxHeight="20rem" ItemKey="c => c.ID">
             <HeaderTemplate>
-                <TableSortHeader Title="#" SortKey="ID" />
-                <TableSortHeader Title="Car" />
-                <TableSortHeader Title="Fuel" />
-                <TableSortHeader Title="Power" TestId="virtual-sort-power" />
-                <TableSortHeader Title="Price" />
-                <TableSortHeader Title="Dealer" />
+                <VetoTableSortHeader Title="#" SortKey="ID" />
+                <VetoTableSortHeader Title="Car" />
+                <VetoTableSortHeader Title="Fuel" />
+                <VetoTableSortHeader Title="Power" TestId="virtual-sort-power" />
+                <VetoTableSortHeader Title="Price" />
+                <VetoTableSortHeader Title="Dealer" />
             </HeaderTemplate>
             <RowTemplate><td>@context.ID</td>@CarCells(context)</RowTemplate>
-        </Table>
+        </VetoTable>
     </DemoBlock>
 
     <ParameterTable TestId="parameters" Rows="Parameters" />
@@ -165,6 +187,9 @@
     private string? _picked;
 
     // Fields, not inline calls: a new stream is how the table knows to start over.
+    private static readonly Car[] TwentyCars = [.. Data.Get().Cars.Take(20)];
+    private IReadOnlyCollection<Car> _selectedCars = [];
+    private IReadOnlyCollection<Order> _selectedOrder = [];
     private IAsyncEnumerable<Car> _pagedStream = StreamCars(c => c.DealerID == 1);
     private int _page;
     private VetoTableSort? _virtualSort;
@@ -271,6 +296,11 @@
         new("StickyHeader", "bool", "false", "Keep the header in view while rows scroll. Pair with RootMaxHeight."),
         new("OnRowClick", "EventCallback<TItem>", "—", "Raised on click, Enter or Space. Makes rows focusable."),
         new("RowClass", "Func<TItem, string?>?", "null", "Extra classes for a row, from its item."),
+        new("Selection", "VetoTableSelection", "None", "A selection column: Single (a radio per row) or Multiple (a checkbox per row and a select-all for the rows in view)."),
+        new("SelectedItems", "IReadOnlyCollection<TItem>?", "null", "The selected items; bind it. Matched by ItemKey, so it survives paging, sorting and reloads."),
+        new("SelectedItemsChanged", "EventCallback<IReadOnlyCollection<TItem>>", "—", "Raised with the new selection when a box is changed."),
+        new("SelectRowText", "string", "\"Select row\"", "Accessible name of each row's box."),
+        new("SelectAllText", "string", "\"Select all rows in view\"", "Accessible name of the header's select-all box."),
         new("ItemKey", "Func<TItem, object?>?", "null", "A unique key per item, so rows keep their DOM when re-ordered."),
         new("AsyncItems", "IAsyncEnumerable<TItem>?", "null", "The items as a stream, read only as far as the page or scroll needs. Instead of Items; a new stream starts over."),
         new("ItemsProvider", "ItemsProviderDelegate<TItem>?", "null", "Fetches the rows in view a range at a time - Virtualize's contract. Instead of Items or AsyncItems; always virtualizes."),
@@ -292,9 +322,9 @@
         new("PageText", "string", "\"Page\"", "The word in the page buttons' names: \"Page 4\"."),
         new("RowsPerPageText", "string", "\"Rows per page\"", "The page-size picker's label."),
         new("GoToPageText", "string", "\"Go to page\"", "The go-to-page box's label."),
-        new("TableSortHeader Title", "string", "—", "A sortable header cell, in HeaderTemplate: its text, and its key by default."),
-        new("TableSortHeader By", "Func<TItem, object?>?", "null", "The value the table sorts Items by."),
-        new("TableSortHeader SortKey", "string?", "Title", "The key reported in Sort."),
+        new("VetoTableSortHeader Title", "string", "—", "A sortable header cell, in HeaderTemplate: its text, and its key by default."),
+        new("VetoTableSortHeader By", "Func<TItem, object?>?", "null", "The value the table sorts Items by."),
+        new("VetoTableSortHeader SortKey", "string?", "Title", "The key reported in Sort."),
         new("LoadMoreText", "string", "\"Load more\"", "The Load more button's text, when scrolling."),
         new("LoadingText", "string", "\"Loading…\"", "Shown while rows are read from AsyncItems."),
         new("ErrorText", "string", "\"The rows could not be loaded.\"", "Shown if AsyncItems throws."),
@@ -308,7 +338,7 @@
     private const string BasicCode = """
         @using Veto.Components.Table
 
-        <Table TItem="Order" Items="_orders" Caption="Recent orders">
+        <VetoTable TItem="Order" Items="_orders" Caption="Recent orders">
             <HeaderTemplate>
                 <th>Order</th>
                 <th>Customer</th>
@@ -323,7 +353,7 @@
                 <td colspan="2">Total</td>
                 <td>@(_orders.Sum(o => o.Total).ToString("0.00"))</td>
             </FooterTemplate>
-        </Table>
+        </VetoTable>
 
         @code {
             private sealed record Order ( string Number, string Customer, decimal Total );
@@ -341,7 +371,7 @@
         @using Veto.Components.Table
 
         @* A null list shows EmptyText - "No data to show." unless you set your own. *@
-        <Table TItem="Order" Items="null">
+        <VetoTable TItem="Order" Items="null">
             <HeaderTemplate>
                 <th>Order</th>
                 <th>Customer</th>
@@ -350,10 +380,10 @@
                 <td>@context.Number</td>
                 <td>@context.Customer</td>
             </RowTemplate>
-        </Table>
+        </VetoTable>
 
         @* EmptyContent when the empty state needs markup. *@
-        <Table TItem="Order" Items="Array.Empty<Order>()">
+        <VetoTable TItem="Order" Items="Array.Empty<Order>()">
             <HeaderTemplate>
                 <th>Order</th>
                 <th>Customer</th>
@@ -365,7 +395,7 @@
             <EmptyContent>
                 <strong>No orders yet.</strong> They show up here as they come in.
             </EmptyContent>
-        </Table>
+        </VetoTable>
 
         @code {
             private sealed record Order ( string Number, string Customer, decimal Total );
@@ -375,7 +405,7 @@
     private const string OptionsCode = """
         @using Veto.Components.Table
 
-        <Table TItem="Order" Items="_orders"
+        <VetoTable TItem="Order" Items="_orders"
                Striped="false" Bordered="false" Hover="false" Dense="true">
             <HeaderTemplate>
                 <th>Order</th>
@@ -387,7 +417,7 @@
                 <td>@context.Customer</td>
                 <td>@context.Total.ToString("0.00")</td>
             </RowTemplate>
-        </Table>
+        </VetoTable>
 
         @code {
             private sealed record Order ( string Number, string Customer, decimal Total );
@@ -401,10 +431,46 @@
         }
         """;
 
+    private const string SelectionCode = """
+        @using Veto.Components.Table
+
+        @* Several rows: a checkbox each, and a select-all for the page in view. *@
+        <VetoTable TItem="Car" Items="_cars" ItemKey="c => c.ID"
+               Paging="VetoTablePaging.Pages" PageSize="5"
+               Selection="VetoTableSelection.Multiple"
+               @bind-SelectedItems="_selectedCars">
+            <HeaderTemplate>
+                <th>Car</th>
+                <th>Price</th>
+            </HeaderTemplate>
+            <RowTemplate>
+                <td>@context.Name</td>
+                <td>@context.Price.ToString("N0")</td>
+            </RowTemplate>
+        </VetoTable>
+
+        <p>Selected: @_selectedCars.Count</p>
+
+        @* One row: a radio each. *@
+        <VetoTable TItem="Order" Items="_orders" ItemKey="o => o.Number"
+               Selection="VetoTableSelection.Single"
+               @bind-SelectedItems="_selectedOrder">
+            <HeaderTemplate><th>Order</th><th>Total</th></HeaderTemplate>
+            <RowTemplate><td>@context.Number</td><td>@context.Total.ToString("0.00")</td></RowTemplate>
+        </VetoTable>
+
+        <p>Chosen: @(_selectedOrder.FirstOrDefault()?.Number ?? "none")</p>
+
+        @code {
+            private IReadOnlyCollection<Car> _selectedCars = [];
+            private IReadOnlyCollection<Order> _selectedOrder = [];
+        }
+        """;
+
     private const string InteractiveCode = """
         @using Veto.Components.Table
 
-        <Table TItem="Order" Items="_orders" ItemKey="o => o.Number"
+        <VetoTable TItem="Order" Items="_orders" ItemKey="o => o.Number"
                StickyHeader="true" RootMaxHeight="12rem"
                OnRowClick="o => _picked = o.Number"
                RowClass='o => o.Total > 100 ? "large-order" : null'>
@@ -418,7 +484,7 @@
                 <td>@context.Customer</td>
                 <td>@context.Total.ToString("0.00")</td>
             </RowTemplate>
-        </Table>
+        </VetoTable>
 
         <p>Picked: @(_picked ?? "none")</p>
 
@@ -432,7 +498,7 @@
         }
 
         @*
-            The class lands on a row the Table renders, so style it from a global stylesheet
+            The class lands on a row the VetoTable renders, so style it from a global stylesheet
             (wwwroot/app.css) - a page's scoped CSS does not reach inside another component:
 
             .large-order > td { font-weight: 600; color: var(--veto-color-primary); }
@@ -444,15 +510,15 @@
         @using VetoWeb.Client.DemoData
         @using VetoWeb.Client.DemoData.Models
 
-        <Table TItem="Car" Items="Data.Get().Cars" ItemKey="c => c.ID"
+        <VetoTable TItem="Car" Items="Data.Get().Cars" ItemKey="c => c.ID"
                Paging="VetoTablePaging.Pages" PageSize="10" @bind-PageIndex="_page"
                StickyHeader="true" RootMaxHeight="16rem">
             <HeaderTemplate>
-                <TableSortHeader Title="Car" By="c => c.Name" />
-                <TableSortHeader Title="Fuel" By="c => c.FuelType.ToString()" />
-                <TableSortHeader Title="Power" By="c => c.HorsePower" />
-                <TableSortHeader Title="Price" By="c => c.Price" />
-                <TableSortHeader Title="Dealer" By="c => c.Dealer.Name" />
+                <VetoTableSortHeader Title="Car" By="c => c.Name" />
+                <VetoTableSortHeader Title="Fuel" By="c => c.FuelType.ToString()" />
+                <VetoTableSortHeader Title="Power" By="c => c.HorsePower" />
+                <VetoTableSortHeader Title="Price" By="c => c.Price" />
+                <VetoTableSortHeader Title="Dealer" By="c => c.Dealer.Name" />
             </HeaderTemplate>
             <RowTemplate>
                 <td>@context.Name</td>
@@ -461,7 +527,7 @@
                 <td>@context.Price.ToString("N0")</td>
                 <td>@context.Dealer.Name</td>
             </RowTemplate>
-        </Table>
+        </VetoTable>
 
         @* PageIndex is bound: set it from outside, and the pager's moves come back out. *@
         <VetoButton Variant="VetoVariant.Outlined" OnClick="() => _page = 0">Set PageIndex to 0</VetoButton>
@@ -481,7 +547,7 @@
         @using VetoWeb.Client.DemoData
         @using VetoWeb.Client.DemoData.Models
 
-        <Table TItem="Car" AsyncItems="_cars" ItemKey="c => c.ID"
+        <VetoTable TItem="Car" AsyncItems="_cars" ItemKey="c => c.ID"
                Paging="VetoTablePaging.Pages" PageSize="5" PageSizeOptions="[5, 15, 30]">
             <HeaderTemplate>
                 <th>Car</th>
@@ -497,7 +563,7 @@
                 <td>@context.Price.ToString("N0")</td>
                 <td>@context.Dealer.Name</td>
             </RowTemplate>
-        </Table>
+        </VetoTable>
 
         @code {
             // A field, not AsyncItems="StreamCars()": an inline call is a new stream on every
@@ -539,7 +605,7 @@
                     aria-pressed="@(_electricOnly ? "true" : "false")"
                     OnClick="() => Filter(true)">Electric only</VetoButton>
 
-        <Table TItem="Car" AsyncItems="_feed" ItemKey="c => c.ID"
+        <VetoTable TItem="Car" AsyncItems="_feed" ItemKey="c => c.ID"
                Paging="VetoTablePaging.Scroll" PageSize="10"
                StickyHeader="true" RootMaxHeight="18rem">
             <HeaderTemplate>
@@ -556,7 +622,7 @@
                 <td>@context.Price.ToString("N0")</td>
                 <td>@context.Dealer.Name</td>
             </RowTemplate>
-        </Table>
+        </VetoTable>
 
         @code {
             private IAsyncEnumerable<Car> _feed = StreamCars();
@@ -600,16 +666,16 @@
         @using VetoWeb.Client.DemoData
         @using VetoWeb.Client.DemoData.Models
 
-        <Table TItem="Car" ItemsProvider="LoadCarsAsync" @bind-Sort="_sort" ItemKey="c => c.ID"
+        <VetoTable TItem="Car" ItemsProvider="LoadCarsAsync" @bind-Sort="_sort" ItemKey="c => c.ID"
                StickyHeader="true" RootMaxHeight="20rem">
             <HeaderTemplate>
                 @* No By: the table cannot reorder rows it does not hold, so the provider sorts. *@
-                <TableSortHeader Title="#" SortKey="ID" />
-                <TableSortHeader Title="Car" />
-                <TableSortHeader Title="Fuel" />
-                <TableSortHeader Title="Power" />
-                <TableSortHeader Title="Price" />
-                <TableSortHeader Title="Dealer" />
+                <VetoTableSortHeader Title="#" SortKey="ID" />
+                <VetoTableSortHeader Title="Car" />
+                <VetoTableSortHeader Title="Fuel" />
+                <VetoTableSortHeader Title="Power" />
+                <VetoTableSortHeader Title="Price" />
+                <VetoTableSortHeader Title="Dealer" />
             </HeaderTemplate>
             <RowTemplate>
                 <td>@context.ID</td>
@@ -619,7 +685,7 @@
                 <td>@context.Price.ToString("N0")</td>
                 <td>@context.Dealer.Name</td>
             </RowTemplate>
-        </Table>
+        </VetoTable>
 
         @code {
             private VetoTableSort? _sort;
@@ -664,6 +730,6 @@
         }
 
         @* After the data behind the provider changes - a new filter, say - ask again:
-           <Table @ref="_table" ...>  then  await _table.RefreshAsync(); *@
+           <VetoTable @ref="_table" ...>  then  await _table.RefreshAsync(); *@
         """;
 }

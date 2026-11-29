@@ -31,7 +31,7 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 ## Usage
 
 ```razor
-<Table TItem="Person" Items="People" Caption="Team" EmptyText="Nobody here yet."
+<VetoTable TItem="Person" Items="People" Caption="Team" EmptyText="Nobody here yet."
        OnRowClick="Open" StickyHeader="true" RootMaxHeight="20rem">
     <HeaderTemplate>
         <th>Name</th>
@@ -41,7 +41,7 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
         <td>@context.Name</td>
         <td>@context.Role</td>
     </RowTemplate>
-</Table>
+</VetoTable>
 ```
 
 ### Paging
@@ -55,9 +55,9 @@ Either works with `Items`, or with `AsyncItems` - an `IAsyncEnumerable<TItem>` r
 as the page or scroll position needs:
 
 ```razor
-<Table TItem="Car" AsyncItems="_cars" Paging="VetoTablePaging.Pages" PageSize="20">
+<VetoTable TItem="Car" AsyncItems="_cars" Paging="VetoTablePaging.Pages" PageSize="20">
     ...
-</Table>
+</VetoTable>
 
 @code {
     // Keep it in a field: the same stream between renders. Assign a new one to start over.
@@ -74,13 +74,13 @@ to go straight to a page, and a rows-per-page picker - 5, 10, 25, 50 or 100, or 
 
 ### Sorting
 
-Write a `TableSortHeader` in place of a plain `<th>` for each column that sorts. Clicking cycles
+Write a `VetoTableSortHeader` in place of a plain `<th>` for each column that sorts. Clicking cycles
 ascending, descending, then back to the source's order, and the cell carries `aria-sort`:
 
 ```razor
 <HeaderTemplate>
-    <TableSortHeader Title="Car" By="c => c.Name" />
-    <TableSortHeader Title="Price" By="c => c.Price" />
+    <VetoTableSortHeader Title="Car" By="c => c.Name" />
+    <VetoTableSortHeader Title="Price" By="c => c.Price" />
     <th>Notes</th>
 </HeaderTemplate>
 ```
@@ -95,9 +95,9 @@ For data too large to hold, `ItemsProvider` fetches only the rows in view - Blaz
 `Virtualize` contract, a start and a count in, those rows and the total out:
 
 ```razor
-<Table @ref="_table" TItem="Car" ItemsProvider="LoadCarsAsync" RootMaxHeight="20rem" ItemKey="c => c.ID">
+<VetoTable @ref="_table" TItem="Car" ItemsProvider="LoadCarsAsync" RootMaxHeight="20rem" ItemKey="c => c.ID">
     ...
-</Table>
+</VetoTable>
 
 @code {
     private async ValueTask<ItemsProviderResult<Car>> LoadCarsAsync ( ItemsProviderRequest request )
@@ -113,13 +113,31 @@ to the real row height so the scrollbar is right, and call `RefreshAsync()` afte
 the provider changes. Virtualized rows are not striped: rows come and go as you scroll, and
 alternate shading would flicker.
 
+### Selection
+
+`Selection="VetoTableSelection.Multiple"` adds a checkbox per row and a select-all for the rows in
+view; `Single` adds a radio per row. Bind `SelectedItems`. With `ItemKey` set, the selection is
+matched by key, so it survives paging, sorting and a reloaded source.
+
+```razor
+<VetoTable TItem="Car" Items="_cars" ItemKey="c => c.ID" Paging="VetoTablePaging.Pages"
+       Selection="VetoTableSelection.Multiple" @bind-SelectedItems="_selected">
+    <HeaderTemplate><th>Car</th><th>Price</th></HeaderTemplate>
+    <RowTemplate><td>@context.Name</td><td>@context.Price</td></RowTemplate>
+</VetoTable>
+
+@code {
+    private IReadOnlyCollection<Car> _selected = [];
+}
+```
+
 ## Documentation
 
 Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/table`. Source and issues: https://github.com/G-HK/Veto
 
 ## API reference
 
-### Table<TItem>
+### VetoTable<TItem>
 
 A templated table over a list of items: you supply the header cells, a row template and an optional footer, and the table draws the rows, an empty state, stripes, hover, a sticky header, and paging - Previous and Next, an infinite scroll, or virtualized rows.
 
@@ -140,6 +158,11 @@ Inherits `VetoDataComponentBase<TItem>`, so it also takes the shared parameters 
 | `StickyHeader` | `bool` |  | Keeps the header in view while the rows scroll. Give the table a height to scroll within, with `RootMaxHeight`. |
 | `OnRowClick` | `EventCallback<TItem>` |  | Raised when a row is clicked, or activated with Enter or Space. Setting it makes each row focusable. |
 | `RowClass` | `Func<TItem, string?>?` |  | Extra classes for a row, worked out from its item - to flag an overdue invoice, say. |
+| `Selection` | `VetoTableSelection` | `VetoTableSelection.None` | Adds a selection column: a radio per row for `Single`, a checkbox per row and a select-all in the header for `Multiple`. Bind `SelectedItems` to read or set what is selected. |
+| `SelectedItems` | `IReadOnlyCollection<TItem>?` |  | The selected items; bind it with `@bind-SelectedItems`. Items are matched by `ItemKey` when it is set, so a selection survives paging, sorting and a reloaded source whose items are new objects. Without ItemKey they are matched by equality. |
+| `SelectedItemsChanged` | `EventCallback<IReadOnlyCollection<TItem>>` |  | Raised with the new selection whenever a row's box, or the header's, is changed. |
+| `SelectRowText` | `string` | `"Select row"` | The accessible name of each row's selection box. |
+| `SelectAllText` | `string` | `"Select all rows in view"` | The accessible name of the header's select-all box. |
 | `Paging` | `VetoTablePaging` | `VetoTablePaging.None` | How the rows are split up: all at once, in pages, or as an infinite scroll. |
 | `PageSize` | `int` | `25` | Rows per page, or per batch when scrolling. At least 1. |
 | `PageIndex` | `int` |  | The page shown, counting from 0, with `Pages`. Bind it to follow or set the page. |
@@ -164,9 +187,9 @@ Inherits `VetoDataComponentBase<TItem>`, so it also takes the shared parameters 
 | `Sort` | `VetoTableSort?` |  | The column the rows are sorted by and which way, or null for the source's own order. Bind it to follow or set the sort - and, with AsyncItems or ItemsProvider, to sort the source. |
 | `SortChanged` | `EventCallback<VetoTableSort?>` |  | Raised when a sortable header is clicked. |
 
-### TableSortHeader<TItem>
+### VetoTableSortHeader<TItem>
 
-A sortable header cell for `Table<TItem>`, written in its HeaderTemplate in place of a plain `<th>`. Clicking cycles ascending, descending, then back to the table's own order.
+A sortable header cell for `VetoTable `, written in its HeaderTemplate in place of a plain `<th>`. Clicking cycles ascending, descending, then back to the table's own order.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 

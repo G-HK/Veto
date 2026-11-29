@@ -106,7 +106,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `UnderlineColor` | `string?` |  | The underline's colour - any CSS colour. Defaults to the theme's accent. |
 | `Inherit` | `bool` |  | Takes its colour from the surrounding text instead of the accent. |
 | `Target` | `string?` |  | The link's `target`. |
-| `Rel` | `string?` |  | The link's `rel`. Left alone a link opening in a new tab is given `noopener noreferrer`, because the page it opens can otherwise reach back through `opener`. |
+| `Rel` | `string?` |  | The link's `rel`. Left alone a link opening in a new tab is given `noopener noreferrer`, because the page it opens can otherwise reach back through `window.opener`. |
 | `MatchExact` | `bool` |  | Matches the current URL exactly rather than as a prefix. Needed on a link to "/", which every other path would otherwise start with. |
 
 ### VetoNavMenu

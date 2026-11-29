@@ -4,7 +4,7 @@ using Veto.Core;
 namespace Veto.Components.Table;
 
 /// <summary>
-/// A sortable header cell for <see cref="Table{TItem}"/>, written in its HeaderTemplate in place
+/// A sortable header cell for <see cref="VetoTable{TItem}"/>, written in its HeaderTemplate in place
 /// of a plain <c>&lt;th&gt;</c>. Clicking cycles ascending, descending, then back to the
 /// table's own order.
 /// </summary>
@@ -15,13 +15,13 @@ namespace Veto.Components.Table;
 /// reads <c>Sort</c>.
 /// </remarks>
 /// <typeparam name="TItem">The table's item type - inferred from the table.</typeparam>
-public partial class TableSortHeader<TItem> : VetoComponentBase, IDisposable
+public partial class VetoTableSortHeader<TItem> : VetoComponentBase, IDisposable
 {
     private string? _registeredKey;
 
     /// <summary>The table this header belongs to.</summary>
     [CascadingParameter]
-    private Table<TItem>? Table { get; set; }
+    private VetoTable<TItem>? Table { get; set; }
 
     /// <summary>The column's name, shown in the cell unless ChildContent replaces it, and its key by default.</summary>
     [Parameter, EditorRequired]
@@ -65,7 +65,7 @@ public partial class TableSortHeader<TItem> : VetoComponentBase, IDisposable
 
         if (Table is null)
         {
-            throw new InvalidOperationException($"{nameof(TableSortHeader<TItem>)} must be placed inside a Table's HeaderTemplate.");
+            throw new InvalidOperationException($"{nameof(VetoTableSortHeader<TItem>)} must be placed inside a VetoTable's HeaderTemplate.");
         }
 
         // Registering only when the key changes: telling the table on every parameter set would

@@ -33,14 +33,15 @@ function Get-SourceFiles([string] $dir, [string] $filter) {
 
 # XML doc text -> one line of Markdown.
 function ConvertFrom-XmlDoc([string] $xml) {
-    $t = $xml -replace '<see\s+(?:cref|langword|href)="(?:[A-Z]:)?([^"]+)"\s*/>', '`$1`' `
-              -replace '<(?:paramref|typeparamref)\s+name="([^"]+)"\s*/>', '`$1`' `
-              -replace '<c>(.*?)</c>', '`$1`' `
-              -replace '<[^>]+>', ' '
-    $t = [System.Net.WebUtility]::HtmlDecode($t)
-    # cref="Veto.Core.VetoIcons" -> VetoIcons, cref="VetoInputBase{TValue}" -> VetoInputBase<TValue>
-    $t = [regex]::Replace($t, '`([\w.]+\.)?([\w]+)(\{[^}]*\})?`', { param($m) '`' + $m.Groups[2].Value + ($m.Groups[3].Value -replace '\{', '<' -replace '\}', '>') + '`' })
-    ($t -replace '\s+', ' ').Trim()
+    # Only a cref names a type: cref="Veto.Core.VetoInputBase{TValue}" -> `VetoInputBase<TValue>`.
+    # <c> text is code and stays verbatim (`cpu.percent`, `window.opener`).
+    $t = [regex]::Replace($xml, '<see\s+cref="(?:\w:)?(?:[\w.]+\.)?([^"]+)"\s*/>',
+        { '`' + ($args[0].Groups[1].Value -replace '\{', '<' -replace '\}', '>') + '`' })
+    $t = $t -replace '<see\s+(?:langword|href)="([^"]+)"\s*/>', '`$1`' `
+            -replace '<(?:paramref|typeparamref)\s+name="([^"]+)"\s*/>', '`$1`' `
+            -replace '<c>(.*?)</c>', '`$1`' `
+            -replace '<[^>]+>', ' '
+    ([System.Net.WebUtility]::HtmlDecode($t) -replace '\s+', ' ').Trim()
 }
 
 # Every class with [Parameter]s, merged across partial files: name -> { Base, Summary, Params }.
@@ -52,7 +53,7 @@ foreach ($file in Get-SourceFiles $src '*.cs' | Sort-Object FullName) {
     $doc = [System.Collections.Generic.List[string]]::new()
     $isParam = $false; $required = $false; $current = $null; $isInterface = $false
 
-    foreach ($line in Get-Content $file.FullName) {
+    foreach ($line in [IO.File]::ReadAllLines($file.FullName)) {
         $trim = $line.Trim()
         if ($trim.StartsWith('///')) { $doc.Add($trim.Substring(3)); continue }
         if ($trim -match '^\[') {
@@ -61,10 +62,9 @@ foreach ($file in Get-SourceFiles $src '*.cs' | Sort-Object FullName) {
             continue
         }
 
+        # An <inheritdoc/> leaves this empty; the table falls back to the interface's summary.
         $summary = ''
-        $joined = $doc -join ' '
-        if ($joined -match '(?s)<summary>(.*?)</summary>') { $summary = ConvertFrom-XmlDoc $Matches[1] }
-        elseif ($joined -match '<inheritdoc') { $summary = '<inherit>' }
+        if ($doc.Count -and ($doc -join ' ') -match '(?s)<summary>(.*?)</summary>') { $summary = ConvertFrom-XmlDoc $Matches[1] }
 
         if ($trim -match '^public\s+(?:(?:abstract|sealed|static|partial)\s+)*(class|interface)\s+(\w+(?:<[^>]+>)?)\s*(?::\s*([\w.]+(?:<[^>]+>)?))?') {
             $isInterface = $Matches[1] -eq 'interface'
@@ -72,7 +72,7 @@ foreach ($file in Get-SourceFiles $src '*.cs' | Sort-Object FullName) {
             if (-not $classes.Contains($current)) {
                 $classes[$current] = [pscustomobject]@{ Base = $Matches[3]; Summary = ''; Params = [ordered]@{}; File = $file.FullName }
             }
-            if ($summary -and $summary -ne '<inherit>') { $classes[$current].Summary = $summary }
+            if ($summary) { $classes[$current].Summary = $summary }
         }
         # Interface members carry no modifier, so `public` is only required on a class.
         elseif ($current -and ($isInterface -or $trim -match '^public\s') -and
@@ -93,7 +93,7 @@ foreach ($file in Get-SourceFiles $src '*.cs' | Sort-Object FullName) {
 function Format-ParamTable($cls) {
     $rows = foreach ($p in $cls.Params.GetEnumerator()) {
         $v = $p.Value
-        $text = if ($v.Summary -eq '<inherit>' -or -not $v.Summary) { $interfaceDocs[$p.Key] } else { $v.Summary }
+        $text = $v.Summary ? $v.Summary : $interfaceDocs[$p.Key]
         if ($v.Required) { $text = "**Required.** $text" }
         $default = if ($v.Default) { "``$($v.Default)``" } else { '' }
         "| ``$($p.Key)`` | ``$($v.Type)`` | $default | $($text -replace '\|', '\|') |"
@@ -127,12 +127,12 @@ foreach ($pkg in $packages) {
         Sort-Object Key
 
     if ($components) {
-        $body.Add(''); $body.Add('## API reference')
+        $body.AddRange([string[]]('', '## API reference'))
         foreach ($c in $components) {
-            $body.Add(''); $body.Add("### $($c.Key)"); $body.Add('')
-            if ($c.Value.Summary) { $body.Add($c.Value.Summary); $body.Add('') }
+            $body.AddRange([string[]]('', "### $($c.Key)", ''))
+            if ($c.Value.Summary) { $body.AddRange([string[]]($c.Value.Summary, '')) }
             if ($c.Value.Base -match '^Veto\w*Base') {
-                $body.Add("Inherits ``$($c.Value.Base)``, so it also takes the shared parameters listed in $SiteUrl/llms/Veto.Core.md."); $body.Add('')
+                $body.AddRange([string[]]("Inherits ``$($c.Value.Base)``, so it also takes the shared parameters listed in $SiteUrl/llms/Veto.Core.md.", ''))
             }
             $body.AddRange([string[]](Format-ParamTable $c.Value))
         }
@@ -152,9 +152,9 @@ Facts an agent gets wrong without being told:
 
 - Install everything with ``dotnet add package Veto``, or one component's package (for example ``Veto.Buttons``).
 - Link the stylesheet once in ``<head>``: ``<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />``.
-- Add ``@using Veto.Core`` plus each package's namespace (``Veto.Components.<Name>``) to ``_Imports.razor``. Each package page below lists its namespaces.
+- Add ``@using Veto.Core`` plus the package's own namespaces to ``_Imports.razor``. Namespaces do not follow the package id (all ``Veto.Layout.*`` packages share ``Veto.Components.Layout``), so copy them from the Setup section of each package page below.
 - Sizing, spacing and position parameters shared by every component are prefixed ``Root`` (``RootWidth``, ``RootPadding``, ``RootZIndex``, ...). There is no plain ``Width``/``Padding`` on most components; those names belong to specific components only.
-- Every component accepts ``Class``, ``Style``, ``Id``, ``TestId``, ``Visible`` and arbitrary extra HTML attributes.
+- Components that inherit ``VetoComponentBase`` or ``VetoInputBase`` (nearly all; each package page says so) accept ``Class``, ``Style``, ``Id``, ``TestId``, ``Visible`` and arbitrary extra HTML attributes.
 - Colours, sizes and variants are enums: ``VetoColor``, ``VetoSize``, ``VetoVariant``. Icons are string constants on ``VetoIcons``.
 
 ## Packages

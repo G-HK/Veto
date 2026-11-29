@@ -11,7 +11,7 @@ public enum VetoSortDirection
 }
 
 /// <summary>
-/// How a <see cref="Table{TItem}"/> is sorted: the column, by its <c>SortKey</c> (its Title unless
+/// How a <see cref="VetoTable{TItem}"/> is sorted: the column, by its <c>SortKey</c> (its Title unless
 /// set), and the direction. Null when the table is in its own order.
 /// </summary>
 /// <param name="Key">The sorted column's key.</param>

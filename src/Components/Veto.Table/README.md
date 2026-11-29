@@ -32,7 +32,7 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 ## Usage
 
 ```razor
-<Table TItem="Person" Items="People" Caption="Team" EmptyText="Nobody here yet."
+<VetoTable TItem="Person" Items="People" Caption="Team" EmptyText="Nobody here yet."
        OnRowClick="Open" StickyHeader="true" RootMaxHeight="20rem">
     <HeaderTemplate>
         <th>Name</th>
@@ -42,7 +42,7 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
         <td>@context.Name</td>
         <td>@context.Role</td>
     </RowTemplate>
-</Table>
+</VetoTable>
 ```
 
 ### Paging
@@ -56,9 +56,9 @@ Either works with `Items`, or with `AsyncItems` - an `IAsyncEnumerable<TItem>` r
 as the page or scroll position needs:
 
 ```razor
-<Table TItem="Car" AsyncItems="_cars" Paging="VetoTablePaging.Pages" PageSize="20">
+<VetoTable TItem="Car" AsyncItems="_cars" Paging="VetoTablePaging.Pages" PageSize="20">
     ...
-</Table>
+</VetoTable>
 
 @code {
     // Keep it in a field: the same stream between renders. Assign a new one to start over.
@@ -75,13 +75,13 @@ to go straight to a page, and a rows-per-page picker - 5, 10, 25, 50 or 100, or 
 
 ### Sorting
 
-Write a `TableSortHeader` in place of a plain `<th>` for each column that sorts. Clicking cycles
+Write a `VetoTableSortHeader` in place of a plain `<th>` for each column that sorts. Clicking cycles
 ascending, descending, then back to the source's order, and the cell carries `aria-sort`:
 
 ```razor
 <HeaderTemplate>
-    <TableSortHeader Title="Car" By="c => c.Name" />
-    <TableSortHeader Title="Price" By="c => c.Price" />
+    <VetoTableSortHeader Title="Car" By="c => c.Name" />
+    <VetoTableSortHeader Title="Price" By="c => c.Price" />
     <th>Notes</th>
 </HeaderTemplate>
 ```
@@ -96,9 +96,9 @@ For data too large to hold, `ItemsProvider` fetches only the rows in view - Blaz
 `Virtualize` contract, a start and a count in, those rows and the total out:
 
 ```razor
-<Table @ref="_table" TItem="Car" ItemsProvider="LoadCarsAsync" RootMaxHeight="20rem" ItemKey="c => c.ID">
+<VetoTable @ref="_table" TItem="Car" ItemsProvider="LoadCarsAsync" RootMaxHeight="20rem" ItemKey="c => c.ID">
     ...
-</Table>
+</VetoTable>
 
 @code {
     private async ValueTask<ItemsProviderResult<Car>> LoadCarsAsync ( ItemsProviderRequest request )
@@ -113,6 +113,24 @@ For data too large to hold, `ItemsProvider` fetches only the rows in view - Blaz
 to the real row height so the scrollbar is right, and call `RefreshAsync()` after the data behind
 the provider changes. Virtualized rows are not striped: rows come and go as you scroll, and
 alternate shading would flicker.
+
+### Selection
+
+`Selection="VetoTableSelection.Multiple"` adds a checkbox per row and a select-all for the rows in
+view; `Single` adds a radio per row. Bind `SelectedItems`. With `ItemKey` set, the selection is
+matched by key, so it survives paging, sorting and a reloaded source.
+
+```razor
+<VetoTable TItem="Car" Items="_cars" ItemKey="c => c.ID" Paging="VetoTablePaging.Pages"
+       Selection="VetoTableSelection.Multiple" @bind-SelectedItems="_selected">
+    <HeaderTemplate><th>Car</th><th>Price</th></HeaderTemplate>
+    <RowTemplate><td>@context.Name</td><td>@context.Price</td></RowTemplate>
+</VetoTable>
+
+@code {
+    private IReadOnlyCollection<Car> _selected = [];
+}
+```
 
 ## Documentation
 

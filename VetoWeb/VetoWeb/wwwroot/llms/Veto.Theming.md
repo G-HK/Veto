@@ -81,7 +81,7 @@ Wraps the app, boots `IVetoThemeService` once the page is interactive, and emits
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `ChildContent` | `RenderFragment?` |  | The app's content. |
-| `Theme` | `VetoTheme?` |  | Palette overrides to apply. Anything left null on the theme keeps the built-in token value from `css`. |
+| `Theme` | `VetoTheme?` |  | Palette overrides to apply. Anything left null on the theme keeps the built-in token value from `VetoStyles.css`. |
 
 ### VetoThemeToggle
 

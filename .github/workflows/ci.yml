@@ -23,6 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # The docs site serves llms.txt for AI coding agents, generated from READMEs and parameter
+      # docs. It is committed, so a changed parameter with no regenerate would ship stale docs.
+      # Needs only pwsh, so it runs first and a stale copy fails before the .NET download.
+      - name: Check llms.txt is current
+        shell: pwsh
+        run: |
+          ./tools/GenerateLlmsTxt.ps1
+          $stale = git status --porcelain -- 'VetoWeb/VetoWeb/wwwroot/llms*'
+          if ($stale) { $stale; throw 'llms.txt is out of date: run ./tools/GenerateLlmsTxt.ps1 and commit the result.' }
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -31,15 +41,6 @@ jobs:
       # The meta package references every other package, so building it builds all of them -
       # and nothing else. The docs site and the test project are the slow half of the solution
       # and only the tests need them.
-      # The docs site serves llms.txt for AI coding agents, generated from READMEs and parameter
-      # docs. It is committed, so a changed parameter with no regenerate would ship stale docs.
-      - name: Check llms.txt is current
-        shell: pwsh
-        run: |
-          ./tools/GenerateLlmsTxt.ps1
-          $stale = git status --porcelain -- VetoWeb/VetoWeb/wwwroot/llms.txt VetoWeb/VetoWeb/wwwroot/llms-full.txt VetoWeb/VetoWeb/wwwroot/llms
-          if ($stale) { $stale; throw 'llms.txt is out of date: run ./tools/GenerateLlmsTxt.ps1 and commit the result.' }
-
       - name: Build packages
         run: dotnet build src/Veto/Veto.csproj -c Release
 

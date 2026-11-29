@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
 using Microsoft.JSInterop;
+using System.Globalization;
 using Veto.Core;
 
 namespace Veto.Components.Table;
@@ -17,7 +18,7 @@ namespace Veto.Components.Table;
 /// rows in view. Sorting and selection are still outstanding - see <c>docs/Roadmap.md</c>.
 /// </remarks>
 /// <typeparam name="TItem">The type of the items being listed.</typeparam>
-public partial class Table<TItem> : VetoDataComponentBase<TItem>
+public partial class VetoTable<TItem> : VetoDataComponentBase<TItem>
 {
     private int _page;
     private int _pageSize;
@@ -31,7 +32,7 @@ public partial class Table<TItem> : VetoDataComponentBase<TItem>
     private string? _observedSentinelId;
     private IJSObjectReference? _module;
     private IJSObjectReference? _observer;
-    private DotNetObjectReference<Table<TItem>>? _self;
+    private DotNetObjectReference<VetoTable<TItem>>? _self;
     private bool _rendered;
     private bool _scrollToTop;
     private Virtualize<TItem>? _virtualize;
@@ -39,6 +40,8 @@ public partial class Table<TItem> : VetoDataComponentBase<TItem>
     private IReadOnlyList<TItem>? _virtualItemsFrom;
     private ItemsProviderDelegate<TItem>? _lastProvider;
     private IEqualityComparer<TItem> _itemComparer = EqualityComparer<TItem>.Default;
+    private HashSet<TItem> _selected = [];
+    private IReadOnlyCollection<TItem>? _lastSelectedParameter;
 
     [Inject]
     private IJSRuntime JS { get; set; } = default!;
@@ -103,6 +106,34 @@ public partial class Table<TItem> : VetoDataComponentBase<TItem>
     /// <summary>Extra classes for a row, worked out from its item - to flag an overdue invoice, say.</summary>
     [Parameter]
     public Func<TItem, string?>? RowClass { get; set; }
+
+    /// <summary>
+    /// Adds a selection column: a radio per row for <see cref="VetoTableSelection.Single"/>, a
+    /// checkbox per row and a select-all in the header for <see cref="VetoTableSelection.Multiple"/>.
+    /// Bind <see cref="SelectedItems"/> to read or set what is selected.
+    /// </summary>
+    [Parameter]
+    public VetoTableSelection Selection { get; set; } = VetoTableSelection.None;
+
+    /// <summary>
+    /// The selected items; bind it with <c>@bind-SelectedItems</c>. Items are matched by
+    /// <c>ItemKey</c> when it is set, so a selection survives paging, sorting and a reloaded
+    /// source whose items are new objects. Without ItemKey they are matched by equality.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyCollection<TItem>? SelectedItems { get; set; }
+
+    /// <summary>Raised with the new selection whenever a row's box, or the header's, is changed.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyCollection<TItem>> SelectedItemsChanged { get; set; }
+
+    /// <summary>The accessible name of each row's selection box.</summary>
+    [Parameter]
+    public string SelectRowText { get; set; } = "Select row";
+
+    /// <summary>The accessible name of the header's select-all box.</summary>
+    [Parameter]
+    public string SelectAllText { get; set; } = "Select all rows in view";
 
     /// <summary>How the rows are split up: all at once, in pages, or as an infinite scroll.</summary>
     [Parameter]
@@ -259,21 +290,34 @@ public partial class Table<TItem> : VetoDataComponentBase<TItem>
 
     /// <summary>
     /// The page numbers to offer, from 0, with null for a gap: the first and last page, and the
-    /// pages either side of the current one - 1 … 4 5 6 … 100. A one-page gap shows the page
-    /// instead of an ellipsis. While a stream has not ended, the pages read so far and a gap.
+    /// pages either side of the current one - 1 … 4 5 6 … 100. Always seven slots once there are
+    /// more than seven pages, filling with extra pages near either end (1 2 3 4 5 … 100), so the
+    /// pager never changes width and Next stays under the pointer while someone clicks through.
+    /// While a stream has not ended, the pages read so far and a gap.
     /// </summary>
+    /// <summary>Digits in the highest page number, so every page slot can be sized for it.</summary>
+    private int PageDigits => (PageCount ?? Math.Max(1, (Rows.Count + _pageSize - 1) / _pageSize)).ToString(CultureInfo.InvariantCulture).Length;
+
     private List<int?> PageWindow
     {
         get
         {
-            var known = PageCount ?? Math.Max(1, (Rows.Count + _pageSize - 1) / _pageSize);
-            var pages = new SortedSet<int> { 0, _page - 1, _page, _page + 1 };
+            const int slots = 7;
 
-            if (PageCount is not null)
+            if (PageCount is { } count)
             {
-                pages.Add(known - 1);
+                if (count <= slots)
+                {
+                    return [.. Enumerable.Range(0, count).Select(page => (int?)page)];
+                }
+
+                // The middle three, kept clear of the first two and last two slots.
+                var start = Math.Clamp(_page - 1, 2, count - 5);
+                return [0, start == 2 ? 1 : null, start, start + 1, start + 2, start + 2 == count - 3 ? count - 2 : null, count - 1];
             }
 
+            var known = Math.Max(1, (Rows.Count + _pageSize - 1) / _pageSize);
+            var pages = new SortedSet<int> { 0, _page - 1, _page, _page + 1 };
             List<int?> window = [];
             int? previous = null;
 
@@ -292,11 +336,7 @@ public partial class Table<TItem> : VetoDataComponentBase<TItem>
                 previous = page;
             }
 
-            if (PageCount is null)
-            {
-                window.Add(null);
-            }
-
+            window.Add(null);
             return window;
         }
     }
@@ -363,11 +403,24 @@ public partial class Table<TItem> : VetoDataComponentBase<TItem>
         if (IsVirtual && AsyncItems is not null)
         {
             throw new InvalidOperationException(
-                "A virtualized Table needs Items or ItemsProvider; AsyncItems can only be read in order. Use Paging=\"Scroll\" for a stream.");
+                "A virtualized VetoTable needs Items or ItemsProvider; AsyncItems can only be read in order. Use Paging=\"Scroll\" for a stream.");
         }
 
         // Virtualize recognises the same row across fetches by this; ItemKey says what that is.
         _itemComparer = ItemKey is null ? EqualityComparer<TItem>.Default : new KeyComparer(ItemKey);
+
+        // Like PageIndex: adopted only when the parent passes a different collection, so a
+        // re-render with the old one does not undo a box the user just ticked. Rebuilt either
+        // way, so the set matches by the current ItemKey.
+        if (!ReferenceEquals(SelectedItems, _lastSelectedParameter))
+        {
+            _lastSelectedParameter = SelectedItems;
+            _selected = new HashSet<TItem>(SelectedItems ?? [], _itemComparer);
+        }
+        else
+        {
+            _selected = new HashSet<TItem>(_selected, _itemComparer);
+        }
 
         // A shorter list can leave the page past its end, show the last page instead.
         if (Paging == VetoTablePaging.Pages && !HasMoreItems && _page > 0 && SafeMultiply(_page, _pageSize) >= Rows.Count)
@@ -485,7 +538,7 @@ public partial class Table<TItem> : VetoDataComponentBase<TItem>
     [JSInvokable]
     public Task OnSentinelVisibleAsync () => LoadMoreAsync();
 
-    /// <summary>Whether the markup rendered the sentinel - the same test Table.razor uses.</summary>
+    /// <summary>Whether the markup rendered the sentinel - the same test VetoTable.razor uses.</summary>
     private bool SentinelRendered =>
         Paging == VetoTablePaging.Scroll && VisibleCount > 0 && HasMoreRows && ItemsError is null;
 
@@ -617,10 +670,66 @@ public partial class Table<TItem> : VetoDataComponentBase<TItem>
             .AddClass(Modifier("sticky"), StickyHeader)
             .AddClass(Modifier("clickable"), OnRowClick.HasDelegate);
 
-    private string RowCss ( TItem item )
+    private string RowCss ( TItem item ) =>
+        CssBuilder.Default("veto-table__row")
+            .AddClass("veto-table__row--selected", IsSelected(item))
+            .AddClass(RowClass?.Invoke(item))
+            .ToString();
+
+    private static string PageCss ( bool current ) =>
+        CssBuilder.Default("veto-table__page")
+            .AddClass("veto-table__page--current", current)
+            .ToString();
+
+    private bool IsSelected ( TItem item ) => Selection != VetoTableSelection.None && _selected.Contains(item);
+
+    /// <summary>
+    /// The rows the header's select-all covers: the rows on screen, or every item when
+    /// virtualizing Items. Null for ItemsProvider, whose rows are never all in hand.
+    /// </summary>
+    private IEnumerable<TItem>? RowsInView =>
+        !IsVirtual
+            ? Rows.Skip(VisibleStart).Take(Math.Max(VisibleCount, 0))
+            : ItemsProvider is null
+                ? Rows
+                : null;
+
+    private bool AllInViewSelected => RowsInView is { } rows && rows.Any() && rows.All(_selected.Contains);
+
+    private Task ToggleRowAsync ( TItem item )
     {
-        var extra = RowClass?.Invoke(item);
-        return string.IsNullOrWhiteSpace(extra) ? "veto-table__row" : $"veto-table__row {extra}";
+        if (Selection == VetoTableSelection.Single)
+        {
+            _selected.Clear();
+            _selected.Add(item);
+        }
+        else if (!_selected.Remove(item))
+        {
+            _selected.Add(item);
+        }
+
+        return PublishSelectionAsync();
+    }
+
+    private Task ToggleAllInViewAsync ()
+    {
+        var rows = RowsInView?.ToList() ?? [];
+        var select = !rows.All(_selected.Contains);
+
+        foreach (var row in rows)
+        {
+            _ = select ? _selected.Add(row) : _selected.Remove(row);
+        }
+
+        return PublishSelectionAsync();
+    }
+
+    private Task PublishSelectionAsync ()
+    {
+        // Remembered as the parameter, so the bound value coming straight back is not adopted again.
+        IReadOnlyCollection<TItem> selection = [.. _selected];
+        _lastSelectedParameter = selection;
+        return SelectedItemsChanged.InvokeAsync(selection);
     }
 
     private Task OnRowKeyDownAsync ( KeyboardEventArgs e, TItem item ) =>

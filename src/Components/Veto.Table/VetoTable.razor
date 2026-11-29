@@ -1,7 +1,7 @@
 @namespace Veto.Components.Table
 @typeparam TItem
 @inherits Veto.Core.VetoDataComponentBase<TItem>
-@* Lets a TableSortHeader in HeaderTemplate take TItem from the table, without spelling it out. *@
+@* Lets a VetoTableSortHeader in HeaderTemplate take TItem from the table, without spelling it out. *@
 @attribute [CascadingTypeParameter(nameof(TItem))]
 
 @if (Visible)
@@ -10,10 +10,8 @@
        table is wide, and under a sticky header within RootMaxHeight - and below it the pager or
        Load more bar, which never scroll and never cover a row. *@
     <div @ref="RootElement"
-         @attributes="InnerAttributes"
-         id="@ElementId"
-         class="@CssClass"
-         style="@CssStyle"
+         @attributes="InnerAttributes" id="@ElementId"
+         class="@CssClass" style="@CssStyle"
          data-testid="@TestId">
         <div @ref="_scroller" class="veto-table__scroll" data-testid="@Part("scroll")">
             <table class="veto-table__table">
@@ -24,10 +22,23 @@
 
                 @if (HeaderTemplate is not null)
                 {
-                    @* The table is handed down so a TableSortHeader can register its column and read the sort. *@
+                    @* The table is handed down so a VetoTableSortHeader can register its column and read the sort. *@
                     <CascadingValue Value="this" IsFixed="true">
                         <thead class="veto-table__head">
-                            <tr>@HeaderTemplate</tr>
+                            <tr>
+                                @if (Selection != VetoTableSelection.None)
+                                {
+                                    <th class="veto-table__select-cell" scope="col">
+                                        @if (Selection == VetoTableSelection.Multiple && RowsInView is not null)
+                                        {
+                                            <input type="checkbox" class="veto-table__check" checked="@AllInViewSelected"
+                                                   aria-label="@SelectAllText" title="@SelectAllText"
+                                                   @onchange="ToggleAllInViewAsync" data-testid="@Part("select-all")" />
+                                        }
+                                    </th>
+                                }
+                                @HeaderTemplate
+                            </tr>
                         </thead>
                     </CascadingValue>
                 }
@@ -63,7 +74,13 @@
                 @if (FooterTemplate is not null)
                 {
                     <tfoot class="veto-table__foot">
-                        <tr>@FooterTemplate</tr>
+                        <tr>
+                            @if (Selection != VetoTableSelection.None)
+                            {
+                                <td class="veto-table__select-cell"></td>
+                            }
+                            @FooterTemplate
+                        </tr>
                     </tfoot>
                 }
             </table>
@@ -97,7 +114,7 @@
                     <span class="veto-table__range" data-testid="@Part("range")">@RangeLine</span>
                 </div>
 
-                <div class="veto-table__pages">
+                <div class="veto-table__pages" style="--veto-table-page-digits: @PageDigits">
                     <button type="button" class="veto-table__icon-button" disabled="@(!HasPreviousPage || IsLoadingItems)"
                             aria-label="@FirstText" title="@FirstText" @onclick="() => GoToPageAsync(0)" data-testid="@Part("first")">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" /></svg>
@@ -112,7 +129,7 @@
                         if (number is { } page)
                         {
                             var current = page == _page;
-                            <button type="button" class="@(current ? "veto-table__page veto-table__page--current" : "veto-table__page")"
+                            <button type="button" class="@PageCss(current)"
                                     aria-label="@($"{PageText} {page + 1}")" aria-current="@(current ? "page" : null)"
                                     disabled="@(IsLoadingItems && !current)"
                                     @onclick="() => GoToPageAsync(page)" data-testid="@Part($"page-{page + 1}")">@(page + 1)</button>
@@ -185,14 +202,31 @@
                     data-index="@index"
                     @onclick="() => OnRowClick.InvokeAsync(item)"
                     @onkeydown="e => OnRowKeyDownAsync(e, item)">
+                    @SelectCell(item)
                     @RowTemplate(item)
                 </tr>
             }
             else
             {
                 <tr @key="KeyOf(item)" class="@RowCss(item)" data-index="@index">
+                    @SelectCell(item)
                     @RowTemplate(item)
                 </tr>
+            }
+        </text>;
+
+    // The row's selection box. Clicks and keys stop here, so ticking a box on a clickable row
+    // does not also raise OnRowClick - Space on the box would otherwise do both.
+    private RenderFragment SelectCell ( TItem item ) =>
+        @<text>
+            @if (Selection != VetoTableSelection.None)
+            {
+                <td class="veto-table__select-cell" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                    <input type="@(Selection == VetoTableSelection.Single ? "radio" : "checkbox")" class="veto-table__check"
+                           name="@(Selection == VetoTableSelection.Single ? $"{ElementId}-selection" : null)"
+                           checked="@IsSelected(item)" aria-label="@SelectRowText"
+                           @onchange="() => ToggleRowAsync(item)" data-testid="@Part("select")" />
+                </td>
             }
         </text>;
 

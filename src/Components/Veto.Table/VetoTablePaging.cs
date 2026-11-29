@@ -1,6 +1,6 @@
 namespace Veto.Components.Table;
 
-/// <summary>How a <see cref="Table{TItem}"/> splits its items up.</summary>
+/// <summary>How a <see cref="VetoTable{TItem}"/> splits its items up.</summary>
 public enum VetoTablePaging
 {
     /// <summary>Every item at once. With AsyncItems, the whole stream is read.</summary>

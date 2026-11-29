@@ -7,9 +7,9 @@ Facts an agent gets wrong without being told:
 
 - Install everything with `dotnet add package Veto`, or one component's package (for example `Veto.Buttons`).
 - Link the stylesheet once in `<head>`: `<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />`.
-- Add `@using Veto.Core` plus each package's namespace (`Veto.Components.<Name>`) to `_Imports.razor`. Each package page below lists its namespaces.
+- Add `@using Veto.Core` plus the package's own namespaces to `_Imports.razor`. Namespaces do not follow the package id (all `Veto.Layout.*` packages share `Veto.Components.Layout`), so copy them from the Setup section of each package page below.
 - Sizing, spacing and position parameters shared by every component are prefixed `Root` (`RootWidth`, `RootPadding`, `RootZIndex`, ...). There is no plain `Width`/`Padding` on most components; those names belong to specific components only.
-- Every component accepts `Class`, `Style`, `Id`, `TestId`, `Visible` and arbitrary extra HTML attributes.
+- Components that inherit `VetoComponentBase` or `VetoInputBase` (nearly all; each package page says so) accept `Class`, `Style`, `Id`, `TestId`, `Visible` and arbitrary extra HTML attributes.
 - Colours, sizes and variants are enums: `VetoColor`, `VetoSize`, `VetoVariant`. Icons are string constants on `VetoIcons`.
 
 ## Packages

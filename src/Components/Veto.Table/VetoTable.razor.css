@@ -88,6 +88,33 @@
     z-index: 1;
 }
 
+/* Selection: a narrow first column, and a tint on the chosen rows that wins over the stripes
+   and the hover, so a selected row reads as selected wherever the pointer is. */
+.veto-table__select-cell {
+    width: 1%;
+    text-align: center;
+}
+
+.veto-table__check {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    vertical-align: middle;
+    accent-color: var(--veto-color-primary);
+    cursor: pointer;
+}
+
+.veto-table__check:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-focus-ring);
+}
+
+.veto-table ::deep tbody tr.veto-table__row--selected,
+.veto-table--striped ::deep tbody tr.veto-table__row--selected:nth-child(even),
+.veto-table--hover ::deep tbody tr.veto-table__row--selected:hover {
+    background-color: color-mix(in srgb, var(--veto-color-primary) 12%, transparent);
+}
+
 .veto-table--clickable ::deep tbody tr.veto-table__row {
     cursor: pointer;
 }
@@ -212,8 +239,15 @@
     stroke-linejoin: round;
 }
 
+/* Every page slot - number or gap - is as wide as the highest page number needs, so the pager
+   keeps one width while paging and Next and Last stay under the pointer. Tabular digits make
+   1ch a digit's width; the 2px is the border. */
+.veto-table__page,
 .veto-table__gap {
-    min-width: 1.25rem;
+    min-width: max(2rem, calc(var(--veto-table-page-digits, 1) * 1ch + 2 * var(--veto-space-2) + 2px));
+}
+
+.veto-table__gap {
     text-align: center;
     color: var(--veto-color-text-muted);
 }

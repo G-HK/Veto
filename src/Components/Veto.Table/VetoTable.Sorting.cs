@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Components;
 
 namespace Veto.Components.Table;
 
-// Sorting: the TableSortHeader cells register here by key, and the table either sorts Items
+// Sorting: the VetoTableSortHeader cells register here by key, and the table either sorts Items
 // itself or - for a stream or a provider it cannot reorder - reports the sort for the source to
 // apply.
-public partial class Table<TItem>
+public partial class VetoTable<TItem>
 {
-    private readonly Dictionary<string, TableSortHeader<TItem>> _sortHeaders = [];
+    private readonly Dictionary<string, VetoTableSortHeader<TItem>> _sortHeaders = [];
     private VetoTableSort? _sort;
     private VetoTableSort? _lastSortParameter;
     private IReadOnlyList<TItem>? _sorted;
@@ -29,9 +29,9 @@ public partial class Table<TItem>
     /// <summary>The sort in force, for the header cells to show.</summary>
     internal VetoTableSort? CurrentSort => _sort;
 
-    internal void Register ( string key, TableSortHeader<TItem> header ) => _sortHeaders[key] = header;
+    internal void Register ( string key, VetoTableSortHeader<TItem> header ) => _sortHeaders[key] = header;
 
-    internal void Unregister ( string key, TableSortHeader<TItem> header )
+    internal void Unregister ( string key, VetoTableSortHeader<TItem> header )
     {
         if (_sortHeaders.TryGetValue(key, out var registered) && ReferenceEquals(registered, header))
         {
