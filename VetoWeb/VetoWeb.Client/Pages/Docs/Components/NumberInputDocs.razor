@@ -1,0 +1,127 @@
+@page "/docs/components/number-input"
+@rendermode InteractiveWebAssembly
+@using System.ComponentModel.DataAnnotations
+@using System.Globalization
+@using Veto.Components.NumberInput
+
+<PageTitle>Number input — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Number input"
+          Lead="A number field with steppers, a range and a step, bound to any numeric type. Values outside the range are pulled back inside it.">
+
+    <DemoBlock TestId="demo-basic"
+               Title="Steppers, min and max"
+               Description="Click the buttons, or focus the field and use Arrow Up/Down; Page Up/Down and Shift+arrows take ten steps. A button disables itself at its end of the range. Type 99 and press Enter: it is clamped to Max."
+               Code="@BasicCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Start">
+            <VetoNumberInput TValue="int" TestId="qty" Label="Quantity" Min="1" Max="10" HelperText="Between 1 and 10." @bind-Value="_quantity" />
+            <span class="demo-value" data-testid="qty-value">@_quantity</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-decimal"
+               Title="Decimals, format and affixes"
+               Description="Step can be a fraction. Format shows the value with a .NET format string, and Prefix and Suffix sit inside the field. Culture pins the number format; here it is fixed to en-US."
+               Code="@DecimalCode">
+        <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Large" Wrap="true" Align="VetoAlign.Start">
+            <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Start">
+                <VetoNumberInput TValue="decimal" TestId="price" Label="Price" Min="0" Step="0.5" Format="0.00" Prefix="$"
+                                 Culture="_enUs" Steppers="VetoNumberSteppers.Stacked" @bind-Value="_price" />
+                <span class="demo-value" data-testid="price-value">@_price.ToString(_enUs)</span>
+            </VetoStack>
+            <VetoNumberInput TValue="double" TestId="weight" Label="Weight" Min="0" Max="500" Step="0.1" Suffix="kg"
+                             Culture="_enUs" SnapToStep="true" @bind-Value="_weight" />
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-nullable"
+               Title="Optional, and rejecting instead of clamping"
+               Description="Bound to a nullable type, an empty field is null. With Clamp off, an out-of-range value is not corrected - it fails validation, which suits a form that should tell the user rather than change what they typed."
+               Code="@NullableCode">
+        <EditForm Model="_form" OnValidSubmit="() => _saved = true">
+            <DataAnnotationsValidator />
+            <VetoStack Gap="VetoSpacing.Medium" Align="VetoAlign.Start">
+                <VetoNumberInput TValue="int?" TestId="age" Label="Age (optional)" Min="0" Max="130" Clamp="false"
+                                 Steppers="VetoNumberSteppers.None" Placeholder="Not given" @bind-Value="_form.Age" />
+                <span class="demo-value" data-testid="age-value">@(_form.Age?.ToString() ?? "null")</span>
+                <button class="demo-submit" type="submit" data-testid="age-submit">Save</button>
+                @if (_saved)
+                {
+                    <span data-testid="age-saved">Saved</span>
+                }
+            </VetoStack>
+        </EditForm>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-styles"
+               Title="Sizes, variants and states"
+               Description="The library's size and variant enums, plus disabled and read-only, which also disable the steppers."
+               Code="@StylesCode">
+        <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Large" Wrap="true" Align="VetoAlign.End">
+            <VetoNumberInput TValue="int" Size="VetoSize.Small" Label="Small" RootWidth="9rem" @bind-Value="_scratch" />
+            <VetoNumberInput TValue="int" Size="VetoSize.Large" Variant="VetoVariant.Filled" Label="Large, filled" RootWidth="12rem" @bind-Value="_scratch" />
+            <VetoNumberInput TValue="int" TestId="disabled" Disabled="true" Label="Disabled" RootWidth="10rem" @bind-Value="_scratch" />
+            <VetoNumberInput TValue="int" TestId="readonly" ReadOnly="true" Label="Read-only" RootWidth="10rem" @bind-Value="_scratch" />
+        </VetoStack>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+
+</DocsPage>
+
+@code {
+    private static readonly CultureInfo _enUs = CultureInfo.GetCultureInfo("en-US");
+
+    private int _quantity = 2;
+    private decimal _price = 12.5m;
+    private double _weight = 70.2;
+    private int _scratch = 5;
+    private bool _saved;
+    private readonly AgeModel _form = new();
+
+    private sealed class AgeModel
+    {
+        public int? Age { get; set; }
+    }
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("Value", "TValue", "default", "The bound number: any numeric type, or its nullable form where empty is null."),
+        new("Min / Max", "double?", "null", "The range. Null for no bound."),
+        new("Step", "double", "1", "One stepper click or arrow press."),
+        new("LargeStep", "double?", "Step × 10", "Page Up/Down and Shift+arrows."),
+        new("Clamp", "bool", "true", "Pull a typed out-of-range value back inside the range. Off, it fails validation instead."),
+        new("SnapToStep", "bool", "false", "Round every committed value to the nearest step from Min (or zero)."),
+        new("Format", "string?", "null", "A .NET numeric format for the shown value, e.g. N2 or 0.00."),
+        new("Culture", "CultureInfo?", "current", "The culture numbers are shown and read in."),
+        new("Steppers", "VetoNumberSteppers", "Split", "Split (− field +), Stacked (chevrons inside the end) or None."),
+        new("Prefix / Suffix", "string?", "null", "Text inside the field, such as a currency or a unit. Also accepted if typed."),
+        new("IncreaseLabel / DecreaseLabel", "string", "Increase / Decrease", "The stepper buttons' accessible names."),
+        new("Label / HelperText / Placeholder", "string?", "null", "As on every Veto input."),
+        new("Size / Variant / Radius", "—", "—", "As on VetoTextBox."),
+        new("Disabled / ReadOnly / Required", "bool", "false", "Disabled and read-only also disable the steppers."),
+        new("OnValueChanged", "EventCallback<TValue?>", "—", "Raised after the bound value changes.")
+    ];
+
+    private const string BasicCode = """
+        <VetoNumberInput TValue="int" Label="Quantity" Min="1" Max="10" @bind-Value="_quantity" />
+        """;
+
+    private const string DecimalCode = """
+        <VetoNumberInput TValue="decimal" Label="Price" Min="0" Step="0.5" Format="0.00" Prefix="$"
+                         Steppers="VetoNumberSteppers.Stacked" @bind-Value="_price" />
+        <VetoNumberInput TValue="double" Label="Weight" Min="0" Max="500" Step="0.1" Suffix="kg"
+                         SnapToStep="true" @bind-Value="_weight" />
+        """;
+
+    private const string NullableCode = """
+        <VetoNumberInput TValue="int?" Label="Age (optional)" Min="0" Max="130" Clamp="false"
+                         Steppers="VetoNumberSteppers.None" Placeholder="Not given" @bind-Value="_form.Age" />
+        """;
+
+    private const string StylesCode = """
+        <VetoNumberInput TValue="int" Size="VetoSize.Large" Variant="VetoVariant.Filled" Label="Large" @bind-Value="_n" />
+        <VetoNumberInput TValue="int" Disabled="true" Label="Disabled" @bind-Value="_n" />
+        """;
+}

@@ -109,6 +109,7 @@ and how to use it.
 | [`Veto.MagicTextBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.MagicTextBox/README.md) | `VetoMagicTextBox` - collapses when the text outruns its space |
 | [`Veto.Menu`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Menu/README.md) | `VetoMenu`, `VetoMenuItem`, `VetoMenuLabel`, `VetoMenuDivider`, `VetoAppBarMenu` |
 | [`Veto.Navigation`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Navigation/README.md) | `VetoLink`, `VetoNavMenu`, `VetoBreadcrumbs` |
+| [`Veto.NumberInput`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.NumberInput/README.md) | `VetoNumberInput` |
 | [`Veto.Rating`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Rating/README.md) | `VetoRating` |
 | [`Veto.Responsive`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Responsive/README.md) | `VetoBreakpointProvider` |
 | [`Veto.Slider`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Slider/README.md) | `VetoSlider` |

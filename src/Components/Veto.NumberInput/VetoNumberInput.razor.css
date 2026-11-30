@@ -1,0 +1,208 @@
+/* VetoNumberInput - the text box's field, with stepper buttons either side or stacked inside. */
+
+.veto-number-input {
+    --veto-number-input-height: 2.5rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--veto-space-1);
+    font-family: var(--veto-font-sans);
+    font-size: var(--veto-font-size-md);
+    line-height: var(--veto-line-height);
+    color: var(--veto-color-text);
+}
+
+.veto-number-input__label {
+    font-size: var(--veto-font-size-sm);
+    font-weight: 600;
+}
+
+.veto-number-input__required {
+    margin-inline-start: var(--veto-space-1);
+    color: var(--veto-color-danger);
+}
+
+.veto-number-input__field {
+    display: flex;
+    align-items: stretch;
+    gap: var(--veto-space-1);
+}
+
+/* The box is what looks like the field: border, background, focus ring. */
+.veto-number-input__box {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--veto-number-input-height);
+    box-sizing: border-box;
+    padding-inline: var(--veto-space-3);
+    gap: var(--veto-space-1);
+    background-color: var(--veto-color-surface);
+    border: 1px solid var(--veto-border-color, var(--veto-color-border-strong));
+    border-radius: var(--veto-field-radius-tl, var(--veto-radius-md)) var(--veto-field-radius-tr, var(--veto-radius-md)) var(--veto-field-radius-br, var(--veto-radius-md)) var(--veto-field-radius-bl, var(--veto-radius-md));
+    transition: border-color var(--veto-transition), box-shadow var(--veto-transition);
+}
+
+.veto-number-input__box:hover {
+    border-color: var(--veto-color-text-muted);
+}
+
+.veto-number-input__box:focus-within {
+    border-color: var(--veto-color-primary);
+    box-shadow: var(--veto-focus-ring);
+}
+
+.veto-number-input__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.veto-number-input--steppers-split .veto-number-input__input {
+    text-align: center;
+}
+
+.veto-number-input__input::placeholder {
+    color: var(--veto-color-text-muted);
+}
+
+.veto-number-input__affix {
+    font-size: var(--veto-font-size-sm);
+    color: var(--veto-color-text-muted);
+}
+
+/* Steppers */
+
+.veto-number-input__stepper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--veto-number-input-height);
+    padding: 0;
+    font-size: 1rem;
+    color: var(--veto-color-text);
+    background-color: var(--veto-color-surface-raised);
+    border: 1px solid var(--veto-border-color, var(--veto-color-border-strong));
+    border-radius: var(--veto-radius-md);
+    cursor: pointer;
+    transition: background-color var(--veto-transition), border-color var(--veto-transition);
+}
+
+.veto-number-input__stepper:hover:not(:disabled) {
+    border-color: var(--veto-color-primary);
+    color: var(--veto-color-primary);
+}
+
+.veto-number-input__stepper:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.veto-number-input__stepper:disabled {
+    color: var(--veto-color-text-disabled);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.veto-number-input__stack {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    margin-inline-end: calc(var(--veto-space-3) * -1);
+    border-inline-start: 1px solid var(--veto-color-border);
+}
+
+.veto-number-input__stack .veto-number-input__stepper {
+    flex: 1 1 0;
+    width: 1.75rem;
+    font-size: 0.75rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.veto-number-input__stack .veto-number-input__stepper + .veto-number-input__stepper {
+    border-top: 1px solid var(--veto-color-border);
+}
+
+/* Sizes */
+
+.veto-number-input--xs { --veto-number-input-height: 1.75rem; font-size: var(--veto-font-size-xs); }
+.veto-number-input--sm { --veto-number-input-height: 2rem; font-size: var(--veto-font-size-sm); }
+.veto-number-input--lg { --veto-number-input-height: 3rem; font-size: var(--veto-font-size-lg); }
+.veto-number-input--xl { --veto-number-input-height: 3.5rem; font-size: var(--veto-font-size-xl); }
+
+/* Variants, as on the text box. */
+
+.veto-number-input--filled .veto-number-input__box {
+    background-color: var(--veto-color-surface-raised);
+    border-color: transparent;
+}
+
+.veto-number-input--soft .veto-number-input__box {
+    background-color: color-mix(in srgb, var(--veto-color-primary) 8%, var(--veto-color-surface));
+    border-color: transparent;
+}
+
+.veto-number-input--text .veto-number-input__box,
+.veto-number-input--ghost .veto-number-input__box {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.veto-number-input--underlined .veto-number-input__box {
+    background-color: transparent;
+    border-width: 0 0 1px 0;
+    border-radius: 0;
+}
+
+.veto-number-input--elevated .veto-number-input__box {
+    border-color: transparent;
+    box-shadow: var(--veto-shadow-sm), var(--veto-shadow-md);
+}
+
+/* States */
+
+.veto-number-input--disabled .veto-number-input__box {
+    background-color: var(--veto-color-surface-disabled);
+    color: var(--veto-color-text-disabled);
+}
+
+.veto-number-input--disabled .veto-number-input__label {
+    color: var(--veto-color-text-disabled);
+}
+
+.veto-number-input--readonly .veto-number-input__box {
+    background-color: var(--veto-color-surface-raised);
+}
+
+.veto-number-input--invalid .veto-number-input__box {
+    border-color: var(--veto-color-danger);
+}
+
+.veto-number-input--invalid .veto-number-input__box:focus-within {
+    box-shadow: var(--veto-focus-ring-danger);
+}
+
+.veto-number-input__message {
+    margin: 0;
+    font-size: var(--veto-font-size-sm);
+    color: var(--veto-color-text-muted);
+}
+
+.veto-number-input__message--error {
+    color: var(--veto-color-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .veto-number-input__stepper:active:not(:disabled) {
+        transform: none;
+    }
+}

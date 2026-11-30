@@ -1,0 +1,9 @@
+.demo-submit {
+    padding: var(--veto-space-1) var(--veto-space-3);
+    font: inherit;
+    color: var(--veto-color-primary-contrast);
+    background-color: var(--veto-color-primary);
+    border: 0;
+    border-radius: var(--veto-radius-sm);
+    cursor: pointer;
+}

@@ -42,6 +42,7 @@ Facts an agent gets wrong without being told:
 - [Veto.MagicTextBox](https://veto.blackpanda.be/llms/Veto.MagicTextBox.md): A multi-line text box that holds a fixed height and offers to expand when the text outruns it. It has corner slots and a copy button.
 - [Veto.Menu](https://veto.blackpanda.be/llms/Veto.Menu.md): A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider` - plus `VetoContextMenu` for right-click menus and `VetoAppBarMenu` for a desktop File/Edit/View menu bar.
 - [Veto.Navigation](https://veto.blackpanda.be/llms/Veto.Navigation.md): `VetoLink` (active-route aware), `VetoNavMenu` (driven by a list of `VetoNavEntry`, with groups and badges) and `VetoBreadcrumbs`.
+- [Veto.NumberInput](https://veto.blackpanda.be/llms/Veto.NumberInput.md): A number field with stepper buttons, `Min`/`Max`/`Step`, clamping and keyboard stepping, bound to any numeric type - or its nullable form, where an empty field is null.
 - [Veto.Rating](https://veto.blackpanda.be/llms/Veto.Rating.md): A star rating input that works with any icon, supports half values and binds to any numeric type.
 - [Veto.Responsive](https://veto.blackpanda.be/llms/Veto.Responsive.md): `VetoBreakpointProvider` measures the viewport and cascades the current `VetoBreakpoint` to every component inside it, so markup - not just styling - can change with the screen size.
 - [Veto.Slider](https://veto.blackpanda.be/llms/Veto.Slider.md): A slider for any numeric type, with marks, snapping and an optional second thumb for ranges.
