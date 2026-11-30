@@ -46,6 +46,17 @@
         </VetoStack>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-border"
+               Title="Border and background"
+               Description="For the box at rest - checked keeps its accent fill. Bordered turns the border off (give it a Background so it still shows), BorderStyle, BorderColor and BorderWidth restyle it."
+               Code="@BorderCode">
+        <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Large" Wrap="true" Align="VetoAlign.Center">
+            <VetoCheckBox TValue="bool" TestId="borderless" Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" @bind-Value="_scratch" />
+            <VetoCheckBox TValue="bool" TestId="dashed" Label="Dashed, 2px" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px" BorderColor="var(--veto-color-primary)" @bind-Value="_scratch" />
+            <VetoCheckBox TValue="bool" TestId="tinted" Label="Tinted" Background="color-mix(in srgb, var(--veto-color-success) 20%, var(--veto-color-surface))" @bind-Value="_scratch" />
+        </VetoStack>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-styles"
                Title="Sizes, colours and states"
                Description="The library's size, colour and variant enums, plus disabled, read-only and a label above the box."
@@ -136,6 +147,10 @@
         new("ShowStateText", "bool", "false", "Shows the current state's text beside the box."),
         new("OnText / OffText / IndeterminateText", "string", "On / Off / Indeterminate", "State texts; also the accessible name when there is no Label."),
         new("CheckedIcon / IndeterminateIcon", "string?", "Check / Minus", "The marks drawn in the box."),
+        new("Bordered", "bool", "true", "Off removes the border; the focus ring and the invalid colour remain."),
+        new("BorderStyle", "VetoBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
+        new("BorderColor / BorderWidth", "string?", "null", "Any CSS colour / length. Focus and invalid colours still win."),
+        new("Background", "string?", "null", "Any CSS background: a colour or a gradient."),
         new("Color", "VetoColor", "Primary", "The fill when checked or indeterminate."),
         new("Size / Variant", "VetoSize / VetoVariant", "Medium / Outlined", "The library's size and variant enums."),
         new("BeforeChange", "Func<bool?, Task<bool>>?", "null", "Asked before each change; return false to keep the current state."),
@@ -173,6 +188,12 @@
         <VetoCheckBox TValue="bool?" ThreeState="true" ShowStateText="true" Label="Archived" @bind-Value="_archived" />
         <VetoCheckBox TValue="bool?" ThreeState="true" Order="VetoSwitchOrder.OffIndeterminateOn"
                       OnText="Include" OffText="Exclude" IndeterminateText="Any" Label="Filter" @bind-Value="_filter" />
+        """;
+
+    private const string BorderCode = """
+        <VetoCheckBox TValue="bool" Bordered="false" Background="var(--veto-color-surface-raised)" @bind-Value="_on" />
+        <VetoCheckBox TValue="bool" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
+                      BorderColor="var(--veto-color-primary)" @bind-Value="_on" />
         """;
 
     private const string StylesCode = """

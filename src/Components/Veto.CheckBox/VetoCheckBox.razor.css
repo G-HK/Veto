@@ -130,6 +130,27 @@
     box-shadow: var(--veto-shadow-sm), var(--veto-shadow-md);
 }
 
+/* Custom border and background, for the box at rest: checked and indeterminate keep the accent
+   fill, and invalid and disabled (below) still win. */
+.veto-checkbox__box {
+    border-style: var(--veto-checkbox-border-style, solid);
+    border-width: var(--veto-checkbox-border-width, 1.5px);
+}
+
+.veto-checkbox--border-color:not(.veto-checkbox--on):not(.veto-checkbox--indeterminate) .veto-checkbox__box,
+.veto-checkbox--border-color.veto-checkbox--indeterminate:not(.veto-checkbox--three-state) .veto-checkbox__box {
+    border-color: var(--veto-checkbox-border-color);
+}
+
+.veto-checkbox--background:not(.veto-checkbox--on):not(.veto-checkbox--three-state.veto-checkbox--indeterminate) .veto-checkbox__box {
+    background: var(--veto-checkbox-background);
+}
+
+.veto-checkbox--borderless:not(.veto-checkbox--on):not(.veto-checkbox--three-state.veto-checkbox--indeterminate) .veto-checkbox__box,
+.veto-checkbox--borderless .veto-checkbox__button:hover:not(:disabled) .veto-checkbox__box {
+    border-color: transparent;
+}
+
 /* Disabled, read-only, invalid, busy */
 
 .veto-checkbox--disabled,
