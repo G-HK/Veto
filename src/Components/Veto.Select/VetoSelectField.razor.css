@@ -8,8 +8,10 @@
     box-sizing: border-box;
     min-height: var(--veto-select-height, 2.5rem);
     padding-inline: var(--veto-space-3) var(--veto-space-2);
-    background-color: var(--veto-select-fill, var(--veto-color-surface));
-    border: 1px solid var(--veto-select-border, var(--veto-color-border-strong));
+    background: var(--veto-select-background, var(--veto-select-fill, var(--veto-color-surface)));
+    border-style: var(--veto-select-border-style, solid);
+    border-width: var(--veto-select-border-width, 1px);
+    border-color: var(--veto-select-border-state, var(--veto-select-border, var(--veto-color-border-strong)));
     border-radius: var(--veto-field-radius-tl, var(--veto-radius-md)) var(--veto-field-radius-tr, var(--veto-radius-md)) var(--veto-field-radius-br, var(--veto-radius-md)) var(--veto-field-radius-bl, var(--veto-radius-md));
     box-shadow: var(--veto-select-shadow, none);
     cursor: var(--veto-select-cursor, pointer);
@@ -17,12 +19,12 @@
 }
 
 .veto-select-field:hover {
-    border-color: var(--veto-select-border-hover, var(--veto-color-text-muted));
+    border-color: var(--veto-select-border-state, var(--veto-select-border-hover, var(--veto-color-text-muted)));
 }
 
 .veto-select-field:focus-within,
 .veto-select-field--open {
-    border-color: var(--veto-select-accent, var(--veto-color-primary));
+    border-color: var(--veto-select-border-focus, var(--veto-select-accent, var(--veto-color-primary)));
     box-shadow: var(--veto-select-ring, var(--veto-focus-ring));
 }
 

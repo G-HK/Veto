@@ -48,6 +48,17 @@
         </VetoStack>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-border"
+               Title="Border and background"
+               Description="Bordered turns the border off - the focus ring still shows, and an invalid field still turns red. BorderStyle, BorderColor and BorderWidth restyle it; Background takes any CSS background."
+               Code="@BorderCode">
+        <VetoGrid Columns="1" ColumnsSmall="3" Gap="VetoSpacing.Medium">
+            <VetoSelect TValue="string" TestId="borderless" Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_sizes" @bind-Value="_size" />
+            <VetoSelect TValue="string" TestId="dashed" Label="Dashed, 2px" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px" BorderColor="var(--veto-color-primary)" Items="_sizes" @bind-Value="_size" />
+            <VetoSelect TValue="string" TestId="tinted" Label="Tinted" Background="color-mix(in srgb, var(--veto-color-success) 12%, var(--veto-color-surface))" Items="_sizes" @bind-Value="_size" />
+        </VetoGrid>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-styles"
                Title="Sizes, variants and states"
                Description="The library's size and variant enums, plus disabled and read-only, neither of which opens."
@@ -117,6 +128,10 @@
         new("NoResultsText", "string", "\"No matches\"", "Shown when a search matches nothing."),
         new("Clearable / ClearLabel", "bool / string", "false / \"Clear\"", "A button that clears the value."),
         new("MaxListHeight", "string", "\"16rem\"", "The list's tallest height before it scrolls."),
+        new("Bordered", "bool", "true", "Off removes the border; the focus ring and the invalid colour remain."),
+        new("BorderStyle", "VetoBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
+        new("BorderColor / BorderWidth", "string?", "null", "Any CSS colour / length. Focus and invalid colours still win."),
+        new("Background", "string?", "null", "Any CSS background: a colour or a gradient."),
         new("Color", "VetoColor", "Primary", "The accent of the open field."),
         new("Label / HelperText / Placeholder", "string?", "null", "As on every Veto input."),
         new("Size / Variant / Radius", "—", "—", "As on VetoTextBox."),
@@ -141,6 +156,12 @@
             </ItemTemplate>
             <ValueTemplate Context="person">@person.Name · @person.Role</ValueTemplate>
         </VetoSelect>
+        """;
+
+    private const string BorderCode = """
+        <VetoSelect TValue="string" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_sizes" @bind-Value="_size" />
+        <VetoSelect TValue="string" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
+                    BorderColor="var(--veto-color-primary)" Items="_sizes" @bind-Value="_size" />
         """;
 
     private const string StylesCode = """
