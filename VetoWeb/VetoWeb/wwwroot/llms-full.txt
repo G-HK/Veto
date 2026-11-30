@@ -3536,9 +3536,16 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 <VetoTextBox TValue="decimal?" Label="Price" Prefix="$" Suffix="USD" @bind-Value="_price" />
 ```
 
+`VetoTextArea` is the multiline version, bound to a string. It grows with its content from `Rows` to `MaxRows` lines, then scrolls:
+
+```razor
+<VetoTextArea Label="Description" Rows="3" MaxRows="8"
+              MaxLength="500" ShowCounter="true" @bind-Value="_description" />
+```
+
 ## Documentation
 
-Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/text-box`. Source and issues: https://github.com/G-HK/Veto
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/text-box` and `/docs/components/text-area`. Source and issues: https://github.com/G-HK/Veto
 
 ## API reference
 
@@ -3552,12 +3559,15 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | --- | --- | --- | --- |
 | `Type` | `string` | `"text"` | The input's `type` attribute: `text`, `email`, `password`, `search`, `tel`, `url`, or `number`. |
 | `Multiline` | `bool` |  | Renders a `<textarea>` instead of an `<input>`. `Type` is ignored. |
-| `Rows` | `int` | `3` | The textarea's visible line count when `Multiline` is on. |
+| `Rows` | `int` | `3` | The textarea's visible line count when `Multiline` is on - with `AutoGrow`, the height it starts at and never shrinks below. |
+| `AutoGrow` | `bool` |  | With `Multiline`, the textarea grows with its content from `Rows` lines up to `MaxRows`, then scrolls. Uses CSS `field-sizing` where the browser has it, and measures on input where it does not. |
+| `MaxRows` | `int?` |  | With `AutoGrow`, the most lines it grows to before scrolling. Null grows without limit. |
+| `Resize` | `VetoTextResize` | `VetoTextResize.Vertical` | Which way the user may drag-resize a multiline field. An auto-growing one has no handle. |
 | `Immediate` | `bool` |  | When true the bound value updates on every keystroke; when false (the default) it updates when the field loses focus, matching plain `@bind-Value`. |
 | `Format` | `string?` |  | The format passed to `BindConverter` when converting the value to and from its string form, e.g. `yyyy-MM-dd` for a date. |
 | `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
 | `MaxLength` | `int?` |  | The input's `maxlength`: the most characters the browser lets the user type. |
-| `ShowCounter` | `bool` |  | Shows a "length / MaxLength" counter under the field. Needs `MaxLength`. |
+| `ShowCounter` | `bool` |  | Shows a character counter under the field: "length / MaxLength", or just the length without a `MaxLength`. |
 | `Clearable` | `bool` |  | Shows a button that clears the field while it has a value and can be edited. |
 | `ClearLabel` | `string` | `"Clear"` | The clear button's accessible name. |
 | `Prefix` | `string?` |  | Text shown inside the field before the value, e.g. `$` or `https://`. |

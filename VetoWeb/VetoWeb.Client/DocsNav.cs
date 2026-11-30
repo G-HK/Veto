@@ -43,6 +43,7 @@ public static class DocsNav
                     Children =
                     [
                         new VetoNavEntry { Label = "Text box", Href = "/docs/components/text-box" },
+                        new VetoNavEntry { Label = "Text area", Href = "/docs/components/text-area" },
                         new VetoNavEntry { Label = "Magic text box", Href = "/docs/components/magic-text-box" },
                         new VetoNavEntry { Label = "Switch", Href = "/docs/components/switch" },
                         new VetoNavEntry { Label = "Slider", Href = "/docs/components/slider" },

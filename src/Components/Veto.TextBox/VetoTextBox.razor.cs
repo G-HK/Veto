@@ -32,13 +32,44 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>
     [Parameter]
     public bool Multiline { get; set; }
 
-    /// <summary>The textarea's visible line count when <see cref="Multiline"/> is on.</summary>
+    /// <summary>
+    /// The textarea's visible line count when <see cref="Multiline"/> is on - with
+    /// <see cref="AutoGrow"/>, the height it starts at and never shrinks below.
+    /// </summary>
     [Parameter]
     public int Rows { get; set; } = 3;
 
+    /// <summary>
+    /// With <see cref="Multiline"/>, the textarea grows with its content from <see cref="Rows"/>
+    /// lines up to <see cref="MaxRows"/>, then scrolls. Uses CSS <c>field-sizing</c> where the
+    /// browser has it, and measures on input where it does not.
+    /// </summary>
+    [Parameter]
+    public bool AutoGrow { get; set; }
+
+    /// <summary>With <see cref="AutoGrow"/>, the most lines it grows to before scrolling. Null grows without limit.</summary>
+    [Parameter]
+    public int? MaxRows { get; set; }
+
+    /// <summary>Which way the user may drag-resize a multiline field. An auto-growing one has no handle.</summary>
+    [Parameter]
+    public VetoTextResize Resize { get; set; } = VetoTextResize.Vertical;
+
+    private bool IsAutoGrow => Multiline && AutoGrow;
+
     /// <inheritdoc />
     protected override CssBuilder StartCssClass () =>
-        base.StartCssClass().AddClass(Modifier("multiline"), Multiline);
+        base.StartCssClass()
+            .AddClass(Modifier("multiline"), Multiline)
+            .AddClass(Modifier("autogrow"), IsAutoGrow)
+            .AddClass(Modifier("max-rows"), IsAutoGrow && MaxRows is not null)
+            .AddClass(Modifier($"resize-{Resize.ToString().ToLowerInvariant()}"), Multiline && !IsAutoGrow);
+
+    /// <inheritdoc />
+    protected override StyleBuilder StartStyle () =>
+        base.StartStyle()
+            .AddStyle("--veto-textbox-rows", Rows.ToString(CultureInfo.InvariantCulture), IsAutoGrow)
+            .AddStyle("--veto-textbox-max-rows", MaxRows?.ToString(CultureInfo.InvariantCulture), IsAutoGrow && MaxRows is not null);
 
     /// <summary>
     /// When true the bound value updates on every keystroke; when false (the default)
@@ -62,7 +93,7 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>
     [Parameter]
     public int? MaxLength { get; set; }
 
-    /// <summary>Shows a "length / MaxLength" counter under the field. Needs <see cref="MaxLength"/>.</summary>
+    /// <summary>Shows a character counter under the field: "length / MaxLength", or just the length without a <see cref="MaxLength"/>.</summary>
     [Parameter]
     public bool ShowCounter { get; set; }
 

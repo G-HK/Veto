@@ -42,6 +42,13 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 <VetoTextBox TValue="decimal?" Label="Price" Prefix="$" Suffix="USD" @bind-Value="_price" />
 ```
 
+`VetoTextArea` is the multiline version, bound to a string. It grows with its content from `Rows` to `MaxRows` lines, then scrolls:
+
+```razor
+<VetoTextArea Label="Description" Rows="3" MaxRows="8"
+              MaxLength="500" ShowCounter="true" @bind-Value="_description" />
+```
+
 ## Documentation
 
-Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/text-box`. Source and issues: https://github.com/G-HK/Veto
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/text-box` and `/docs/components/text-area`. Source and issues: https://github.com/G-HK/Veto

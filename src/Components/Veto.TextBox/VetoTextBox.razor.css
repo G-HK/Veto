@@ -168,21 +168,46 @@
     inset-block: var(--veto-space-2) auto;
 }
 
+.veto-textbox--resize-none .veto-textbox__input { resize: none; }
+.veto-textbox--resize-horizontal .veto-textbox__input { resize: horizontal; }
+.veto-textbox--resize-both .veto-textbox__input { resize: both; }
+
+/* Auto-grow: the height follows the content between Rows and MaxRows lines. The block padding
+   comes from the size modifiers below, so the line maths holds at every size. */
+.veto-textbox--autogrow .veto-textbox__input {
+    field-sizing: content;
+    resize: none;
+    overflow-y: auto;
+    min-height: calc(var(--veto-textbox-rows, 3) * 1lh + 2 * var(--veto-textbox-pad-block, var(--veto-space-2)) + 2px);
+}
+
+.veto-textbox--max-rows .veto-textbox__input {
+    max-height: calc(var(--veto-textbox-max-rows) * 1lh + 2 * var(--veto-textbox-pad-block, var(--veto-space-2)) + 2px);
+}
+
 /* Size modifiers */
+.veto-textbox--sm { --veto-textbox-pad-block: var(--veto-space-1); }
+
 .veto-textbox--sm .veto-textbox__input {
     font-size: var(--veto-font-size-sm);
     padding: var(--veto-space-1) var(--veto-space-2);
 }
+
+.veto-textbox--lg { --veto-textbox-pad-block: var(--veto-space-3); }
 
 .veto-textbox--lg .veto-textbox__input {
     font-size: var(--veto-font-size-lg);
     padding: var(--veto-space-3) var(--veto-space-4);
 }
 
+.veto-textbox--xs { --veto-textbox-pad-block: 0.125rem; }
+
 .veto-textbox--xs .veto-textbox__input {
     font-size: var(--veto-font-size-xs);
     padding: 0.125rem var(--veto-space-1);
 }
+
+.veto-textbox--xl { --veto-textbox-pad-block: var(--veto-space-4); }
 
 .veto-textbox--xl .veto-textbox__input {
     font-size: var(--veto-font-size-xl);

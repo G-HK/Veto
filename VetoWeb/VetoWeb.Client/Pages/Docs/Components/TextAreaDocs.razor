@@ -1,0 +1,120 @@
+@page "/docs/components/text-area"
+@rendermode InteractiveWebAssembly
+@using System.ComponentModel.DataAnnotations
+@using Veto.Components.TextBox
+
+<PageTitle>Text area — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Text area"
+          Lead="A multiline text field that grows with what is typed into it, with a character counter and the text box's label, validation, variants and sizes.">
+
+    <DemoBlock TestId="demo-autogrow"
+               Title="Grows with its content"
+               Description="Starts at Rows lines and grows a line at a time as the text needs it. Past MaxRows it stops growing and scrolls instead. Type a few lines to see it."
+               Code="@AutoGrowCode">
+        <VetoStack Gap="VetoSpacing.Small">
+            <VetoTextArea TestId="autogrow"
+                          Label="Description"
+                          Rows="2"
+                          MaxRows="6"
+                          Immediate="true"
+                          Placeholder="Tell us about the project"
+                          @bind-Value="_description" />
+            <span class="demo-value" data-testid="autogrow-value">@(_description?.Length ?? 0) characters</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-counter"
+               Title="Character counter"
+               Description="ShowCounter counts as the user types. With a MaxLength it reads length / max and the browser stops input at the limit; without one it just counts."
+               Code="@CounterCode">
+        <VetoStack Gap="VetoSpacing.Large">
+            <VetoTextArea TestId="limited" Label="Bio" MaxLength="160" ShowCounter="true" @bind-Value="_bio" />
+            <VetoTextArea TestId="counted" Label="Notes" ShowCounter="true" Clearable="true" @bind-Value="_notes" />
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-fixed"
+               Title="Fixed height and resize"
+               Description="Turn AutoGrow off for a classic textarea of Rows lines, and choose which way it can be dragged with Resize."
+               Code="@FixedCode">
+        <VetoStack Gap="VetoSpacing.Large">
+            <VetoTextArea TestId="fixed" Label="Resizable both ways" AutoGrow="false" Rows="3" Resize="VetoTextResize.Both" @bind-Value="_scratch" />
+            <VetoTextArea TestId="no-resize" Label="Not resizable" AutoGrow="false" Rows="3" Resize="VetoTextResize.None" @bind-Value="_scratch" />
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-validation"
+               Title="In a form"
+               Description="Inside an EditForm it validates against the model like every other Veto input."
+               Code="@ValidationCode">
+        <EditForm Model="_form" OnValidSubmit="() => _submitted = true">
+            <DataAnnotationsValidator />
+            <VetoStack Gap="VetoSpacing.Medium" Align="VetoAlign.Start">
+                <VetoTextArea TestId="feedback" Label="Feedback" Required="true" @bind-Value="_form.Feedback" />
+                <VetoButton Type="submit" TestId="feedback-submit">Send</VetoButton>
+                @if (_submitted)
+                {
+                    <span data-testid="feedback-sent">Sent</span>
+                }
+            </VetoStack>
+        </EditForm>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+
+</DocsPage>
+
+@code {
+    private string? _description;
+    private string? _bio = "Builds Blazor components.";
+    private string? _notes;
+    private string? _scratch;
+    private bool _submitted;
+    private readonly FeedbackModel _form = new();
+
+    private sealed class FeedbackModel
+    {
+        [Required( ErrorMessage = "Please write something." )]
+        [MinLength( 10, ErrorMessage = "At least 10 characters." )]
+        public string? Feedback { get; set; }
+    }
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("Value", "string?", "null", "The bound text. Use @bind-Value."),
+        new("Rows", "int", "3", "Lines shown to start with; with AutoGrow, the least it shrinks to."),
+        new("AutoGrow", "bool", "true", "Grow with the content up to MaxRows. Off gives a fixed-height textarea."),
+        new("MaxRows", "int?", "null", "The most lines it grows to before scrolling. Null grows without limit."),
+        new("Resize", "VetoTextResize", "Vertical", "Drag-resize direction when AutoGrow is off: Vertical, None, Horizontal or Both."),
+        new("MaxLength", "int?", "null", "The most characters the browser lets the user type."),
+        new("ShowCounter", "bool", "false", "Shows length / MaxLength, or just the length without a MaxLength."),
+        new("Immediate", "bool", "false", "Update the bound value on every keystroke instead of on blur."),
+        new("Clearable", "bool", "false", "A button that empties the field while it has text."),
+        new("Label / HelperText / Placeholder", "string?", "null", "As on VetoTextBox."),
+        new("Size / Variant / Radius", "—", "—", "As on VetoTextBox."),
+        new("Disabled / ReadOnly / Required", "bool", "false", "As on VetoTextBox.")
+    ];
+
+    private const string AutoGrowCode = """
+        <VetoTextArea Label="Description" Rows="2" MaxRows="6" @bind-Value="_description" />
+        """;
+
+    private const string CounterCode = """
+        <VetoTextArea Label="Bio" MaxLength="160" ShowCounter="true" @bind-Value="_bio" />
+        <VetoTextArea Label="Notes" ShowCounter="true" Clearable="true" @bind-Value="_notes" />
+        """;
+
+    private const string FixedCode = """
+        <VetoTextArea AutoGrow="false" Rows="3" Resize="VetoTextResize.Both" @bind-Value="_text" />
+        """;
+
+    private const string ValidationCode = """
+        <EditForm Model="_form" OnValidSubmit="Send">
+            <DataAnnotationsValidator />
+            <VetoTextArea Label="Feedback" Required="true" @bind-Value="_form.Feedback" />
+            <VetoButton Type="submit">Send</VetoButton>
+        </EditForm>
+        """;
+}

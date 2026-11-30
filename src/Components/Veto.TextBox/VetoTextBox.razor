@@ -16,7 +16,9 @@
             </label>
         }
 
-        <div class="veto-textbox__field">
+        @* Auto-grow is CSS field-sizing; this sizes the textarea by hand only in browsers without it. *@
+        <div class="veto-textbox__field"
+             oninput="@(IsAutoGrow ? "if(!CSS.supports('field-sizing','content')&&event.target.tagName==='TEXTAREA'){const t=event.target;t.style.height='auto';t.style.height=t.scrollHeight+'px'}" : null)">
             @if (!string.IsNullOrEmpty(Prefix))
             {
                 <span class="veto-textbox__affix veto-textbox__affix--prefix" aria-hidden="true">@Prefix</span>
@@ -88,10 +90,10 @@
             <p class="veto-textbox__message" id="@HelperId">@HelperText</p>
         }
 
-        @if (ShowCounter && MaxLength is not null)
+        @if (ShowCounter)
         {
             <p class="veto-textbox__counter" data-testid="@(TestId is null ? null : $"{TestId}-counter")" aria-live="polite">
-                @TextLength / @MaxLength
+                @(MaxLength is null ? TextLength.ToString() : $"{TextLength} / {MaxLength}")
             </p>
         }
     </div>
