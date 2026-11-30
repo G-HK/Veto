@@ -112,7 +112,7 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>, IAsyncDisposab
 
     /// <summary>The border's line: solid, dashed, dotted or double.</summary>
     [Parameter]
-    public VetoTextBorderStyle BorderStyle { get; set; } = VetoTextBorderStyle.Solid;
+    public VetoBorderStyle BorderStyle { get; set; } = VetoBorderStyle.Solid;
 
     /// <summary>The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win.</summary>
     [Parameter]
@@ -169,7 +169,7 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>, IAsyncDisposab
             .AddStyle("--veto-textbox-max-rows", MaxRows?.ToString(CultureInfo.InvariantCulture), IsAutoGrow && MaxRows is not null)
             .AddStyle("--veto-textbox-collapsed-rows", CollapsedRows.ToString(CultureInfo.InvariantCulture), IsCollapsed)
             .AddStyle("--veto-textbox-actions", ActionCount.ToString(CultureInfo.InvariantCulture), ActionCount > 0)
-            .AddStyle("--veto-textbox-border-style", BorderStyle.ToString().ToLowerInvariant(), BorderStyle != VetoTextBorderStyle.Solid)
+            .AddStyle("--veto-textbox-border-style", BorderStyle.ToString().ToLowerInvariant(), BorderStyle != VetoBorderStyle.Solid)
             .AddStyle("--veto-textbox-border-width", VetoEffects.SafeColor(BorderWidth), BorderWidth is not null)
             .AddStyle("--veto-textbox-border-color", VetoEffects.SafeColor(BorderColor), BorderColor is not null)
             .AddStyle("--veto-textbox-background", VetoEffects.SafeColor(Background), Background is not null);

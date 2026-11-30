@@ -3578,7 +3578,7 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | `OnCopied` | `EventCallback<bool>` |  | Raised after a copy, with whether the browser allowed it. |
 | `ActionsCorner` | `VetoTextCorner` | `VetoTextCorner.TopEnd` | Which top corner the copy and collapse buttons sit in. |
 | `Bordered` | `bool` | `true` | Whether the field draws a border. Off, it keeps its padding and the border's space, and focus still shows as a ring; an invalid field still turns its border red. |
-| `BorderStyle` | `VetoTextBorderStyle` | `VetoTextBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
 | `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
 | `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps 1px. |
 | `Background` | `string?` |  | The field's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
