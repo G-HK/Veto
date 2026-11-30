@@ -66,6 +66,11 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | `Steppers` | `VetoNumberSteppers` | `VetoNumberSteppers.Split` | Where the stepper buttons go: either side of the field, stacked at its end, or none. |
 | `Prefix` | `string?` |  | Text inside the field before the number, such as a currency sign. |
 | `Suffix` | `string?` |  | Text inside the field after the number, such as a unit. |
+| `Bordered` | `bool` | `true` | Whether the field draws a border. Off, it keeps the border's space and paints it transparent; focus still shows as a ring, and an invalid field still turns red. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
+| `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps the default. |
+| `Background` | `string?` |  | The field's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
 | `IncreaseLabel` | `string` | `"Increase"` | The increase button's accessible name. |
 | `DecreaseLabel` | `string` | `"Decrease"` | The decrease button's accessible name. |
 | `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |

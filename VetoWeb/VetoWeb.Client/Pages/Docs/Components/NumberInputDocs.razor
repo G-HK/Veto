@@ -54,6 +54,17 @@
         </EditForm>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-border"
+               Title="Border and background"
+               Description="Bordered turns the border off - the focus ring still shows. BorderStyle, BorderColor and BorderWidth restyle it, stepper buttons included; Background takes any CSS background."
+               Code="@BorderCode">
+        <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Large" Wrap="true" Align="VetoAlign.End">
+            <VetoNumberInput TValue="int" TestId="borderless" Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" RootWidth="11rem" @bind-Value="_scratch" />
+            <VetoNumberInput TValue="int" TestId="dashed" Label="Dashed, 2px" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px" BorderColor="var(--veto-color-primary)" RootWidth="11rem" @bind-Value="_scratch" />
+            <VetoNumberInput TValue="int" TestId="tinted" Label="Tinted" Background="color-mix(in srgb, var(--veto-color-success) 12%, var(--veto-color-surface))" RootWidth="11rem" @bind-Value="_scratch" />
+        </VetoStack>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-styles"
                Title="Sizes, variants and states"
                Description="The library's size and variant enums, plus disabled and read-only, which also disable the steppers."
@@ -95,6 +106,10 @@
         new("SnapToStep", "bool", "false", "Round every committed value to the nearest step from Min (or zero)."),
         new("Format", "string?", "null", "A .NET numeric format for the shown value, e.g. N2 or 0.00."),
         new("Culture", "CultureInfo?", "current", "The culture numbers are shown and read in."),
+        new("Bordered", "bool", "true", "Off removes the border; the focus ring and the invalid colour remain."),
+        new("BorderStyle", "VetoBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
+        new("BorderColor / BorderWidth", "string?", "null", "Any CSS colour / length. Focus and invalid colours still win."),
+        new("Background", "string?", "null", "Any CSS background: a colour or a gradient."),
         new("Steppers", "VetoNumberSteppers", "Split", "Split (− field +), Stacked (chevrons inside the end) or None."),
         new("Prefix / Suffix", "string?", "null", "Text inside the field, such as a currency or a unit. Also accepted if typed."),
         new("IncreaseLabel / DecreaseLabel", "string", "Increase / Decrease", "The stepper buttons' accessible names."),
@@ -118,6 +133,12 @@
     private const string NullableCode = """
         <VetoNumberInput TValue="int?" Label="Age (optional)" Min="0" Max="130" Clamp="false"
                          Steppers="VetoNumberSteppers.None" Placeholder="Not given" @bind-Value="_form.Age" />
+        """;
+
+    private const string BorderCode = """
+        <VetoNumberInput TValue="int" Bordered="false" Background="var(--veto-color-surface-raised)" @bind-Value="_n" />
+        <VetoNumberInput TValue="int" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
+                         BorderColor="var(--veto-color-primary)" @bind-Value="_n" />
         """;
 
     private const string StylesCode = """

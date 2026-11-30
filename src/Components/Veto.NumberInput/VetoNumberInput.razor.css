@@ -168,6 +168,35 @@
     box-shadow: var(--veto-shadow-sm), var(--veto-shadow-md);
 }
 
+/* Custom border and background, after the variants so they win over them and before the states
+   so focus and invalid still win over them. The border options reach the stepper buttons too, so
+   the field and its buttons stay one family. */
+.veto-number-input__box,
+.veto-number-input--steppers-split .veto-number-input__stepper {
+    border-style: var(--veto-number-input-border-style, solid);
+    border-width: var(--veto-number-input-border-width, 1px);
+}
+
+.veto-number-input--underlined .veto-number-input__box {
+    border-width: 0 0 var(--veto-number-input-border-width, 1px) 0;
+}
+
+.veto-number-input--border-color .veto-number-input__box:not(:focus-within),
+.veto-number-input--border-color.veto-number-input--steppers-split .veto-number-input__stepper:not(:hover) {
+    border-color: var(--veto-number-input-border-color);
+}
+
+.veto-number-input--background .veto-number-input__box {
+    background: var(--veto-number-input-background);
+}
+
+.veto-number-input--borderless .veto-number-input__box,
+.veto-number-input--borderless .veto-number-input__box:hover,
+.veto-number-input--borderless .veto-number-input__box:focus-within,
+.veto-number-input--borderless .veto-number-input__stepper {
+    border-color: transparent;
+}
+
 /* States */
 
 .veto-number-input--disabled .veto-number-input__box {

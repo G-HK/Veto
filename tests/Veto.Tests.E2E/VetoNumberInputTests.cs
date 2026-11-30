@@ -125,6 +125,29 @@ public class VetoNumberInputTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task Border_can_be_removed_or_restyled_and_background_changed ()
+    {
+        await GotoComponentAsync(Route);
+
+        Task<string> Css ( string testId, string part, string property )
+            => Component(testId).Locator(part).First.EvaluateAsync<string>($"el => getComputedStyle(el)['{property}']");
+
+        Assert.Equal("rgba(0, 0, 0, 0)", await Css("borderless", ".veto-number-input__box", "borderTopColor"));
+        Assert.Equal("rgba(0, 0, 0, 0)", await Css("borderless", ".veto-number-input__stepper", "borderTopColor"));
+        await Spin("borderless").FocusAsync();
+        Assert.Equal("rgba(0, 0, 0, 0)", await Css("borderless", ".veto-number-input__box", "borderTopColor"));
+        Assert.NotEqual("none", await Css("borderless", ".veto-number-input__box", "boxShadow"));
+
+        var primary = await Page.EvaluateAsync<string>("() => { const p = document.createElement('i'); p.style.color = 'var(--veto-color-primary)'; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; }");
+        Assert.Equal("dashed", await Css("dashed", ".veto-number-input__box", "borderTopStyle"));
+        Assert.Equal("2px", await Css("dashed", ".veto-number-input__box", "borderTopWidth"));
+        Assert.Equal(primary, await Css("dashed", ".veto-number-input__box", "borderTopColor"));
+        Assert.Equal("dashed", await Css("dashed", ".veto-number-input__stepper", "borderTopStyle"));
+
+        Assert.NotEqual(await Css("dashed", ".veto-number-input__box", "backgroundColor"), await Css("tinted", ".veto-number-input__box", "backgroundColor"));
+    }
+
+    [Fact]
     public async Task Disabled_and_read_only_cannot_step ()
     {
         await GotoComponentAsync(Route);
