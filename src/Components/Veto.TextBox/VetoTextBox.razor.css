@@ -249,6 +249,31 @@
     opacity: 0.5;
 }
 
+/* Hover reveal: hidden until the pointer is over the field or focus is inside it. Faded rather
+   than removed, so the buttons stay in the tab order and appear as Tab reaches them. */
+.veto-textbox--actions-hover .veto-textbox__actions {
+    opacity: 0;
+    transition: opacity var(--veto-transition);
+}
+
+.veto-textbox--actions-hover .veto-textbox__field:hover .veto-textbox__actions,
+.veto-textbox--actions-hover .veto-textbox__field:focus-within .veto-textbox__actions {
+    opacity: 1;
+}
+
+/* A touch screen has no hover to reveal them with. */
+@media (hover: none) {
+    .veto-textbox--actions-hover .veto-textbox__actions {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .veto-textbox--actions-hover .veto-textbox__actions {
+        transition: none;
+    }
+}
+
 .veto-textbox__action--done {
     color: var(--veto-color-success);
 }

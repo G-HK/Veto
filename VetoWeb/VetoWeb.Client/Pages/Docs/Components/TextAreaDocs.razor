@@ -37,7 +37,7 @@
 
     <DemoBlock TestId="demo-actions"
                Title="Copy and collapse"
-               Description="Copyable adds a button that copies the text to the clipboard; Collapsible adds one that folds the field down to CollapsedRows lines and opens it again (bind it with @@bind-Collapsed). They sit in the top right corner by default; ActionsCorner moves them to the top left."
+               Description="Copyable adds a button that copies the text to the clipboard; Collapsible adds one that folds the field down to CollapsedRows lines and opens it again (bind it with @@bind-Collapsed). Collapsing and expanding slide, over CollapseDuration. The buttons sit in the top right corner by default; ActionsCorner moves them to the top left, and ActionsReveal=Hover shows them only while the pointer is over the field or focus is inside it."
                Code="@ActionsCode">
         <VetoStack Gap="VetoSpacing.Large">
             <VetoTextArea TestId="snippet" Label="Release notes" Copyable="true" Collapsible="true" CollapsedRows="2"
@@ -45,6 +45,8 @@
             <span class="demo-value" data-testid="snippet-collapsed">@(_notesCollapsed ? "Collapsed" : "Expanded")</span>
             <VetoTextArea TestId="snippet-start" Label="Buttons on the left" Copyable="true" Collapsible="true"
                           ActionsCorner="VetoTextCorner.TopStart" @bind-Value="_releaseNotes" />
+            <VetoTextArea TestId="snippet-hover" Label="Buttons on hover" Copyable="true" Collapsible="true"
+                          ActionsReveal="VetoTextActionsReveal.Hover" @bind-Value="_releaseNotes" />
         </VetoStack>
     </DemoBlock>
 
@@ -113,6 +115,8 @@
         new("CollapsedRows", "int", "2", "Lines shown while collapsed; the text scrolls."),
         new("CollapseLabel / ExpandLabel", "string", "Collapse / Expand", "The collapse button's accessible name in each state."),
         new("ActionsCorner", "VetoTextCorner", "TopEnd", "Which top corner the copy and collapse buttons sit in: TopEnd (right) or TopStart (left)."),
+        new("ActionsReveal", "VetoTextActionsReveal", "Always", "Always, or Hover: shown only while the pointer is over the field or focus is inside it (always on touch screens)."),
+        new("CollapseDuration", "int", "250", "How long collapsing and expanding slide, in ms. 0 switches at once; reduced motion always does."),
         new("Immediate", "bool", "false", "Update the bound value on every keystroke instead of on blur."),
         new("Clearable", "bool", "false", "A button that empties the field while it has text."),
         new("Label / HelperText / Placeholder", "string?", "null", "As on VetoTextBox."),
@@ -135,6 +139,9 @@
 
         <VetoTextArea Label="Buttons on the left" Copyable="true" Collapsible="true"
                       ActionsCorner="VetoTextCorner.TopStart" @bind-Value="_notes" />
+
+        <VetoTextArea Label="Buttons on hover" Copyable="true" Collapsible="true"
+                      ActionsReveal="VetoTextActionsReveal.Hover" @bind-Value="_notes" />
         """;
 
     private const string FixedCode = """

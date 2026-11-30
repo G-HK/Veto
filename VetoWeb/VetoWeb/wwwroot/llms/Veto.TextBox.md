@@ -83,6 +83,8 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | `CopiedLabel` | `string` | `"Copied"` | The copy button's accessible name for a moment after a successful copy. |
 | `OnCopied` | `EventCallback<bool>` |  | Raised after a copy, with whether the browser allowed it. |
 | `ActionsCorner` | `VetoTextCorner` | `VetoTextCorner.TopEnd` | Which top corner the copy and collapse buttons sit in. |
+| `ActionsReveal` | `VetoTextActionsReveal` | `VetoTextActionsReveal.Always` | Whether the copy and collapse buttons are always shown, or only on hover and focus. |
+| `CollapseDuration` | `int` | `250` | How long collapsing and expanding slide, in milliseconds. 0 switches at once; reduced motion always does. |
 | `Immediate` | `bool` |  | When true the bound value updates on every keystroke; when false (the default) it updates when the field loses focus, matching plain `@bind-Value`. |
 | `Format` | `string?` |  | The format passed to `BindConverter` when converting the value to and from its string form, e.g. `yyyy-MM-dd` for a date. |
 | `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |

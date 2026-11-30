@@ -17,7 +17,7 @@ namespace Veto.Components.TextBox;
 /// <see cref="DateOnly"/>, <see cref="Guid"/>, enums and their nullable forms are
 /// converted with Blazor's <see cref="BindConverter"/>.
 /// </typeparam>
-public partial class VetoTextBox<TValue> : VetoInputBase<TValue>
+public partial class VetoTextBox<TValue> : VetoInputBase<TValue>, IAsyncDisposable
 {
     /// <inheritdoc />
     protected override string RootClass => "veto-textbox";
@@ -103,6 +103,17 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>
     [Parameter]
     public VetoTextCorner ActionsCorner { get; set; } = VetoTextCorner.TopEnd;
 
+    /// <summary>Whether the copy and collapse buttons are always shown, or only on hover and focus.</summary>
+    [Parameter]
+    public VetoTextActionsReveal ActionsReveal { get; set; } = VetoTextActionsReveal.Always;
+
+    /// <summary>How long collapsing and expanding slide, in milliseconds. 0 switches at once; reduced motion always does.</summary>
+    [Parameter]
+    public int CollapseDuration { get; set; } = 250;
+
+    // The height before a collapse or expand, so the slide after the render knows where it starts.
+    private double? _slideFrom;
+
     [Inject]
     private IJSRuntime JS { get; set; } = default!;
 
@@ -121,6 +132,7 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>
             .AddClass(Modifier("autogrow"), IsAutoGrow)
             .AddClass(Modifier("collapsed"), IsCollapsed)
             .AddClass(Modifier(ActionsCorner == VetoTextCorner.TopStart ? "actions-start" : "actions-end"), ActionCount > 0)
+            .AddClass(Modifier("actions-hover"), ActionCount > 0 && ActionsReveal == VetoTextActionsReveal.Hover)
             .AddClass(Modifier("max-rows"), IsAutoGrow && MaxRows is not null)
             .AddClass(Modifier($"resize-{Resize.ToString().ToLowerInvariant()}"), Multiline && !IsAutoGrow);
 
@@ -132,10 +144,67 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>
             .AddStyle("--veto-textbox-collapsed-rows", CollapsedRows.ToString(CultureInfo.InvariantCulture), IsCollapsed)
             .AddStyle("--veto-textbox-actions", ActionCount.ToString(CultureInfo.InvariantCulture), ActionCount > 0);
 
-    private Task ToggleCollapsedAsync ()
+    private async Task ToggleCollapsedAsync ()
     {
+        if (CollapseDuration > 0)
+        {
+            try
+            {
+                _slideFrom = await (await ModuleAsync()).InvokeAsync<double>("measure", InputElement);
+            }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
+            {
+                _slideFrom = null;
+            }
+        }
+
         Collapsed = !Collapsed;
-        return CollapsedChanged.InvokeAsync(Collapsed);
+        await CollapsedChanged.InvokeAsync(Collapsed);
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync ( bool firstRender )
+    {
+        if (_slideFrom is not { } from)
+        {
+            return;
+        }
+
+        _slideFrom = null;
+
+        try
+        {
+            await (await ModuleAsync()).InvokeVoidAsync("slide", InputElement, from, CollapseDuration);
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
+        {
+            // The field has switched state already; it just did not slide.
+        }
+    }
+
+    private IJSObjectReference? _module;
+
+    private async Task<IJSObjectReference> ModuleAsync ()
+        => _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.TextBox/veto-textbox.js");
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync ()
+    {
+        try
+        {
+            if (_module is not null)
+            {
+                await _module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is gone, and the module with it.
+        }
+
+        // The renderer calls DisposeAsync instead of Dispose, so InputBase's cleanup runs from here.
+        Dispose(true);
+        GC.SuppressFinalize(this);
     }
 
     private async Task CopyAsync ()
@@ -151,8 +220,7 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>
 
         try
         {
-            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.TextBox/veto-textbox.js");
-            copied = await module.InvokeAsync<bool>("copyText", text);
+            copied = await (await ModuleAsync()).InvokeAsync<bool>("copyText", text);
         }
         catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
         {

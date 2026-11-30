@@ -110,6 +110,7 @@ public class VetoTextAreaTests ( BlazorAppFixture app ) : VetoPageTest(app)
         await Expect(toggle).ToHaveAttributeAsync("aria-controls", (await Area("snippet").GetAttributeAsync("id"))!);
 
         await toggle.ClickAsync();
+        await Page.WaitForTimeoutAsync(400); // past the 250ms slide
         await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "false");
         await Expect(toggle).ToHaveAccessibleNameAsync("Expand");
         await Expect(Page.GetByTestId("snippet-collapsed")).ToHaveTextAsync("Collapsed");
@@ -119,6 +120,7 @@ public class VetoTextAreaTests ( BlazorAppFixture app ) : VetoPageTest(app)
         Assert.True(await Area("snippet").EvaluateAsync<bool>("el => el.scrollHeight > el.clientHeight"), "Collapsed text should scroll.");
 
         await toggle.ClickAsync();
+        await Page.WaitForTimeoutAsync(400);
         await Expect(Page.GetByTestId("snippet-collapsed")).ToHaveTextAsync("Expanded");
         Assert.Equal(open, await HeightAsync("snippet"), 0);
     }
@@ -146,6 +148,52 @@ public class VetoTextAreaTests ( BlazorAppFixture app ) : VetoPageTest(app)
         var padStart = await Area("snippet-start").EvaluateAsync<double>("el => parseFloat(getComputedStyle(el).paddingLeft)");
         var padEnd = await Area("snippet").EvaluateAsync<double>("el => parseFloat(getComputedStyle(el).paddingRight)");
         Assert.True(padStart > 40 && padEnd > 40, $"Padding beside the buttons: {padStart} / {padEnd}.");
+    }
+
+    [Fact]
+    public async Task Collapsing_slides_rather_than_jumping ()
+    {
+        await GotoComponentAsync(Route);
+        var open = await HeightAsync("snippet");
+
+        await Page.GetByTestId("snippet-toggle").ClickAsync();
+
+        // Part-way through the 250ms slide the field is between its two heights.
+        await Page.WaitForTimeoutAsync(60);
+        var midway = await HeightAsync("snippet");
+        await Page.WaitForTimeoutAsync(400);
+        var folded = await HeightAsync("snippet");
+
+        Assert.True(midway < open - 1 && midway > folded + 1, $"Mid-slide height should be between {folded} and {open}, was {midway}.");
+
+        // Once it ends the inline styles are gone and the stylesheet holds the collapsed height.
+        Assert.Equal("", await Area("snippet").EvaluateAsync<string>("el => el.style.height"));
+    }
+
+    [Fact]
+    public async Task Hover_reveal_shows_the_buttons_on_hover_and_focus ()
+    {
+        await GotoComponentAsync(Route);
+
+        var actions = Component("snippet-hover").Locator(".veto-textbox__actions");
+        async Task<double> OpacityAsync () => await actions.EvaluateAsync<double>("el => +getComputedStyle(el).opacity");
+
+        await Page.Mouse.MoveAsync(1, 1);
+        await Expect(actions).ToHaveCSSAsync("opacity", "0");
+
+        await Area("snippet-hover").HoverAsync();
+        await Expect(actions).ToHaveCSSAsync("opacity", "1");
+
+        await Page.Mouse.MoveAsync(1, 1);
+        await Expect(actions).ToHaveCSSAsync("opacity", "0");
+
+        // Keyboard focus reveals them too.
+        await Area("snippet-hover").FocusAsync();
+        await Expect(actions).ToHaveCSSAsync("opacity", "1");
+        Assert.Equal(1, await OpacityAsync());
+
+        // The always-visible default is unaffected.
+        await Expect(Component("snippet").Locator(".veto-textbox__actions")).ToHaveCSSAsync("opacity", "1");
     }
 
     [Fact]
