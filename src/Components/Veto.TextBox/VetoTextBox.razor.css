@@ -28,6 +28,8 @@
     color: var(--veto-color-text);
     background-color: var(--veto-color-surface);
     border: 1px solid var(--veto-border-color, var(--veto-color-border-strong));
+    border-style: var(--veto-textbox-border-style, solid);
+    border-width: var(--veto-textbox-border-width, 1px);
     border-radius: var(--veto-field-radius-tl, var(--veto-radius-md)) var(--veto-field-radius-tr, var(--veto-radius-md)) var(--veto-field-radius-br, var(--veto-radius-md)) var(--veto-field-radius-bl, var(--veto-radius-md));
     padding: var(--veto-space-2) var(--veto-space-3);
     transition: border-color var(--veto-transition), box-shadow var(--veto-transition), background-color var(--veto-transition);
@@ -355,6 +357,28 @@
 /* Not while focused, or the shadow would replace the focus ring. */
 .veto-textbox--elevated .veto-textbox__input:not(:focus-visible) {
     box-shadow: var(--veto-shadow-sm), var(--veto-shadow-md);
+}
+
+/* Custom border and background. After the variants so they win over them, before the states
+   so focus and invalid still win over them. The underlined variant keeps its single line. */
+.veto-textbox--underlined .veto-textbox__input {
+    border-width: 0 0 var(--veto-textbox-border-width, 1px) 0;
+}
+
+.veto-textbox--border-color .veto-textbox__input:not(:focus-visible) {
+    border-color: var(--veto-textbox-border-color);
+}
+
+.veto-textbox--background .veto-textbox__input {
+    background: var(--veto-textbox-background);
+}
+
+/* Borderless keeps the border's space, so the text does not shift, and paints it transparent -
+   on hover and focus too, where the focus ring is the only edge left. */
+.veto-textbox--borderless .veto-textbox__input,
+.veto-textbox--borderless .veto-textbox__input:hover:not(:disabled):not([readonly]),
+.veto-textbox--borderless .veto-textbox__input:focus-visible {
+    border-color: transparent;
 }
 
 /* State modifiers */

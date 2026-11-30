@@ -197,6 +197,32 @@ public class VetoTextAreaTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task Border_can_be_removed_or_restyled_and_background_changed ()
+    {
+        await GotoComponentAsync(Route);
+
+        Task<string> Css ( string testId, string property )
+            => Area(testId).EvaluateAsync<string>($"el => getComputedStyle(el)['{property}']");
+
+        // Borderless: the border is transparent even when focused, and the focus ring remains.
+        Assert.Equal("rgba(0, 0, 0, 0)", await Css("borderless", "borderTopColor"));
+        await Area("borderless").FocusAsync();
+        Assert.Equal("rgba(0, 0, 0, 0)", await Css("borderless", "borderTopColor"));
+        Assert.NotEqual("none", await Css("borderless", "boxShadow"));
+
+        // Restyled border, compared with the token it was given rather than a literal colour.
+        Assert.Equal("dashed", await Css("dashed", "borderTopStyle"));
+        Assert.Equal("2px", await Css("dashed", "borderTopWidth"));
+        var primary = await Page.EvaluateAsync<string>(
+            "() => { const p = document.createElement('i'); p.style.color = 'var(--veto-color-primary)'; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; }");
+        Assert.Equal(primary, await Css("dashed", "borderTopColor"));
+        Assert.Equal("dotted", await Css("dotted", "borderTopStyle"));
+
+        // Background differs from the default field's.
+        Assert.NotEqual(await Css("dotted", "backgroundColor"), await Css("tinted", "backgroundColor"));
+    }
+
+    [Fact]
     public async Task Validates_inside_an_edit_form ()
     {
         await GotoComponentAsync(Route);

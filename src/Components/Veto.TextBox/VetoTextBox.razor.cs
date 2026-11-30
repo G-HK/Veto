@@ -103,6 +103,29 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>, IAsyncDisposab
     [Parameter]
     public VetoTextCorner ActionsCorner { get; set; } = VetoTextCorner.TopEnd;
 
+    /// <summary>
+    /// Whether the field draws a border. Off, it keeps its padding and the border's space, and
+    /// focus still shows as a ring; an invalid field still turns its border red.
+    /// </summary>
+    [Parameter]
+    public bool Bordered { get; set; } = true;
+
+    /// <summary>The border's line: solid, dashed, dotted or double.</summary>
+    [Parameter]
+    public VetoTextBorderStyle BorderStyle { get; set; } = VetoTextBorderStyle.Solid;
+
+    /// <summary>The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win.</summary>
+    [Parameter]
+    public string? BorderColor { get; set; }
+
+    /// <summary>The border's width, as a CSS length such as <c>2px</c>. Null keeps 1px.</summary>
+    [Parameter]
+    public string? BorderWidth { get; set; }
+
+    /// <summary>The field's background, as any CSS background - a colour, a gradient. Null keeps the variant's.</summary>
+    [Parameter]
+    public string? Background { get; set; }
+
     /// <summary>Whether the copy and collapse buttons are always shown, or only on hover and focus.</summary>
     [Parameter]
     public VetoTextActionsReveal ActionsReveal { get; set; } = VetoTextActionsReveal.Always;
@@ -133,6 +156,9 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>, IAsyncDisposab
             .AddClass(Modifier("collapsed"), IsCollapsed)
             .AddClass(Modifier(ActionsCorner == VetoTextCorner.TopStart ? "actions-start" : "actions-end"), ActionCount > 0)
             .AddClass(Modifier("actions-hover"), ActionCount > 0 && ActionsReveal == VetoTextActionsReveal.Hover)
+            .AddClass(Modifier("borderless"), !Bordered)
+            .AddClass(Modifier("border-color"), Bordered && BorderColor is not null)
+            .AddClass(Modifier("background"), Background is not null)
             .AddClass(Modifier("max-rows"), IsAutoGrow && MaxRows is not null)
             .AddClass(Modifier($"resize-{Resize.ToString().ToLowerInvariant()}"), Multiline && !IsAutoGrow);
 
@@ -142,7 +168,11 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>, IAsyncDisposab
             .AddStyle("--veto-textbox-rows", Rows.ToString(CultureInfo.InvariantCulture), IsAutoGrow)
             .AddStyle("--veto-textbox-max-rows", MaxRows?.ToString(CultureInfo.InvariantCulture), IsAutoGrow && MaxRows is not null)
             .AddStyle("--veto-textbox-collapsed-rows", CollapsedRows.ToString(CultureInfo.InvariantCulture), IsCollapsed)
-            .AddStyle("--veto-textbox-actions", ActionCount.ToString(CultureInfo.InvariantCulture), ActionCount > 0);
+            .AddStyle("--veto-textbox-actions", ActionCount.ToString(CultureInfo.InvariantCulture), ActionCount > 0)
+            .AddStyle("--veto-textbox-border-style", BorderStyle.ToString().ToLowerInvariant(), BorderStyle != VetoTextBorderStyle.Solid)
+            .AddStyle("--veto-textbox-border-width", VetoEffects.SafeColor(BorderWidth), BorderWidth is not null)
+            .AddStyle("--veto-textbox-border-color", VetoEffects.SafeColor(BorderColor), BorderColor is not null)
+            .AddStyle("--veto-textbox-background", VetoEffects.SafeColor(Background), Background is not null);
 
     private async Task ToggleCollapsedAsync ()
     {

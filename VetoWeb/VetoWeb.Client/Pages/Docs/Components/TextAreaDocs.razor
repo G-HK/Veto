@@ -50,6 +50,18 @@
         </VetoStack>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-border"
+               Title="Border and background"
+               Description="Bordered turns the border off - the focus ring still shows, and an invalid field still turns red. BorderStyle, BorderColor and BorderWidth restyle it; Background takes any CSS background, a colour or a gradient."
+               Code="@BorderCode">
+        <VetoGrid Columns="1" ColumnsSmall="2" Gap="VetoSpacing.Large">
+            <VetoTextArea TestId="borderless" Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" Rows="2" @bind-Value="_scratch" />
+            <VetoTextArea TestId="dashed" Label="Dashed, 2px" BorderStyle="VetoTextBorderStyle.Dashed" BorderWidth="2px" BorderColor="var(--veto-color-primary)" Rows="2" @bind-Value="_scratch" />
+            <VetoTextArea TestId="dotted" Label="Dotted" BorderStyle="VetoTextBorderStyle.Dotted" Rows="2" @bind-Value="_scratch" />
+            <VetoTextArea TestId="tinted" Label="Tinted background" Background="color-mix(in srgb, var(--veto-color-warning) 12%, var(--veto-color-surface))" BorderColor="var(--veto-color-warning)" Rows="2" @bind-Value="_scratch" />
+        </VetoGrid>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-fixed"
                Title="Fixed height and resize"
                Description="Turn AutoGrow off for a classic textarea of Rows lines, and choose which way it can be dragged with Resize."
@@ -115,6 +127,10 @@
         new("CollapsedRows", "int", "2", "Lines shown while collapsed; the text scrolls."),
         new("CollapseLabel / ExpandLabel", "string", "Collapse / Expand", "The collapse button's accessible name in each state."),
         new("ActionsCorner", "VetoTextCorner", "TopEnd", "Which top corner the copy and collapse buttons sit in: TopEnd (right) or TopStart (left)."),
+        new("Bordered", "bool", "true", "Off removes the border; the focus ring and the invalid colour remain."),
+        new("BorderStyle", "VetoTextBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
+        new("BorderColor / BorderWidth", "string?", "null", "Any CSS colour / length. Focus and invalid colours still win."),
+        new("Background", "string?", "null", "Any CSS background: a colour or a gradient."),
         new("ActionsReveal", "VetoTextActionsReveal", "Always", "Always, or Hover: shown only while the pointer is over the field or focus is inside it (always on touch screens)."),
         new("CollapseDuration", "int", "250", "How long collapsing and expanding slide, in ms. 0 switches at once; reduced motion always does."),
         new("Immediate", "bool", "false", "Update the bound value on every keystroke instead of on blur."),
@@ -142,6 +158,13 @@
 
         <VetoTextArea Label="Buttons on hover" Copyable="true" Collapsible="true"
                       ActionsReveal="VetoTextActionsReveal.Hover" @bind-Value="_notes" />
+        """;
+
+    private const string BorderCode = """
+        <VetoTextArea Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" @bind-Value="_text" />
+        <VetoTextArea Label="Dashed, 2px" BorderStyle="VetoTextBorderStyle.Dashed" BorderWidth="2px"
+                      BorderColor="var(--veto-color-primary)" @bind-Value="_text" />
+        <VetoTextArea Label="Tinted" Background="#fff8e6" BorderColor="#e0a100" @bind-Value="_text" />
         """;
 
     private const string FixedCode = """

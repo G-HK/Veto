@@ -83,6 +83,11 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | `CopiedLabel` | `string` | `"Copied"` | The copy button's accessible name for a moment after a successful copy. |
 | `OnCopied` | `EventCallback<bool>` |  | Raised after a copy, with whether the browser allowed it. |
 | `ActionsCorner` | `VetoTextCorner` | `VetoTextCorner.TopEnd` | Which top corner the copy and collapse buttons sit in. |
+| `Bordered` | `bool` | `true` | Whether the field draws a border. Off, it keeps its padding and the border's space, and focus still shows as a ring; an invalid field still turns its border red. |
+| `BorderStyle` | `VetoTextBorderStyle` | `VetoTextBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
+| `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps 1px. |
+| `Background` | `string?` |  | The field's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
 | `ActionsReveal` | `VetoTextActionsReveal` | `VetoTextActionsReveal.Always` | Whether the copy and collapse buttons are always shown, or only on hover and focus. |
 | `CollapseDuration` | `int` | `250` | How long collapsing and expanding slide, in milliseconds. 0 switches at once; reduced motion always does. |
 | `Immediate` | `bool` |  | When true the bound value updates on every keystroke; when false (the default) it updates when the field loses focus, matching plain `@bind-Value`. |
