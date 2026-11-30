@@ -75,5 +75,10 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | `ItemDisabled` | `Func<TValue, bool>?` |  | Whether an `Items` option is disabled. |
 | `Orientation` | `VetoOrientation` | `VetoOrientation.Vertical` | Options in a column (the default) or a wrapping row. |
 | `Color` | `VetoColor` | `VetoColor.Primary` | The accent of the selected option. |
+| `Bordered` | `bool` | `true` | Whether the radio circles draw a border. Off, it keeps the border's space and paints it transparent; focus still shows as a ring, and an invalid field still turns red. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
+| `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps the default. |
+| `Background` | `string?` |  | The radio circles's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
 | `AriaLabel` | `string?` |  | The accessible name when there is no `Label`. |
 | `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |

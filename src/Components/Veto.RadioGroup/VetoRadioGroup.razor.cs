@@ -52,6 +52,29 @@ public partial class VetoRadioGroup<TValue> : VetoInputBase<TValue>
     [Parameter]
     public VetoColor Color { get; set; } = VetoColor.Primary;
 
+    /// <summary>
+    /// Whether the radio circles draw a border. Off, it keeps the border's space and paints it
+    /// transparent; focus still shows as a ring, and an invalid field still turns red.
+    /// </summary>
+    [Parameter]
+    public bool Bordered { get; set; } = true;
+
+    /// <summary>The border's line: solid, dashed, dotted or double.</summary>
+    [Parameter]
+    public VetoBorderStyle BorderStyle { get; set; } = VetoBorderStyle.Solid;
+
+    /// <summary>The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win.</summary>
+    [Parameter]
+    public string? BorderColor { get; set; }
+
+    /// <summary>The border's width, as a CSS length such as <c>2px</c>. Null keeps the default.</summary>
+    [Parameter]
+    public string? BorderWidth { get; set; }
+
+    /// <summary>The radio circles's background, as any CSS background - a colour, a gradient. Null keeps the variant's.</summary>
+    [Parameter]
+    public string? Background { get; set; }
+
     /// <summary>The accessible name when there is no <c>Label</c>.</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
@@ -80,6 +103,20 @@ public partial class VetoRadioGroup<TValue> : VetoInputBase<TValue>
         => base.StartCssClass()
             .AddClass(Modifier(Orientation.ToModifier()))
             .AddClass(Modifier(Color.ToModifier()));
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// The options read these as custom properties. A custom colour goes into
+    /// <c>--veto-radio-border</c>, which beats the variant's; invalid has its own property, which
+    /// beats both.
+    /// </remarks>
+    protected override StyleBuilder StartStyle ()
+        => base.StartStyle()
+            .AddStyle("--veto-radio-border-style", BorderStyle.ToString().ToLowerInvariant(), BorderStyle != VetoBorderStyle.Solid)
+            .AddStyle("--veto-radio-border-width", VetoEffects.SafeColor(BorderWidth), BorderWidth is not null)
+            .AddStyle("--veto-radio-border", Bordered ? VetoEffects.SafeColor(BorderColor) : "transparent", !Bordered || BorderColor is not null)
+            .AddStyle("--veto-radio-border-hover", "transparent", !Bordered)
+            .AddStyle("--veto-radio-fill", VetoEffects.SafeColor(Background), Background is not null);
 
     /// <summary>Selects <paramref name="value"/>, as if the user had chosen it.</summary>
     public async Task SelectAsync ( TValue value )

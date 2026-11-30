@@ -49,7 +49,7 @@
 }
 
 .veto-radio-group--invalid {
-    --veto-radio-border: var(--veto-color-danger);
+    --veto-radio-border-state: var(--veto-color-danger);
 }
 
 /* Sizes */

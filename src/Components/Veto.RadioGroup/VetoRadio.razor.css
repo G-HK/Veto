@@ -16,7 +16,9 @@
     height: var(--veto-radio-size, 1.125rem);
     margin: 0;
     background-color: var(--veto-radio-fill, var(--veto-color-surface));
-    border: 1.5px solid var(--veto-radio-border, var(--veto-color-border-strong));
+    border-style: var(--veto-radio-border-style, solid);
+    border-width: var(--veto-radio-border-width, 1.5px);
+    border-color: var(--veto-radio-border-state, var(--veto-radio-border, var(--veto-color-border-strong)));
     border-radius: 50%;
     cursor: inherit;
     transition: border-color var(--veto-transition), box-shadow var(--veto-transition);
@@ -29,8 +31,8 @@
                 inset 0 0 0 var(--veto-radio-size, 1.125rem) var(--veto-radio-accent, var(--veto-color-primary));
 }
 
-.veto-radio:hover .veto-radio__input:not(:disabled) {
-    border-color: var(--veto-radio-accent, var(--veto-color-primary));
+.veto-radio:hover .veto-radio__input:not(:disabled):not(:checked) {
+    border-color: var(--veto-radio-border-state, var(--veto-radio-border-hover, var(--veto-radio-accent, var(--veto-color-primary))));
 }
 
 .veto-radio__input:focus-visible {

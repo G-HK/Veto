@@ -74,6 +74,24 @@ public class VetoRadioGroupTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task Border_can_be_removed_or_restyled_and_background_changed ()
+    {
+        await GotoComponentAsync(Route);
+
+        Task<string> Css ( string testId, string property )
+            => Component(testId).Locator("input[value]:not(:checked), input:not(:checked)").First.EvaluateAsync<string>($"el => getComputedStyle(el)['{property}']");
+
+        Assert.Equal("rgba(0, 0, 0, 0)", await Css("borderless", "borderTopColor"));
+
+        var primary = await Page.EvaluateAsync<string>("() => { const p = document.createElement('i'); p.style.color = 'var(--veto-color-primary)'; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; }");
+        Assert.Equal("dashed", await Css("dashed", "borderTopStyle"));
+        Assert.Equal("2px", await Css("dashed", "borderTopWidth"));
+        Assert.Equal(primary, await Css("dashed", "borderTopColor"));
+
+        Assert.NotEqual(await Css("dashed", "backgroundColor"), await Css("tinted", "backgroundColor"));
+    }
+
+    [Fact]
     public async Task Read_only_keeps_its_value ()
     {
         await GotoComponentAsync(Route);

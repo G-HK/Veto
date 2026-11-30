@@ -49,6 +49,17 @@
         </VetoRadioGroup>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-border"
+               Title="Border and background"
+               Description="Set on the group, applied to every circle. Bordered turns the border off (give it a Background so it still shows), BorderStyle, BorderColor and BorderWidth restyle it. The chosen option keeps its accent dot."
+               Code="@BorderCode">
+        <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.ExtraLarge" Wrap="true" Align="VetoAlign.Start">
+            <VetoRadioGroup TestId="borderless" Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_yesNo" @bind-Value="_scratch" />
+            <VetoRadioGroup TestId="dashed" Label="Dashed, 2px" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px" BorderColor="var(--veto-color-primary)" Items="_yesNo" @bind-Value="_scratch" />
+            <VetoRadioGroup TestId="tinted" Label="Tinted" Background="color-mix(in srgb, var(--veto-color-success) 20%, var(--veto-color-surface))" Items="_yesNo" @bind-Value="_scratch" />
+        </VetoStack>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-states"
                Title="Sizes, disabled and read-only"
                Description="The library's size, colour and variant enums apply to every option. A read-only group keeps its value but stays focusable; a disabled one is out of the tab order."
@@ -113,6 +124,10 @@
         new("Orientation", "VetoOrientation", "Vertical", "A column, or a wrapping row."),
         new("Label / HelperText", "string?", "null", "The group's name and guidance. Label names the radiogroup."),
         new("AriaLabel", "string?", "null", "The group's accessible name when there is no Label."),
+        new("Bordered", "bool", "true", "Off removes the border; the focus ring and the invalid colour remain."),
+        new("BorderStyle", "VetoBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
+        new("BorderColor / BorderWidth", "string?", "null", "Any CSS colour / length. Focus and invalid colours still win."),
+        new("Background", "string?", "null", "Any CSS background: a colour or a gradient."),
         new("Color / Size / Variant", "VetoColor / VetoSize / VetoVariant", "Primary / Medium / Outlined", "Applied to every option."),
         new("Disabled / ReadOnly / Required", "bool", "false", "Read-only keeps the options focusable but unchangeable."),
         new("OnValueChanged", "EventCallback<TValue?>", "—", "Raised after the bound value changes.")
@@ -137,6 +152,12 @@
             <VetoRadio Value="1"><strong>Standard</strong> 3-5 days · free</VetoRadio>
             <VetoRadio Value="2"><strong>Express</strong> Next day · €9</VetoRadio>
         </VetoRadioGroup>
+        """;
+
+    private const string BorderCode = """
+        <VetoRadioGroup Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_yesNo" @bind-Value="_answer" />
+        <VetoRadioGroup Label="Dashed" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
+                        BorderColor="var(--veto-color-primary)" Items="_yesNo" @bind-Value="_answer" />
         """;
 
     private const string StatesCode = """
