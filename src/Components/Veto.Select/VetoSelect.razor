@@ -1,0 +1,134 @@
+@namespace Veto.Components.Select
+@typeparam TValue
+@inherits VetoSelectBase<TValue, TValue>
+
+@if (Visible)
+{
+    <div class="@RootCssClass" style="@RootCssStyle" data-testid="@TestId" data-open="@(IsOpen ? "true" : "false")">
+        @if (!string.IsNullOrWhiteSpace(Label))
+        {
+            <label class="veto-select__label" id="@LabelId" for="@(Searchable ? ElementId : null)" @onclick="() => FocusAsync().AsTask()">
+                @Label
+                @if (Required)
+                {
+                    <span class="veto-select__required" aria-hidden="true">*</span>
+                }
+            </label>
+        }
+
+        @* Catches the click outside that closes the list, without a document listener. A child
+           of the root, so scrim, field and list order against each other in one stacking context. *@
+        @if (IsOpen)
+        {
+            <div class="veto-select__scrim" aria-hidden="true" @onclick="Close"></div>
+        }
+
+        @* The list's own keys must not also scroll the page or submit a form. Blazor cannot
+           prevent a default conditionally, so the wrapper does it for the combobox. *@
+        <div class="veto-select__anchor"
+             onkeydown="const t=event.target;if(t.getAttribute('role')==='combobox'){const k=event.key,open=t.getAttribute('aria-expanded')==='true';if(['ArrowUp','ArrowDown','PageUp','PageDown'].includes(k)||(open&&k==='Enter')||(t.tagName!=='INPUT'&&[' ','Home','End'].includes(k)))event.preventDefault()}">
+            <VetoSelectField Open="IsOpen"
+                             ShowClear="@(Clearable && HasValue && !Locked)"
+                             ClearLabel="@ClearLabel"
+                             OnClear="ClearAsync"
+                             OnBoxClick="OnBoxClickAsync"
+                             TestId="@TestId">
+                @if (Searchable)
+                {
+                    <input @ref="InputElement"
+                           @attributes="InnerAttributes"
+                           id="@ElementId"
+                           class="veto-select__search @FieldValidationClass"
+                           type="text"
+                           role="combobox"
+                           autocomplete="off"
+                           aria-autocomplete="list"
+                           aria-expanded="@(IsOpen ? "true" : "false")"
+                           aria-controls="@ListId"
+                           aria-activedescendant="@ActiveId"
+                           aria-required="@(Required ? "true" : null)"
+                           aria-invalid="@(HasErrors ? "true" : null)"
+                           aria-describedby="@DescribedBy"
+                           placeholder="@(SelectedText ?? Placeholder)"
+                           value="@(Query ?? SelectedText)"
+                           disabled="@Disabled"
+                           readonly="@ReadOnly"
+                           @oninput="OnSearchInput"
+                           @onkeydown="OnKeyDownAsync" />
+                }
+                else
+                {
+                    <div @ref="InputElement"
+                         @attributes="InnerAttributes"
+                         id="@ElementId"
+                         class="veto-select__trigger @FieldValidationClass"
+                         role="combobox"
+                         tabindex="@(Disabled ? "-1" : "0")"
+                         aria-haspopup="listbox"
+                         aria-expanded="@(IsOpen ? "true" : "false")"
+                         aria-controls="@ListId"
+                         aria-activedescendant="@ActiveId"
+                         aria-labelledby="@(string.IsNullOrWhiteSpace(Label) ? null : LabelId)"
+                         aria-required="@(Required ? "true" : null)"
+                         aria-invalid="@(HasErrors ? "true" : null)"
+                         aria-readonly="@(ReadOnly ? "true" : null)"
+                         aria-disabled="@(Disabled ? "true" : null)"
+                         aria-describedby="@DescribedBy"
+                         @onkeydown="OnKeyDownAsync">
+                        @if (HasValue)
+                        {
+                            <span class="veto-select__value">
+                                @if (ValueTemplate is not null)
+                                {
+                                    @ValueTemplate(CurrentValue!)
+                                }
+                                else
+                                {
+                                    @SelectedText
+                                }
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="veto-select__placeholder">@Placeholder</span>
+                        }
+                    </div>
+                }
+            </VetoSelectField>
+
+            @if (IsOpen)
+            {
+                <VetoSelectPanel TItem="TValue"
+                                 Id="@ListId"
+                                 LabelledBy="@(string.IsNullOrWhiteSpace(Label) ? null : LabelId)"
+                                 Options="Options"
+                                 ActiveIndex="ActiveIndex"
+                                 OptionId="OptionId"
+                                 IsSelected="IsSelected"
+                                 IsDisabled="IsItemDisabled"
+                                 Text="TextOf"
+                                 Template="ItemTemplate"
+                                 OnPick="PickAsync"
+                                 NoResultsText="@NoResultsText"
+                                 MaxHeight="@MaxListHeight"
+                                 TestId="@(TestId is null ? null : $"{TestId}-list")" />
+            }
+        </div>
+
+        @if (HasErrors)
+        {
+            <p class="veto-select__message veto-select__message--error" id="@ErrorId" role="alert">
+                @ValidationMessages.First()
+            </p>
+        }
+        else if (!string.IsNullOrWhiteSpace(HelperText))
+        {
+            <p class="veto-select__message" id="@HelperId">@HelperText</p>
+        }
+
+        @if (!string.IsNullOrEmpty(NameAttributeValue))
+        {
+            <input type="hidden" name="@NameAttributeValue" value="@CurrentValueAsString" />
+        }
+    </div>
+}

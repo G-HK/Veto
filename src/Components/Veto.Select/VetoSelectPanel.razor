@@ -1,0 +1,106 @@
+@namespace Veto.Components.Select
+@typeparam TItem
+
+@* The open list. Options never take focus: the combobox keeps it, and points at the highlighted
+   option with aria-activedescendant. mousedown is cancelled so a click does not blur the
+   combobox before the click lands. *@
+<ul id="@Id"
+    class="veto-select-panel"
+    role="listbox"
+    aria-labelledby="@LabelledBy"
+    aria-multiselectable="@(Multiple ? "true" : null)"
+    style="max-height: @MaxHeight"
+    data-testid="@TestId"
+    @onmousedown:preventDefault>
+    @if (Options.Count == 0)
+    {
+        <li class="veto-select-panel__empty" role="presentation">@NoResultsText</li>
+    }
+
+    @for (var i = 0; i < Options.Count; i++)
+    {
+        var item = Options[i];
+        var index = i;
+        var selected = IsSelected(item);
+        var disabled = IsDisabled(item);
+
+        <li id="@OptionId(index)"
+            class="veto-select-panel__option @(index == ActiveIndex ? "veto-select-panel__option--active" : null) @(selected ? "veto-select-panel__option--selected" : null) @(disabled ? "veto-select-panel__option--disabled" : null)"
+            role="option"
+            aria-selected="@(selected ? "true" : "false")"
+            aria-disabled="@(disabled ? "true" : null)"
+            @onclick="() => OnPick.InvokeAsync(item)">
+            @if (Multiple)
+            {
+                <span class="veto-select-panel__check" aria-hidden="true">
+                    @if (selected)
+                    {
+                        <VetoIcon Icon="@VetoIcons.Check" Size="VetoIconSize.Inherit" />
+                    }
+                </span>
+            }
+
+            <span class="veto-select-panel__text">
+                @if (Template is not null)
+                {
+                    @Template(item)
+                }
+                else
+                {
+                    @Text(item)
+                }
+            </span>
+
+            @if (!Multiple && selected)
+            {
+                <span class="veto-select-panel__tick" aria-hidden="true">
+                    <VetoIcon Icon="@VetoIcons.Check" Size="VetoIconSize.Inherit" />
+                </span>
+            }
+        </li>
+    }
+</ul>
+
+@code {
+    /// <summary>The listbox's id.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = default!;
+
+    /// <summary>The id of the element that names the list.</summary>
+    [Parameter] public string? LabelledBy { get; set; }
+
+    /// <summary>The options to show.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<TItem> Options { get; set; } = [];
+
+    /// <summary>The highlighted option's index.</summary>
+    [Parameter] public int ActiveIndex { get; set; } = -1;
+
+    /// <summary>The id of the option at an index.</summary>
+    [Parameter, EditorRequired] public Func<int, string> OptionId { get; set; } = default!;
+
+    /// <summary>Whether an option is selected.</summary>
+    [Parameter, EditorRequired] public Func<TItem, bool> IsSelected { get; set; } = default!;
+
+    /// <summary>Whether an option is disabled.</summary>
+    [Parameter, EditorRequired] public Func<TItem, bool> IsDisabled { get; set; } = default!;
+
+    /// <summary>An option's text.</summary>
+    [Parameter, EditorRequired] public Func<TItem, string> Text { get; set; } = default!;
+
+    /// <summary>Markup for an option in place of its text.</summary>
+    [Parameter] public RenderFragment<TItem>? Template { get; set; }
+
+    /// <summary>Raised when an option is clicked.</summary>
+    [Parameter] public EventCallback<TItem> OnPick { get; set; }
+
+    /// <summary>Several options can be selected: a check box per option, and aria-multiselectable.</summary>
+    [Parameter] public bool Multiple { get; set; }
+
+    /// <summary>Shown when there are no options.</summary>
+    [Parameter] public string NoResultsText { get; set; } = "No matches";
+
+    /// <summary>The list's tallest height before it scrolls.</summary>
+    [Parameter] public string MaxHeight { get; set; } = "16rem";
+
+    /// <summary>The list's test id.</summary>
+    [Parameter] public string? TestId { get; set; }
+}

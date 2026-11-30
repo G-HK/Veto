@@ -1,0 +1,134 @@
+/* VetoSelect - label, the field (VetoSelectField) and the list (VetoSelectPanel) under it. Size,
+   colour and variant reach the field and list as custom properties. */
+
+.veto-select {
+    --veto-select-accent: var(--veto-color-primary);
+    --veto-select-ring: var(--veto-focus-ring);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--veto-space-1);
+    font-family: var(--veto-font-sans);
+    font-size: var(--veto-font-size-md);
+    line-height: var(--veto-line-height);
+    color: var(--veto-color-text);
+}
+
+/* An open select lifts itself above the page, so scrim, field and list only order against each other. */
+.veto-select--open {
+    z-index: 1300;
+}
+
+.veto-select__label {
+    font-size: var(--veto-font-size-sm);
+    font-weight: 600;
+    cursor: default;
+}
+
+.veto-select__required {
+    margin-inline-start: var(--veto-space-1);
+    color: var(--veto-color-danger);
+}
+
+.veto-select__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+.veto-select__anchor {
+    position: relative;
+    z-index: 1;
+}
+
+.veto-select__trigger {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    outline: none;
+}
+
+.veto-select__value,
+.veto-select__placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.veto-select__placeholder {
+    color: var(--veto-color-text-muted);
+}
+
+.veto-select__search {
+    flex: 1 1 auto;
+    min-width: 4ch;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.veto-select__search::placeholder {
+    color: var(--veto-color-text-muted);
+}
+
+/* Colours */
+
+.veto-select--secondary { --veto-select-accent: var(--veto-color-secondary); }
+.veto-select--success { --veto-select-accent: var(--veto-color-success); }
+.veto-select--warning { --veto-select-accent: var(--veto-color-warning); }
+
+.veto-select--danger {
+    --veto-select-accent: var(--veto-color-danger);
+    --veto-select-ring: var(--veto-focus-ring-danger);
+}
+
+/* Sizes */
+
+.veto-select--xs { --veto-select-height: 1.75rem; font-size: var(--veto-font-size-xs); }
+.veto-select--sm { --veto-select-height: 2rem; font-size: var(--veto-font-size-sm); }
+.veto-select--lg { --veto-select-height: 3rem; font-size: var(--veto-font-size-lg); }
+.veto-select--xl { --veto-select-height: 3.5rem; font-size: var(--veto-font-size-xl); }
+
+/* Variants, as on the text box. */
+
+.veto-select--filled { --veto-select-fill: var(--veto-color-surface-raised); --veto-select-border: transparent; }
+.veto-select--soft { --veto-select-fill: color-mix(in srgb, var(--veto-select-accent) 8%, var(--veto-color-surface)); --veto-select-border: transparent; }
+.veto-select--text,
+.veto-select--ghost { --veto-select-fill: transparent; --veto-select-border: transparent; }
+.veto-select--elevated { --veto-select-border: transparent; --veto-select-shadow: var(--veto-shadow-sm), var(--veto-shadow-md); }
+
+/* States */
+
+.veto-select--invalid {
+    --veto-select-border: var(--veto-color-danger);
+    --veto-select-border-hover: var(--veto-color-danger);
+    --veto-select-accent: var(--veto-color-danger);
+    --veto-select-ring: var(--veto-focus-ring-danger);
+}
+
+.veto-select--disabled {
+    --veto-select-fill: var(--veto-color-surface-disabled);
+    --veto-select-border-hover: var(--veto-select-border, var(--veto-color-border-strong));
+    --veto-select-cursor: not-allowed;
+    color: var(--veto-color-text-disabled);
+}
+
+.veto-select--readonly {
+    --veto-select-fill: var(--veto-color-surface-raised);
+    --veto-select-cursor: default;
+}
+
+.veto-select__message {
+    margin: 0;
+    font-size: var(--veto-font-size-sm);
+    color: var(--veto-color-text-muted);
+}
+
+.veto-select__message--error {
+    color: var(--veto-color-danger);
+}
