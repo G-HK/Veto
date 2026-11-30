@@ -80,6 +80,75 @@ public class VetoTextAreaTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task Copy_puts_the_text_on_the_clipboard_and_confirms ()
+    {
+        await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        await GotoComponentAsync(Route);
+
+        var copy = Page.GetByTestId("snippet-copy");
+        await Expect(copy).ToHaveAccessibleNameAsync("Copy to clipboard");
+        await copy.ClickAsync();
+
+        await Expect(copy).ToHaveAccessibleNameAsync("Copied");
+        var clipboard = await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()");
+        Assert.StartsWith("Veto 2.0.1", clipboard);
+        // Windows' clipboard stores line breaks as CRLF; the text is otherwise the field's own.
+        Assert.Equal(await Area("snippet").InputValueAsync(), clipboard.Replace("\r\n", "\n"));
+
+        // The confirmation is brief.
+        await Expect(copy).ToHaveAccessibleNameAsync("Copy to clipboard", new() { Timeout = 4000 });
+    }
+
+    [Fact]
+    public async Task Collapse_folds_the_field_and_expand_restores_it ()
+    {
+        await GotoComponentAsync(Route);
+
+        var toggle = Page.GetByTestId("snippet-toggle");
+        var open = await HeightAsync("snippet");
+        await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(toggle).ToHaveAttributeAsync("aria-controls", (await Area("snippet").GetAttributeAsync("id"))!);
+
+        await toggle.ClickAsync();
+        await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(toggle).ToHaveAccessibleNameAsync("Expand");
+        await Expect(Page.GetByTestId("snippet-collapsed")).ToHaveTextAsync("Collapsed");
+
+        var folded = await HeightAsync("snippet");
+        Assert.True(folded < open - 20, $"Collapsed to two rows should be shorter: {folded} vs {open}.");
+        Assert.True(await Area("snippet").EvaluateAsync<bool>("el => el.scrollHeight > el.clientHeight"), "Collapsed text should scroll.");
+
+        await toggle.ClickAsync();
+        await Expect(Page.GetByTestId("snippet-collapsed")).ToHaveTextAsync("Expanded");
+        Assert.Equal(open, await HeightAsync("snippet"), 0);
+    }
+
+    [Fact]
+    public async Task The_buttons_sit_top_right_by_default_and_top_left_on_request ()
+    {
+        await GotoComponentAsync(Route);
+
+        async Task<(double Left, double Right, double Buttons)> Measure ( string testId )
+        {
+            var field = (await Area(testId).BoundingBoxAsync())!;
+            var copy = (await Page.GetByTestId($"{testId}-copy").BoundingBoxAsync())!;
+            return (copy.X - field.X, field.X + field.Width - (copy.X + copy.Width), copy.Y - field.Y);
+        }
+
+        var end = await Measure("snippet");
+        Assert.True(end.Right < end.Left, $"Default: the buttons hug the right edge ({end.Right} from right, {end.Left} from left).");
+        Assert.True(end.Buttons < 12, $"Top corner: {end.Buttons}px from the top.");
+
+        var start = await Measure("snippet-start");
+        Assert.True(start.Left < start.Right, $"TopStart: the buttons hug the left edge ({start.Left} from left, {start.Right} from right).");
+
+        // The text keeps clear of them: padding on the buttons' side.
+        var padStart = await Area("snippet-start").EvaluateAsync<double>("el => parseFloat(getComputedStyle(el).paddingLeft)");
+        var padEnd = await Area("snippet").EvaluateAsync<double>("el => parseFloat(getComputedStyle(el).paddingRight)");
+        Assert.True(padStart > 40 && padEnd > 40, $"Padding beside the buttons: {padStart} / {padEnd}.");
+    }
+
+    [Fact]
     public async Task Validates_inside_an_edit_form ()
     {
         await GotoComponentAsync(Route);

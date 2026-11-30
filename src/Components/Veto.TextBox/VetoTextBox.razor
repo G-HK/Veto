@@ -1,6 +1,7 @@
 @namespace Veto.Components.TextBox
 @typeparam TValue
 @inherits VetoInputBase<TValue>
+@using Veto.Components.Icon
 
 @if (Visible)
 {
@@ -61,6 +62,38 @@
                        aria-describedby="@DescribedBy"
                        @oninput="OnInputAsync"
                        @onchange="OnChangeAsync" />
+            }
+
+            @if (ActionCount > 0)
+            {
+                <div class="veto-textbox__actions">
+                    @if (Copyable)
+                    {
+                        <button type="button"
+                                class="veto-textbox__action @(_copied ? "veto-textbox__action--done" : null)"
+                                aria-label="@(_copied ? CopiedLabel : CopyLabel)"
+                                title="@(_copied ? CopiedLabel : CopyLabel)"
+                                disabled="@string.IsNullOrEmpty(DisplayText)"
+                                data-testid="@(TestId is null ? null : $"{TestId}-copy")"
+                                @onclick="CopyAsync">
+                            <VetoIcon Icon="@(_copied ? VetoIcons.Check : VetoIcons.Copy)" Size="VetoIconSize.Inherit" />
+                        </button>
+                    }
+
+                    @if (Collapsible)
+                    {
+                        <button type="button"
+                                class="veto-textbox__action"
+                                aria-label="@(Collapsed ? ExpandLabel : CollapseLabel)"
+                                title="@(Collapsed ? ExpandLabel : CollapseLabel)"
+                                aria-expanded="@(Collapsed ? "false" : "true")"
+                                aria-controls="@ElementId"
+                                data-testid="@(TestId is null ? null : $"{TestId}-toggle")"
+                                @onclick="ToggleCollapsedAsync">
+                            <VetoIcon Icon="@(Collapsed ? VetoIcons.Maximize : VetoIcons.Minimize)" Size="VetoIconSize.Inherit" />
+                        </button>
+                    }
+                </div>
             }
 
             @if (ShowClearButton)

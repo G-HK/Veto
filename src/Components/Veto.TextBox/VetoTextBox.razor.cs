@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 using Veto.Core;
 
 namespace Veto.Components.TextBox;
@@ -55,13 +56,71 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>
     [Parameter]
     public VetoTextResize Resize { get; set; } = VetoTextResize.Vertical;
 
-    private bool IsAutoGrow => Multiline && AutoGrow;
+    /// <summary>
+    /// With <see cref="Multiline"/>, a button that collapses the field to <see cref="CollapsedRows"/>
+    /// lines and expands it again. While collapsed the text scrolls and the field cannot grow.
+    /// </summary>
+    [Parameter]
+    public bool Collapsible { get; set; }
+
+    /// <summary>Whether the field is collapsed. Two-way bindable with <c>@bind-Collapsed</c>.</summary>
+    [Parameter]
+    public bool Collapsed { get; set; }
+
+    /// <summary>Raised when the collapse button changes <see cref="Collapsed"/>.</summary>
+    [Parameter]
+    public EventCallback<bool> CollapsedChanged { get; set; }
+
+    /// <summary>How many lines a collapsed field shows.</summary>
+    [Parameter]
+    public int CollapsedRows { get; set; } = 2;
+
+    /// <summary>The collapse button's accessible name while the field is expanded.</summary>
+    [Parameter]
+    public string CollapseLabel { get; set; } = "Collapse";
+
+    /// <summary>The collapse button's accessible name while the field is collapsed.</summary>
+    [Parameter]
+    public string ExpandLabel { get; set; } = "Expand";
+
+    /// <summary>With <see cref="Multiline"/>, a button that copies the text to the clipboard.</summary>
+    [Parameter]
+    public bool Copyable { get; set; }
+
+    /// <summary>The copy button's accessible name.</summary>
+    [Parameter]
+    public string CopyLabel { get; set; } = "Copy to clipboard";
+
+    /// <summary>The copy button's accessible name for a moment after a successful copy.</summary>
+    [Parameter]
+    public string CopiedLabel { get; set; } = "Copied";
+
+    /// <summary>Raised after a copy, with whether the browser allowed it.</summary>
+    [Parameter]
+    public EventCallback<bool> OnCopied { get; set; }
+
+    /// <summary>Which top corner the copy and collapse buttons sit in.</summary>
+    [Parameter]
+    public VetoTextCorner ActionsCorner { get; set; } = VetoTextCorner.TopEnd;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
+
+    private bool _copied;
+
+    private bool IsAutoGrow => Multiline && AutoGrow && !IsCollapsed;
+
+    private bool IsCollapsed => Multiline && Collapsible && Collapsed;
+
+    private int ActionCount => !Multiline ? 0 : (Copyable ? 1 : 0) + (Collapsible ? 1 : 0);
 
     /// <inheritdoc />
     protected override CssBuilder StartCssClass () =>
         base.StartCssClass()
             .AddClass(Modifier("multiline"), Multiline)
             .AddClass(Modifier("autogrow"), IsAutoGrow)
+            .AddClass(Modifier("collapsed"), IsCollapsed)
+            .AddClass(Modifier(ActionsCorner == VetoTextCorner.TopStart ? "actions-start" : "actions-end"), ActionCount > 0)
             .AddClass(Modifier("max-rows"), IsAutoGrow && MaxRows is not null)
             .AddClass(Modifier($"resize-{Resize.ToString().ToLowerInvariant()}"), Multiline && !IsAutoGrow);
 
@@ -69,7 +128,54 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>
     protected override StyleBuilder StartStyle () =>
         base.StartStyle()
             .AddStyle("--veto-textbox-rows", Rows.ToString(CultureInfo.InvariantCulture), IsAutoGrow)
-            .AddStyle("--veto-textbox-max-rows", MaxRows?.ToString(CultureInfo.InvariantCulture), IsAutoGrow && MaxRows is not null);
+            .AddStyle("--veto-textbox-max-rows", MaxRows?.ToString(CultureInfo.InvariantCulture), IsAutoGrow && MaxRows is not null)
+            .AddStyle("--veto-textbox-collapsed-rows", CollapsedRows.ToString(CultureInfo.InvariantCulture), IsCollapsed)
+            .AddStyle("--veto-textbox-actions", ActionCount.ToString(CultureInfo.InvariantCulture), ActionCount > 0);
+
+    private Task ToggleCollapsedAsync ()
+    {
+        Collapsed = !Collapsed;
+        return CollapsedChanged.InvokeAsync(Collapsed);
+    }
+
+    private async Task CopyAsync ()
+    {
+        var text = DisplayText;
+
+        if (string.IsNullOrEmpty(text))
+        {
+            return;
+        }
+
+        bool copied;
+
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.TextBox/veto-textbox.js");
+            copied = await module.InvokeAsync<bool>("copyText", text);
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
+        {
+            copied = false;
+        }
+
+        if (OnCopied.HasDelegate)
+        {
+            await OnCopied.InvokeAsync(copied);
+        }
+
+        if (!copied)
+        {
+            return;
+        }
+
+        // Rendered now: this handler waits out the confirmation, so the render that follows the
+        // event would come only after the flag is already false again.
+        _copied = true;
+        StateHasChanged();
+        await Task.Delay(1500);
+        _copied = false;
+    }
 
     /// <summary>
     /// When true the bound value updates on every keystroke; when false (the default)

@@ -181,6 +181,78 @@
     min-height: calc(var(--veto-textbox-rows, 3) * 1lh + 2 * var(--veto-textbox-pad-block, var(--veto-space-2)) + 2px);
 }
 
+/* Collapsed: a fixed CollapsedRows lines that scroll, whatever AutoGrow and Rows would give. */
+.veto-textbox--collapsed .veto-textbox__input {
+    resize: none;
+    overflow-y: auto;
+    min-height: calc(var(--veto-textbox-collapsed-rows, 2) * 1lh + 2 * var(--veto-textbox-pad-block, var(--veto-space-2)) + 2px);
+    max-height: calc(var(--veto-textbox-collapsed-rows, 2) * 1lh + 2 * var(--veto-textbox-pad-block, var(--veto-space-2)) + 2px);
+}
+
+/* The copy and collapse buttons, in a top corner. The text keeps clear of them with inline
+   padding on that side, sized from how many there are. */
+.veto-textbox__actions {
+    position: absolute;
+    top: var(--veto-space-1);
+    display: flex;
+    gap: 0.125rem;
+}
+
+.veto-textbox--actions-end .veto-textbox__actions { inset-inline-end: var(--veto-space-1); }
+.veto-textbox--actions-start .veto-textbox__actions { inset-inline-start: var(--veto-space-1); }
+
+.veto-textbox--actions-end .veto-textbox__input {
+    padding-inline-end: calc(var(--veto-space-2) + var(--veto-textbox-actions) * 1.75rem);
+}
+
+.veto-textbox--actions-start .veto-textbox__input {
+    padding-inline-start: calc(var(--veto-space-2) + var(--veto-textbox-actions) * 1.75rem);
+}
+
+/* The clear button moves aside rather than sitting under the buttons. */
+.veto-textbox--actions-end .veto-textbox__clear {
+    inset-inline-end: calc(var(--veto-space-1) + var(--veto-textbox-actions) * 1.75rem);
+}
+
+.veto-textbox--actions-end .veto-textbox__field:has(.veto-textbox__clear) .veto-textbox__input {
+    padding-inline-end: calc(var(--veto-space-2) + var(--veto-textbox-actions) * 1.75rem + 1.5em);
+}
+
+.veto-textbox__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    padding: 0;
+    font-size: 0.875rem;
+    color: var(--veto-color-text-muted);
+    background-color: var(--veto-color-surface);
+    border: 0;
+    border-radius: var(--veto-radius-sm);
+    cursor: pointer;
+    transition: color var(--veto-transition), background-color var(--veto-transition);
+}
+
+.veto-textbox__action:hover:not(:disabled) {
+    color: var(--veto-color-text);
+    background-color: var(--veto-color-surface-raised);
+}
+
+.veto-textbox__action:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-focus-ring);
+}
+
+.veto-textbox__action:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.veto-textbox__action--done {
+    color: var(--veto-color-success);
+}
+
 .veto-textbox--max-rows .veto-textbox__input {
     max-height: calc(var(--veto-textbox-max-rows) * 1lh + 2 * var(--veto-textbox-pad-block, var(--veto-space-2)) + 2px);
 }

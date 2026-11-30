@@ -47,6 +47,9 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 ```razor
 <VetoTextArea Label="Description" Rows="3" MaxRows="8"
               MaxLength="500" ShowCounter="true" @bind-Value="_description" />
+
+@* Copy and collapse buttons, top right by default; ActionsCorner="VetoTextCorner.TopStart" for top left. *@
+<VetoTextArea Label="Notes" Copyable="true" Collapsible="true" @bind-Collapsed="_collapsed" @bind-Value="_notes" />
 ```
 
 ## Documentation

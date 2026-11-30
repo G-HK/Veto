@@ -169,6 +169,8 @@
         new("Rows", "int", "3", "The textarea's starting line count when Multiline is on; with AutoGrow, its minimum."),
         new("AutoGrow", "bool", "false", "With Multiline, the textarea grows with its content up to MaxRows. VetoTextArea turns it on."),
         new("MaxRows", "int?", "null", "With AutoGrow, the most lines before it scrolls. Null grows without limit."),
+        new("Copyable / Collapsible", "bool", "false", "With Multiline, a copy-to-clipboard button and a collapse/expand button. See the text area page."),
+        new("ActionsCorner", "VetoTextCorner", "TopEnd", "Which top corner those buttons sit in: TopEnd or TopStart."),
         new("Resize", "VetoTextResize", "Vertical", "Which way a multiline field can be drag-resized: Vertical, None, Horizontal or Both. Not with AutoGrow."),
         new("Immediate", "bool", "false", "Update the bound value on every keystroke instead of on blur."),
         new("Format", "string?", "null", "Format used to convert the value to and from its string form, e.g. dd/MM/yyyy. Dates and times are parsed back with the same format."),

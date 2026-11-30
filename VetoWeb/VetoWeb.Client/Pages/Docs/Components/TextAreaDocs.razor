@@ -35,6 +35,19 @@
         </VetoStack>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-actions"
+               Title="Copy and collapse"
+               Description="Copyable adds a button that copies the text to the clipboard; Collapsible adds one that folds the field down to CollapsedRows lines and opens it again (bind it with @@bind-Collapsed). They sit in the top right corner by default; ActionsCorner moves them to the top left."
+               Code="@ActionsCode">
+        <VetoStack Gap="VetoSpacing.Large">
+            <VetoTextArea TestId="snippet" Label="Release notes" Copyable="true" Collapsible="true" CollapsedRows="2"
+                          @bind-Collapsed="_notesCollapsed" @bind-Value="_releaseNotes" />
+            <span class="demo-value" data-testid="snippet-collapsed">@(_notesCollapsed ? "Collapsed" : "Expanded")</span>
+            <VetoTextArea TestId="snippet-start" Label="Buttons on the left" Copyable="true" Collapsible="true"
+                          ActionsCorner="VetoTextCorner.TopStart" @bind-Value="_releaseNotes" />
+        </VetoStack>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-fixed"
                Title="Fixed height and resize"
                Description="Turn AutoGrow off for a classic textarea of Rows lines, and choose which way it can be dragged with Resize."
@@ -71,6 +84,8 @@
     private string? _bio = "Builds Blazor components.";
     private string? _notes;
     private string? _scratch;
+    private bool _notesCollapsed;
+    private string? _releaseNotes = "Veto 2.0.1\n- VetoTextArea grows with its content.\n- A copy button and a collapse button.\n- Both can sit in either top corner.\n- ShowCounter counts without a MaxLength.";
     private bool _submitted;
     private readonly FeedbackModel _form = new();
 
@@ -90,6 +105,14 @@
         new("Resize", "VetoTextResize", "Vertical", "Drag-resize direction when AutoGrow is off: Vertical, None, Horizontal or Both."),
         new("MaxLength", "int?", "null", "The most characters the browser lets the user type."),
         new("ShowCounter", "bool", "false", "Shows length / MaxLength, or just the length without a MaxLength."),
+        new("Copyable", "bool", "false", "A button that copies the text to the clipboard."),
+        new("CopyLabel / CopiedLabel", "string", "Copy to clipboard / Copied", "The copy button's accessible name, before and just after a copy."),
+        new("OnCopied", "EventCallback<bool>", "—", "Raised after a copy, with whether the browser allowed it."),
+        new("Collapsible", "bool", "false", "A button that collapses the field to CollapsedRows lines and expands it again."),
+        new("Collapsed", "bool", "false", "Whether it is collapsed. Use @bind-Collapsed."),
+        new("CollapsedRows", "int", "2", "Lines shown while collapsed; the text scrolls."),
+        new("CollapseLabel / ExpandLabel", "string", "Collapse / Expand", "The collapse button's accessible name in each state."),
+        new("ActionsCorner", "VetoTextCorner", "TopEnd", "Which top corner the copy and collapse buttons sit in: TopEnd (right) or TopStart (left)."),
         new("Immediate", "bool", "false", "Update the bound value on every keystroke instead of on blur."),
         new("Clearable", "bool", "false", "A button that empties the field while it has text."),
         new("Label / HelperText / Placeholder", "string?", "null", "As on VetoTextBox."),
@@ -104,6 +127,14 @@
     private const string CounterCode = """
         <VetoTextArea Label="Bio" MaxLength="160" ShowCounter="true" @bind-Value="_bio" />
         <VetoTextArea Label="Notes" ShowCounter="true" Clearable="true" @bind-Value="_notes" />
+        """;
+
+    private const string ActionsCode = """
+        <VetoTextArea Label="Release notes" Copyable="true" Collapsible="true" CollapsedRows="2"
+                      @bind-Collapsed="_collapsed" @bind-Value="_notes" />
+
+        <VetoTextArea Label="Buttons on the left" Copyable="true" Collapsible="true"
+                      ActionsCorner="VetoTextCorner.TopStart" @bind-Value="_notes" />
         """;
 
     private const string FixedCode = """
