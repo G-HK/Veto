@@ -216,8 +216,7 @@
 /* States */
 
 .veto-multi-select--invalid {
-    --veto-select-border: var(--veto-color-danger);
-    --veto-select-border-hover: var(--veto-color-danger);
+    --veto-select-border-state: var(--veto-color-danger);
     --veto-select-accent: var(--veto-color-danger);
     --veto-select-ring: var(--veto-focus-ring-danger);
 }

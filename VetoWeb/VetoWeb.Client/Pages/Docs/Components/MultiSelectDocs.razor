@@ -41,6 +41,17 @@
         </VetoMultiSelect>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-border"
+               Title="Border and background"
+               Description="Bordered turns the border off - the focus ring still shows, and an invalid field still turns red. BorderStyle, BorderColor and BorderWidth restyle it; Background takes any CSS background."
+               Code="@BorderCode">
+        <VetoGrid Columns="1" ColumnsSmall="3" Gap="VetoSpacing.Medium">
+            <VetoMultiSelect TItem="string" TestId="borderless" Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_tags" @bind-Value="_chosen" />
+            <VetoMultiSelect TItem="string" TestId="dashed" Label="Dashed, 2px" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px" BorderColor="var(--veto-color-primary)" Items="_tags" @bind-Value="_chosen" />
+            <VetoMultiSelect TItem="string" TestId="tinted" Label="Tinted" Background="color-mix(in srgb, var(--veto-color-success) 12%, var(--veto-color-surface))" Items="_tags" @bind-Value="_chosen" />
+        </VetoGrid>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-form"
                Title="In a form"
                Description="Inside an EditForm it validates against the model like every other Veto input."
@@ -95,6 +106,10 @@
         new("CountText", "Func<int, string>", "{n} selected", "How the field announces the count."),
         new("Searchable / Filter / NoResultsText", "—", "—", "As on VetoSelect; the search box sits after the chips."),
         new("Clearable / MaxListHeight / Color", "—", "—", "As on VetoSelect."),
+        new("Bordered", "bool", "true", "Off removes the border; the focus ring and the invalid colour remain."),
+        new("BorderStyle", "VetoBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
+        new("BorderColor / BorderWidth", "string?", "null", "Any CSS colour / length. Focus and invalid colours still win."),
+        new("Background", "string?", "null", "Any CSS background: a colour or a gradient."),
         new("Label / HelperText / Placeholder", "string?", "null", "As on every Veto input."),
         new("Size / Variant / Disabled / ReadOnly / Required", "—", "—", "As on VetoSelect."),
         new("OnValueChanged", "EventCallback<IReadOnlyList<TItem>?>", "—", "Raised after the bound value changes.")
@@ -119,6 +134,12 @@
         <VetoMultiSelect TItem="Person" Label="Reviewers" Items="_people" ItemText="p => p.Name" @bind-Value="_reviewers">
             <ItemTemplate Context="person"><strong>@person.Name</strong> @person.Team</ItemTemplate>
         </VetoMultiSelect>
+        """;
+
+    private const string BorderCode = """
+        <VetoMultiSelect TItem="string" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_tags" @bind-Value="_chosen" />
+        <VetoMultiSelect TItem="string" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
+                    BorderColor="var(--veto-color-primary)" Items="_tags" @bind-Value="_chosen" />
         """;
 
     private const string FormCode = """
