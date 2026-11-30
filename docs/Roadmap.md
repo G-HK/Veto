@@ -117,7 +117,7 @@ validation for free.
 | `VetoTextArea` | planned | Auto-grow, character counter. |
 | `VetoSwitch<T>` | **done** | Bound to `bool` for on/off, or to `bool?` with `ThreeState` for off/on/indeterminate. Two-state is an ARIA `switch`; three-state is an ARIA `checkbox`, the only role whose `aria-checked` may be `mixed`. Cycle order, colour, size, variant, label placement, state text and thumb icons are all parameters. 15 Playwright specs. |
 | `VetoCheckBox` | planned | The same states in a square skin; should share `VetoSwitch`'s state machine rather than restate it. |
-| `VetoRadioGroup` | planned | Generic over the value type. |
+| `VetoRadioGroup` | **done** | In Veto.RadioGroup. Generic over the value type (inferred for `VetoRadio` children through `CascadingTypeParameter`). Options as `VetoRadio` children - `Label`, or child content for markup of its own, and `Disabled` - or from `Items` with `ItemText`/`ItemDisabled`, or both. Native radio inputs sharing one `name`, so the browser gives one Tab stop, arrow keys that select and skip disabled options; restyled with `appearance: none`. ARIA `radiogroup` named by its `Label`; `Orientation` column or wrapping row; `Color`, `Size`, `Variant`; read-only keeps the options focusable. 6 Playwright specs. |
 | `VetoSelect<T>` | planned | Single select, searchable, keyboard navigation. |
 | `VetoMultiSelect<T>` | idea | Chips, select-all. |
 | `VetoDatePicker` / `VetoTimePicker` | planned | `Components/DateTime/` is an empty folder waiting for these. |

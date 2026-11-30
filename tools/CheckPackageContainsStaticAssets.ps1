@@ -56,6 +56,7 @@ $expectedPackages = @(
     'Veto.MagicTextBox'
     'Veto.Menu'
     'Veto.Navigation'
+    'Veto.RadioGroup'
     'Veto.Rating'
     'Veto.Responsive'
     'Veto.Slider'

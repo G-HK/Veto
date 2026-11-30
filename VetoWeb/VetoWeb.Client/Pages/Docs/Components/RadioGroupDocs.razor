@@ -1,0 +1,157 @@
+@page "/docs/components/radio-group"
+@rendermode InteractiveWebAssembly
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Radio group — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Radio group"
+          Lead="One choice out of several, generic over the value type - an enum, a string, an id. Options are ordinary children, generated from data, or both.">
+
+    <DemoBlock TestId="demo-basic"
+               Title="Options as children"
+               Description="Each VetoRadio carries the value the group takes when it is chosen. The value type is inferred from the group's binding. Tab into the group and use the arrow keys: it is one Tab stop, as native radios are."
+               Code="@BasicCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Start">
+            <VetoRadioGroup TestId="plan" Label="Plan" HelperText="You can change plan at any time." @bind-Value="_plan">
+                <VetoRadio TestId="plan-free" Value="Plan.Free" Label="Free" />
+                <VetoRadio TestId="plan-pro" Value="Plan.Pro" Label="Pro" />
+                <VetoRadio TestId="plan-team" Value="Plan.Team" Label="Team" />
+                <VetoRadio TestId="plan-enterprise" Value="Plan.Enterprise" Label="Enterprise (contact sales)" Disabled="true" />
+            </VetoRadioGroup>
+            <span class="demo-value" data-testid="plan-value">@_plan</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-items"
+               Title="Options from data, in a row"
+               Description="Items generates one radio per item, labelled by ItemText and disabled by ItemDisabled. Orientation lays them out in a wrapping row."
+               Code="@ItemsCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Start">
+            <VetoRadioGroup TestId="size" Label="Size" Orientation="VetoOrientation.Horizontal"
+                            Items="_sizes" ItemText="s => s.ToUpperInvariant()" ItemDisabled='s => s == "xxl"'
+                            @bind-Value="_size" />
+            <span class="demo-value" data-testid="size-value">@_size</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-rich"
+               Title="Options with markup"
+               Description="Give a VetoRadio child content instead of a Label and the option can carry anything - a price, a description, an icon."
+               Code="@RichCode">
+        <VetoRadioGroup TestId="ship" Label="Delivery" Color="VetoColor.Success" @bind-Value="_shipping">
+            <VetoRadio Value="1">
+                <span class="radio-demo__option"><strong>Standard</strong><span>3-5 days · free</span></span>
+            </VetoRadio>
+            <VetoRadio Value="2">
+                <span class="radio-demo__option"><strong>Express</strong><span>Next day · €9</span></span>
+            </VetoRadio>
+        </VetoRadioGroup>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-states"
+               Title="Sizes, disabled and read-only"
+               Description="The library's size, colour and variant enums apply to every option. A read-only group keeps its value but stays focusable; a disabled one is out of the tab order."
+               Code="@StatesCode">
+        <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.ExtraLarge" Wrap="true" Align="VetoAlign.Start">
+            <VetoRadioGroup TestId="large" Label="Large" Size="VetoSize.Large" Items="_yesNo" @bind-Value="_scratch" />
+            <VetoRadioGroup TestId="readonly" Label="Read-only" ReadOnly="true" Items="_yesNo" @bind-Value="_fixed" />
+            <VetoRadioGroup TestId="disabled" Label="Disabled" Disabled="true" Items="_yesNo" @bind-Value="_fixed" />
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-form"
+               Title="In a form"
+               Description="Inside an EditForm it validates against the model like every other Veto input."
+               Code="@FormCode">
+        <EditForm Model="_form" OnValidSubmit="() => _sent = true">
+            <DataAnnotationsValidator />
+            <VetoStack Gap="VetoSpacing.Medium" Align="VetoAlign.Start">
+                <VetoRadioGroup TestId="contact" Label="How should we reach you?" Required="true" @bind-Value="_form.Contact">
+                    <VetoRadio TestId="contact-email" Value='"email"' Label="Email" />
+                    <VetoRadio TestId="contact-phone" Value='"phone"' Label="Phone" />
+                </VetoRadioGroup>
+                <button class="demo-submit" type="submit" data-testid="contact-submit">Continue</button>
+                @if (_sent)
+                {
+                    <span data-testid="contact-sent">Saved</span>
+                }
+            </VetoStack>
+        </EditForm>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+
+</DocsPage>
+
+@code {
+    private enum Plan { Free, Pro, Team, Enterprise }
+
+    private Plan _plan = Plan.Pro;
+    private string? _size = "m";
+    private readonly string[] _sizes = ["s", "m", "l", "xl", "xxl"];
+    private int _shipping = 1;
+    private readonly string[] _yesNo = ["Yes", "No"];
+    private string? _scratch = "Yes";
+    private string? _fixed = "No";
+    private bool _sent;
+    private readonly ContactModel _form = new();
+
+    private sealed class ContactModel
+    {
+        [Required( ErrorMessage = "Pick one." )]
+        public string? Contact { get; set; }
+    }
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("Value", "TValue?", "default", "The chosen value. Use @bind-Value."),
+        new("ChildContent", "RenderFragment?", "null", "VetoRadio options: Value, Label or child content, Disabled."),
+        new("Items", "IEnumerable<TValue>?", "null", "Options generated from data, before any children."),
+        new("ItemText", "Func<TValue, string>?", "ToString()", "An Items option's label."),
+        new("ItemDisabled", "Func<TValue, bool>?", "null", "Whether an Items option is disabled."),
+        new("Orientation", "VetoOrientation", "Vertical", "A column, or a wrapping row."),
+        new("Label / HelperText", "string?", "null", "The group's name and guidance. Label names the radiogroup."),
+        new("AriaLabel", "string?", "null", "The group's accessible name when there is no Label."),
+        new("Color / Size / Variant", "VetoColor / VetoSize / VetoVariant", "Primary / Medium / Outlined", "Applied to every option."),
+        new("Disabled / ReadOnly / Required", "bool", "false", "Read-only keeps the options focusable but unchangeable."),
+        new("OnValueChanged", "EventCallback<TValue?>", "—", "Raised after the bound value changes.")
+    ];
+
+    private const string BasicCode = """
+        <VetoRadioGroup Label="Plan" @bind-Value="_plan">
+            <VetoRadio Value="Plan.Free" Label="Free" />
+            <VetoRadio Value="Plan.Pro" Label="Pro" />
+            <VetoRadio Value="Plan.Enterprise" Label="Enterprise" Disabled="true" />
+        </VetoRadioGroup>
+        """;
+
+    private const string ItemsCode = """
+        <VetoRadioGroup Label="Size" Orientation="VetoOrientation.Horizontal"
+                        Items="_sizes" ItemText="s => s.ToUpperInvariant()"
+                        ItemDisabled='s => s == "xxl"' @bind-Value="_size" />
+        """;
+
+    private const string RichCode = """
+        <VetoRadioGroup Label="Delivery" @bind-Value="_shipping">
+            <VetoRadio Value="1"><strong>Standard</strong> 3-5 days · free</VetoRadio>
+            <VetoRadio Value="2"><strong>Express</strong> Next day · €9</VetoRadio>
+        </VetoRadioGroup>
+        """;
+
+    private const string StatesCode = """
+        <VetoRadioGroup Label="Large" Size="VetoSize.Large" Items="_yesNo" @bind-Value="_answer" />
+        <VetoRadioGroup Label="Read-only" ReadOnly="true" Items="_yesNo" @bind-Value="_answer" />
+        """;
+
+    private const string FormCode = """
+        <EditForm Model="_form" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+            <VetoRadioGroup Label="How should we reach you?" Required="true" @bind-Value="_form.Contact">
+                <VetoRadio Value='"email"' Label="Email" />
+                <VetoRadio Value='"phone"' Label="Phone" />
+            </VetoRadioGroup>
+            <button type="submit">Continue</button>
+        </EditForm>
+        """;
+}

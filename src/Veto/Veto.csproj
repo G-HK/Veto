@@ -22,6 +22,7 @@
     <ProjectReference Include="..\Components\Veto.Kbd\Veto.Kbd.csproj" />
     <ProjectReference Include="..\Components\Veto.MagicTextBox\Veto.MagicTextBox.csproj" />
     <ProjectReference Include="..\Components\Veto.Menu\Veto.Menu.csproj" />
+    <ProjectReference Include="..\Components\Veto.RadioGroup\Veto.RadioGroup.csproj" />
     <ProjectReference Include="..\Components\Veto.Rating\Veto.Rating.csproj" />
     <ProjectReference Include="..\Components\Veto.Slider\Veto.Slider.csproj" />
     <ProjectReference Include="..\Components\Veto.TextBox\Veto.TextBox.csproj" />

@@ -1,0 +1,20 @@
+.radio-demo__option {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.radio-demo__option span {
+    font-size: var(--veto-font-size-sm);
+    color: var(--veto-color-text-muted);
+}
+
+.demo-submit {
+    padding: var(--veto-space-1) var(--veto-space-3);
+    font: inherit;
+    color: var(--veto-color-primary-contrast);
+    background-color: var(--veto-color-primary);
+    border: 0;
+    border-radius: var(--veto-radius-sm);
+    cursor: pointer;
+}

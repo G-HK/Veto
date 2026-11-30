@@ -1,0 +1,54 @@
+/* VetoRadio - a native radio input restyled, so the browser keeps the keyboard model. Sizes,
+   colours and variants come from the group as custom properties. */
+
+.veto-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--veto-space-2);
+    cursor: pointer;
+}
+
+.veto-radio__input {
+    appearance: none;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--veto-radio-size, 1.125rem);
+    height: var(--veto-radio-size, 1.125rem);
+    margin: 0;
+    background-color: var(--veto-radio-fill, var(--veto-color-surface));
+    border: 1.5px solid var(--veto-radio-border, var(--veto-color-border-strong));
+    border-radius: 50%;
+    cursor: inherit;
+    transition: border-color var(--veto-transition), box-shadow var(--veto-transition);
+}
+
+/* The dot is an inset shadow, so it scales with the size and animates for free. */
+.veto-radio__input:checked {
+    border-color: var(--veto-radio-accent, var(--veto-color-primary));
+    box-shadow: inset 0 0 0 calc(var(--veto-radio-size, 1.125rem) * 0.22) var(--veto-color-surface),
+                inset 0 0 0 var(--veto-radio-size, 1.125rem) var(--veto-radio-accent, var(--veto-color-primary));
+}
+
+.veto-radio:hover .veto-radio__input:not(:disabled) {
+    border-color: var(--veto-radio-accent, var(--veto-color-primary));
+}
+
+.veto-radio__input:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-radio-ring, var(--veto-focus-ring));
+}
+
+.veto-radio__input:checked:focus-visible {
+    box-shadow: inset 0 0 0 calc(var(--veto-radio-size, 1.125rem) * 0.22) var(--veto-color-surface),
+                inset 0 0 0 var(--veto-radio-size, 1.125rem) var(--veto-radio-accent, var(--veto-color-primary)),
+                var(--veto-radio-ring, var(--veto-focus-ring));
+}
+
+.veto-radio--disabled {
+    color: var(--veto-color-text-disabled);
+    cursor: not-allowed;
+}
+
+.veto-radio--disabled .veto-radio__input {
+    opacity: 0.55;
+}

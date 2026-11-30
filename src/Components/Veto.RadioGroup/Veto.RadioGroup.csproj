@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <PackageId>Veto.RadioGroup</PackageId>
+    <Version>2.0.0</Version>
+    <Description>Radio group for Veto: one choice out of several, generic over the value type, on native radio inputs.</Description>
+    <RootNamespace>Veto.Components.RadioGroup</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Veto.Core\Veto.Core.csproj" />
+  </ItemGroup>
+
+</Project>
