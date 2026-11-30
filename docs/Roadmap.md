@@ -53,7 +53,7 @@ reserved for page frames.
 | `VetoDivider` | **done** | Horizontal / vertical rule, optional inline label. |
 | `VetoSpacer` | **done** | Flexible gap that pushes siblings apart. |
 | `VetoCenter` | idea | Centers a single child on both axes. |
-| `VetoAspectRatio` | idea | Holds a ratio for media. |
+| `VetoAspectRatio` | **done** | Holds a width-to-height `Ratio` (default 16:9) at any width, in Veto.Layout.AspectRatio. Children are stretched over the box so tall content cannot break the ratio; several children stack, for an overlay on an image. `Fit` = Cover, Contain, Fill, None or ScaleDown for `img`/`video`. |
 | `VetoScrollArea` | idea | Fixed-height scroll region, styled scrollbars. |
 | `VetoSplitter` | idea | Two panes, draggable divider, persisted size. Real JS interop work. |
 | `VetoTilt3D` | **done** | Rewritten from the unusable `3dDiv` stub: pointer-tracking 3D tilt with optional glare. Pointer tracked in JS so nothing crosses into .NET per frame; dropped entirely under reduced motion and for coarse pointers. |
@@ -88,7 +88,7 @@ Assembled from the above. Opinionated on purpose - an app adopts one and fills s
 
 | Component | Status | Notes |
 |---|---|---|
-| `VetoBreakpointProvider` | planned | Publishes the current breakpoint; the sidebar, dock and grid all read it. Needed before any layout can be genuinely responsive. |
+| `VetoBreakpointProvider` | **done** | In Veto.Responsive. Cascades the current `VetoBreakpoint?` (null until measured, e.g. while prerendering) and raises `BreakpointChanged`. One `matchMedia` query per breakpoint, so subscribers re-render only when a breakpoint is crossed. `VetoBreakpoint` moved from Veto.Layouts.Shell to Veto.Core and gained `ExtraSmall` (below 640px; as a drawer breakpoint it means always docked). Not yet: the sidebar, dock and grid reading it - they still respond in CSS. |
 | `VetoHidden` | idea | Renders children only above/below a breakpoint. |
 
 ## 4. Navigation

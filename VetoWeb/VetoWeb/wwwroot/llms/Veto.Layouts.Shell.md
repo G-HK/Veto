@@ -95,7 +95,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Anchor` | `VetoAnchor` | `VetoAnchor.Left` | Which edge the drawer is attached to. |
 | `Width` | `string` | `"16rem"` | The drawer's width when fully open, as a CSS length. |
 | `MiniWidth` | `string` | `"4rem"` | The drawer's width when collapsed to an icon rail, as a CSS length. |
-| `Breakpoint` | `VetoBreakpoint` | `VetoBreakpoint.Medium` | For `Responsive`: the width below which the drawer stops pushing content aside and becomes a temporary overlay. |
+| `Breakpoint` | `VetoBreakpoint` | `VetoBreakpoint.Medium` | For `Responsive`: the width below which the drawer stops pushing content aside and becomes a temporary overlay. `ExtraSmall` keeps it docked at every width. |
 | `MiniBreakpoint` | `VetoBreakpoint?` |  | For `Responsive`: when set, the drawer collapses to an icon rail between this breakpoint and `Breakpoint`, giving the full three steps of full width, rail, then overlay. |
 | `ClipMode` | `VetoClipMode` | `VetoClipMode.Clipped` | Whether the drawer starts below the app bar or runs the full height. |
 | `ExpandOnHover` | `bool` | `true` | Expands a mini drawer while the pointer is over it. |

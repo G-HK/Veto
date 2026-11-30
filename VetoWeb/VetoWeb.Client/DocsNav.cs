@@ -57,7 +57,7 @@ public static class DocsNav
                         new VetoNavEntry { Label = "Link", Href = "/docs/components/link" },
                         new VetoNavEntry { Label = "Breadcrumbs", Href = "/docs/components/breadcrumbs" },
                         new VetoNavEntry { Label = "Menu", Href = "/docs/components/menu" },
-                        new VetoNavEntry { Label = "Tabs", Href = "/docs/components/tabs" }
+                        new VetoNavEntry { Label = "Tabs", Href = "/docs/components/tabs" },
                         new VetoNavEntry { Label = "App bar menu", Href = "/docs/components/app-bar-menu" }
                     ]
                 },
@@ -82,7 +82,9 @@ public static class DocsNav
                         new VetoNavEntry { Label = "Grid", Href = "/docs/components/grid" },
                         new VetoNavEntry { Label = "Container", Href = "/docs/components/container" },
                         new VetoNavEntry { Label = "Card", Href = "/docs/components/card" },
-                        new VetoNavEntry { Label = "Divider", Href = "/docs/components/divider" }
+                        new VetoNavEntry { Label = "Divider", Href = "/docs/components/divider" },
+                        new VetoNavEntry { Label = "Aspect ratio", Href = "/docs/components/aspect-ratio" },
+                        new VetoNavEntry { Label = "Breakpoint provider", Href = "/docs/components/breakpoint-provider" }
                     ]
                 },
                 new VetoNavEntry

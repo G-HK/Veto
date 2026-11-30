@@ -1,0 +1,19 @@
+@* Demo child for the breakpoint provider page: reads the cascaded breakpoint like any app component would. *@
+
+<div class="breakpoint-readout">
+    <span>Breakpoint: <strong data-testid="cascaded-breakpoint">@(Breakpoint?.ToString() ?? "unknown")</strong></span>
+
+    @if (Breakpoint is >= VetoBreakpoint.Medium)
+    {
+        <span data-testid="layout-wide">Wide layout: room for a sidebar.</span>
+    }
+    else
+    {
+        <span data-testid="layout-narrow">Narrow layout: one column.</span>
+    }
+</div>
+
+@code {
+    [CascadingParameter]
+    public VetoBreakpoint? Breakpoint { get; set; }
+}

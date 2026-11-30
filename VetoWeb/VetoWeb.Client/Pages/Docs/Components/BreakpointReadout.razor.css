@@ -1,0 +1,8 @@
+.breakpoint-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--veto-space-4);
+    padding: var(--veto-space-3);
+    border: 1px solid var(--veto-color-border);
+    border-radius: var(--veto-radius-md);
+}

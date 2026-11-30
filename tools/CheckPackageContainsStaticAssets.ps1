@@ -57,6 +57,7 @@ $expectedPackages = @(
     'Veto.Menu'
     'Veto.Navigation'
     'Veto.Rating'
+    'Veto.Responsive'
     'Veto.Slider'
     'Veto.Switch'
     'Veto.Table'
@@ -65,6 +66,7 @@ $expectedPackages = @(
     'Veto.TextBox'
     'Veto.Tilt'
     'Veto.Toast'
+    'Veto.Layout.AspectRatio'
     'Veto.Layout.Card'
     'Veto.Layout.Container'
     'Veto.Layout.Divider'
@@ -89,6 +91,7 @@ $expectedAssets = @{
     'Veto.TerminalBox'   = @('veto-terminal-box.js')
     'Veto.Gantt'         = @('veto-gantt.js', 'veto-gantt-store.js', 'veto-gantt-drag.js')
     'Veto.Tilt'          = @('veto-tilt.js')
+    'Veto.Responsive'    = @('veto-breakpoint.js')
     'Veto.Layouts.Dock'  = @('veto-dock.js')
     'Veto.Layouts.Shell' = @('veto-layout.js')
 }

@@ -110,6 +110,7 @@ and how to use it.
 | [`Veto.Menu`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Menu/README.md) | `VetoMenu`, `VetoMenuItem`, `VetoMenuLabel`, `VetoMenuDivider`, `VetoAppBarMenu` |
 | [`Veto.Navigation`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Navigation/README.md) | `VetoLink`, `VetoNavMenu`, `VetoBreadcrumbs` |
 | [`Veto.Rating`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Rating/README.md) | `VetoRating` |
+| [`Veto.Responsive`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Responsive/README.md) | `VetoBreakpointProvider` |
 | [`Veto.Slider`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Slider/README.md) | `VetoSlider` |
 | [`Veto.Switch`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Switch/README.md) | `VetoSwitch` |
 | [`Veto.Table`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Table/README.md) | `VetoTable` |
@@ -118,6 +119,7 @@ and how to use it.
 | [`Veto.TextBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.TextBox/README.md) | `VetoTextBox` |
 | [`Veto.Tilt`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Tilt/README.md) | `VetoTilt3D` |
 | [`Veto.Toast`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Toast/README.md) | `VetoToastHost`, `IVetoToastService` |
+| [`Veto.Layout.AspectRatio`](https://github.com/G-HK/Veto/blob/main/src/Components/Layout/Veto.Layout.AspectRatio/README.md) | `VetoAspectRatio` |
 | [`Veto.Layout.Card`](https://github.com/G-HK/Veto/blob/main/src/Components/Layout/Veto.Layout.Card/README.md) | `VetoCard` and its composed sections |
 | [`Veto.Layout.Container`](https://github.com/G-HK/Veto/blob/main/src/Components/Layout/Veto.Layout.Container/README.md) | `VetoContainer` |
 | [`Veto.Layout.Divider`](https://github.com/G-HK/Veto/blob/main/src/Components/Layout/Veto.Layout.Divider/README.md) | `VetoDivider` |

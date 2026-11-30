@@ -64,7 +64,8 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
 
     /// <summary>
     /// For <see cref="VetoDrawerVariant.Responsive"/>: the width below which the drawer stops
-    /// pushing content aside and becomes a temporary overlay.
+    /// pushing content aside and becomes a temporary overlay. <see cref="VetoBreakpoint.ExtraSmall"/>
+    /// keeps it docked at every width.
     /// </summary>
     [Parameter]
     public VetoBreakpoint Breakpoint { get; set; } = VetoBreakpoint.Medium;
@@ -115,13 +116,13 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
     /// Temporary always overlays; responsive does so below its breakpoint, which only CSS can
     /// know - so the scrim is rendered for both and CSS decides whether it is visible.
     /// </summary>
-    private bool ShowScrim => Variant is VetoDrawerVariant.Temporary or VetoDrawerVariant.Responsive;
+    private bool ShowScrim => EffectiveVariant is VetoDrawerVariant.Temporary or VetoDrawerVariant.Responsive;
 
     /// <summary>
     /// A closed temporary drawer is hidden from assistive technology; the other variants stay
     /// in the accessibility tree because they remain on screen in some form.
     /// </summary>
-    private bool IsHiddenFromAssistiveTech => Variant == VetoDrawerVariant.Temporary && !Open;
+    private bool IsHiddenFromAssistiveTech => EffectiveVariant == VetoDrawerVariant.Temporary && !Open;
 
     /// <inheritdoc />
     protected override void OnInitialized ()
@@ -135,7 +136,7 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
     {
         base.OnParametersSet();
 
-        Layout?.RegisterDrawer(Width, MiniWidth, Anchor, Variant, Breakpoint);
+        Layout?.RegisterDrawer(Width, MiniWidth, Anchor, EffectiveVariant, Breakpoint);
 
         if (Layout is not null && Layout.DrawerOpen != Open)
         {
@@ -153,7 +154,7 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
 
         // A temporary drawer overlays the page, so the page behind it must not scroll. Nothing
         // else here needs JavaScript.
-        var shouldLock = Variant == VetoDrawerVariant.Temporary && Open;
+        var shouldLock = EffectiveVariant == VetoDrawerVariant.Temporary && Open;
 
         if (shouldLock != _scrollLocked)
         {
@@ -165,13 +166,13 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
     /// <inheritdoc />
     protected override CssBuilder StartCssClass () =>
         base.StartCssClass()
-            .AddClass(Modifier(Variant.ToModifier()))
+            .AddClass(Modifier(EffectiveVariant.ToModifier()))
             .AddClass(Modifier(Anchor.ToModifier()))
             .AddClass(Modifier(Anchor.IsVertical() ? "side" : "horizontal"))
             .AddClass(Modifier("open"), Open)
             .AddClass(Modifier("closed"), !Open)
             .AddClass(Modifier("bordered"), Bordered)
-            .AddClass(Modifier("hover-expand"), ExpandOnHover && Variant == VetoDrawerVariant.Mini)
+            .AddClass(Modifier("hover-expand"), ExpandOnHover && EffectiveVariant == VetoDrawerVariant.Mini)
             .AddClass(Modifier("clipped"), ClipMode == VetoClipMode.Clipped)
             .AddClass(Modifier($"breakpoint-{Breakpoint.ToModifier()}"))
             // Lazy overload: the eager one would evaluate MiniBreakpoint.Value before the
@@ -185,7 +186,7 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
 
     private async Task OnKeyDownAsync ( KeyboardEventArgs args )
     {
-        if (args.Key == "Escape" && Open && Variant is VetoDrawerVariant.Temporary or VetoDrawerVariant.Responsive)
+        if (args.Key == "Escape" && Open && EffectiveVariant is VetoDrawerVariant.Temporary or VetoDrawerVariant.Responsive)
         {
             await CloseAsync();
         }
@@ -215,7 +216,7 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
     /// </summary>
     private async Task CloseIfStartingNarrowAsync ()
     {
-        if (_checkedInitialWidth || !CloseOnNarrowStart || !Open || Variant != VetoDrawerVariant.Responsive)
+        if (_checkedInitialWidth || !CloseOnNarrowStart || !Open || EffectiveVariant != VetoDrawerVariant.Responsive)
         {
             return;
         }
@@ -226,7 +227,7 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
         {
             _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Layouts.Shell/veto-layout.js");
 
-            if (!await _module.InvokeAsync<bool>("matchesMinWidth", BreakpointPixels))
+            if (!await _module.InvokeAsync<bool>("matchesMinWidth", Breakpoint.ToPixels()))
             {
                 await CloseAsync();
                 StateHasChanged();
@@ -248,13 +249,13 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
             return;
         }
 
-        if (Variant == VetoDrawerVariant.Responsive)
+        if (EffectiveVariant == VetoDrawerVariant.Responsive)
         {
             try
             {
                 _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Layouts.Shell/veto-layout.js");
 
-                if (await _module.InvokeAsync<bool>("matchesMinWidth", BreakpointPixels))
+                if (await _module.InvokeAsync<bool>("matchesMinWidth", Breakpoint.ToPixels()))
                 {
                     return; // Docked: navigating does not cover anything.
                 }
@@ -264,7 +265,7 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
                 return;
             }
         }
-        else if (Variant != VetoDrawerVariant.Temporary)
+        else if (EffectiveVariant != VetoDrawerVariant.Temporary)
         {
             return;
         }
@@ -273,12 +274,9 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
         StateHasChanged();
     }
 
-    private int BreakpointPixels => Breakpoint switch
-    {
-        VetoBreakpoint.Small => 640,
-        VetoBreakpoint.Large => 1280,
-        _ => 960
-    };
+    /// <summary>A responsive drawer whose breakpoint is ExtraSmall (0px) is docked at every width - persistent.</summary>
+    private VetoDrawerVariant EffectiveVariant =>
+        Variant == VetoDrawerVariant.Responsive && Breakpoint == VetoBreakpoint.ExtraSmall ? VetoDrawerVariant.Persistent : Variant;
 
     private async Task SetScrollLockAsync ( bool locked )
     {

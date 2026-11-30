@@ -1,0 +1,80 @@
+@page "/docs/components/breakpoint-provider"
+@rendermode InteractiveWebAssembly
+
+<PageTitle>Breakpoint provider — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Breakpoint provider"
+          Lead="Measures the viewport and cascades the current breakpoint to every component inside it, so markup - not just styling - can change with the screen size.">
+
+    <DemoBlock TestId="demo-cascade"
+               Title="Reading the breakpoint"
+               Description="A component inside the provider declares a VetoBreakpoint? cascading parameter. Resize the window: the readout and the layout choice change as a breakpoint is crossed, and only then."
+               Code="@CascadeCode">
+        <VetoBreakpointProvider BreakpointChanged="OnBreakpointChanged">
+            <BreakpointReadout />
+        </VetoBreakpointProvider>
+        <p class="breakpoint-demo__log">
+            BreakpointChanged: <strong data-testid="changed-value">@(_last?.ToString() ?? "-")</strong>,
+            raised <span data-testid="changed-count">@_changes</span> times
+        </p>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-scale"
+               Title="The breakpoints"
+               Description="Mobile-first: each breakpoint runs from its own width up to the next. The enum is ordered smallest first, so >= and < compare widths. The drawer, grid and dashboard use the same widths in their CSS.">
+        <table class="breakpoint-demo__table">
+            <thead><tr><th>Breakpoint</th><th>From</th></tr></thead>
+            <tbody>
+                @foreach (var breakpoint in Enum.GetValues<VetoBreakpoint>())
+                {
+                    <tr><td><code>@breakpoint</code></td><td>@breakpoint.ToPixels()px</td></tr>
+                }
+            </tbody>
+        </table>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+
+</DocsPage>
+
+@code {
+    private VetoBreakpoint? _last;
+    private int _changes;
+
+    private void OnBreakpointChanged ( VetoBreakpoint breakpoint )
+    {
+        _last = breakpoint;
+        _changes++;
+    }
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("ChildContent", "RenderFragment?", "null", "The components that read the breakpoint. The provider renders no element of its own."),
+        new("BreakpointChanged", "EventCallback<VetoBreakpoint>", "-", "Raised when the breakpoint is first measured and whenever it changes after that."),
+        new("(cascaded)", "VetoBreakpoint?", "null", "What children receive. Null until measured - while prerendering - so treat null as unknown.")
+    ];
+
+    private const string CascadeCode =
+        """
+        <!-- MainLayout.razor -->
+        <VetoBreakpointProvider>
+            @Body
+        </VetoBreakpointProvider>
+
+        <!-- Any component inside -->
+        @if (Breakpoint is >= VetoBreakpoint.Medium)
+        {
+            <WideLayout />
+        }
+        else
+        {
+            <NarrowLayout />
+        }
+
+        @code {
+            [CascadingParameter]
+            public VetoBreakpoint? Breakpoint { get; set; }
+        }
+        """;
+}

@@ -1,0 +1,94 @@
+@page "/docs/components/aspect-ratio"
+@rendermode InteractiveWebAssembly
+
+<PageTitle>Aspect ratio — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Aspect ratio"
+          Lead="A box that keeps its width-to-height ratio at any width, so media holds its space before it loads and never jumps the page.">
+
+    <DemoBlock TestId="demo-ratios"
+               Title="Ratios"
+               Description="The box takes the width it is given and derives its height. 16:9 is the default; pass any width divided by height."
+               Code="@RatiosCode">
+        <VetoGrid Columns="1" ColumnsSmall="3" Gap="VetoSpacing.Medium">
+            <VetoAspectRatio TestId="wide">
+                <div class="aspect-demo__fill">16 : 9</div>
+            </VetoAspectRatio>
+            <VetoAspectRatio Ratio="4.0 / 3" TestId="classic">
+                <div class="aspect-demo__fill">4 : 3</div>
+            </VetoAspectRatio>
+            <VetoAspectRatio Ratio="1" TestId="square">
+                <div class="aspect-demo__fill">1 : 1</div>
+            </VetoAspectRatio>
+        </VetoGrid>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-fit"
+               Title="Fitting media"
+               Description="An image or video child is stretched over the box and fitted with Fit - Cover crops, Contain letterboxes, Fill stretches."
+               Code="@FitCode">
+        <div class="aspect-demo">
+            <VetoGrid Columns="1" ColumnsSmall="3" Gap="VetoSpacing.Medium">
+                <VetoAspectRatio Fit="VetoAspectFit.Cover" TestId="fit-cover" Class="aspect-demo__frame">
+                    <img src="favicon.svg" alt="Veto logo, cropped" />
+                </VetoAspectRatio>
+                <VetoAspectRatio Fit="VetoAspectFit.Contain" TestId="fit-contain" Class="aspect-demo__frame">
+                    <img src="favicon.svg" alt="Veto logo, letterboxed" />
+                </VetoAspectRatio>
+                <VetoAspectRatio Fit="VetoAspectFit.Fill" TestId="fit-fill" Class="aspect-demo__frame">
+                    <img src="favicon.svg" alt="Veto logo, stretched" />
+                </VetoAspectRatio>
+            </VetoGrid>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-overflow"
+               Title="Content cannot stretch it"
+               Description="CSS aspect-ratio alone gives way to content taller than the box. Here every child is taken out of flow, so the box keeps its ratio and the extra is clipped. Children stack, which is how a caption sits over an image."
+               Code="@OverflowCode">
+        <VetoAspectRatio Ratio="3" TestId="overflow">
+            <div class="aspect-demo__fill">
+                <p>@LongText</p>
+            </div>
+            <div class="aspect-demo__caption" data-testid="overflow-caption">Caption layered on top</div>
+        </VetoAspectRatio>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+
+</DocsPage>
+
+@code {
+    private static readonly string LongText =
+        string.Join(" ", Enumerable.Repeat("Far more text than a 3:1 box has room for.", 14));
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("Ratio", "double", "16 / 9", "Width divided by height. Must be finite and greater than zero."),
+        new("Fit", "VetoAspectFit", "Cover", "How an img or video child fills the box: Cover, Contain, Fill, None or ScaleDown."),
+        new("ChildContent", "RenderFragment?", "null", "The media. Every direct child is stretched over the box.")
+    ];
+
+    private const string RatiosCode =
+        """
+        <VetoAspectRatio>                 <!-- 16:9 -->
+        <VetoAspectRatio Ratio="4.0 / 3">
+        <VetoAspectRatio Ratio="1">       <!-- square -->
+        """;
+
+    private const string FitCode =
+        """
+        <VetoAspectRatio Fit="VetoAspectFit.Contain">
+            <img src="logo.svg" alt="Logo" />
+        </VetoAspectRatio>
+        """;
+
+    private const string OverflowCode =
+        """
+        <VetoAspectRatio Ratio="3">
+            <img src="hero.jpg" alt="" />
+            <div class="caption">Caption layered on top</div>
+        </VetoAspectRatio>
+        """;
+}

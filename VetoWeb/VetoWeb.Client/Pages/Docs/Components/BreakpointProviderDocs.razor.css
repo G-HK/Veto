@@ -1,0 +1,14 @@
+.breakpoint-demo__log {
+    margin: var(--veto-space-3) 0 0;
+    color: var(--veto-color-text-muted, inherit);
+}
+
+.breakpoint-demo__table {
+    border-collapse: collapse;
+}
+
+.breakpoint-demo__table th,
+.breakpoint-demo__table td {
+    padding: var(--veto-space-1) var(--veto-space-4) var(--veto-space-1) 0;
+    text-align: start;
+}

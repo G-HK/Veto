@@ -47,6 +47,7 @@
     <Project Path="src/Components/Veto.Menu/Veto.Menu.csproj" />
     <Project Path="src/Components/Veto.Navigation/Veto.Navigation.csproj" />
     <Project Path="src/Components/Veto.Rating/Veto.Rating.csproj" />
+    <Project Path="src/Components/Veto.Responsive/Veto.Responsive.csproj" />
     <Project Path="src/Components/Veto.Slider/Veto.Slider.csproj" />
     <Project Path="src/Components/Veto.Switch/Veto.Switch.csproj" />
     <Project Path="src/Components/Veto.Table/Veto.Table.csproj" />
@@ -57,6 +58,7 @@
     <Project Path="src/Components/Veto.Toast/Veto.Toast.csproj" />
   </Folder>
   <Folder Name="/src/Components/Layout/">
+    <Project Path="src/Components/Layout/Veto.Layout.AspectRatio/Veto.Layout.AspectRatio.csproj" />
     <Project Path="src/Components/Layout/Veto.Layout.Card/Veto.Layout.Card.csproj" />
     <Project Path="src/Components/Layout/Veto.Layout.Container/Veto.Layout.Container.csproj" />
     <Project Path="src/Components/Layout/Veto.Layout.Divider/Veto.Layout.Divider.csproj" />

@@ -48,19 +48,6 @@ public enum VetoDrawerVariant
     Responsive
 }
 
-/// <summary>Viewport widths the layout responds at.</summary>
-public enum VetoBreakpoint
-{
-    /// <summary>640px.</summary>
-    Small,
-
-    /// <summary>960px.</summary>
-    Medium,
-
-    /// <summary>1280px.</summary>
-    Large
-}
-
 /// <summary>How a drawer relates to the app bar.</summary>
 public enum VetoClipMode
 {
@@ -79,15 +66,6 @@ public static class VetoShellExtensions
 
     /// <summary>Returns the modifier suffix for a drawer variant, e.g. <c>temporary</c>.</summary>
     public static string ToModifier ( this VetoDrawerVariant variant ) => variant.ToString().ToLowerInvariant();
-
-    /// <summary>Returns the modifier suffix for a breakpoint, e.g. <c>md</c>.</summary>
-    public static string ToModifier ( this VetoBreakpoint breakpoint ) =>
-        breakpoint switch
-        {
-            VetoBreakpoint.Small => "sm",
-            VetoBreakpoint.Large => "lg",
-            _ => "md"
-        };
 
     /// <summary>True when the anchor runs down a side rather than across the top or bottom.</summary>
     public static bool IsVertical ( this VetoAnchor anchor ) =>

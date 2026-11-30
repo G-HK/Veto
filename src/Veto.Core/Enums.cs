@@ -243,9 +243,49 @@ public enum VetoJustify
     SpaceEvenly
 }
 
+/// <summary>
+/// Viewport widths the library responds at, smallest first, so ordinary comparison works:
+/// <c>breakpoint &gt;= VetoBreakpoint.Medium</c> means "at least 960px wide". Each value is the
+/// band from its own width up to the next one.
+/// </summary>
+public enum VetoBreakpoint
+{
+    /// <summary>Below 640px - phones.</summary>
+    ExtraSmall,
+
+    /// <summary>640px and up.</summary>
+    Small,
+
+    /// <summary>960px and up.</summary>
+    Medium,
+
+    /// <summary>1280px and up.</summary>
+    Large
+}
+
 /// <summary>Turns the layout enums into the modifier suffixes their CSS uses.</summary>
 public static class VetoLayoutExtensions
 {
+    /// <summary>Returns the modifier suffix for a breakpoint, e.g. <c>md</c>.</summary>
+    public static string ToModifier ( this VetoBreakpoint breakpoint ) =>
+        breakpoint switch
+        {
+            VetoBreakpoint.ExtraSmall => "xs",
+            VetoBreakpoint.Small => "sm",
+            VetoBreakpoint.Large => "lg",
+            _ => "md"
+        };
+
+    /// <summary>The viewport width, in CSS pixels, at which a breakpoint starts.</summary>
+    public static int ToPixels ( this VetoBreakpoint breakpoint ) =>
+        breakpoint switch
+        {
+            VetoBreakpoint.ExtraSmall => 0,
+            VetoBreakpoint.Small => 640,
+            VetoBreakpoint.Large => 1280,
+            _ => 960
+        };
+
     /// <summary>Returns the modifier suffix for an orientation: <c>row</c> or <c>column</c>.</summary>
     public static string ToModifier ( this VetoOrientation orientation ) =>
         orientation == VetoOrientation.Horizontal

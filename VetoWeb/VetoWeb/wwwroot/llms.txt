@@ -26,6 +26,7 @@ Facts an agent gets wrong without being told:
 - [Veto.Handbook](https://veto.blackpanda.be/llms/Veto.Handbook.md): A long-form documentation page built from a list of sections, with `VetoHandbookToc` for the table of contents that tracks where the reader is.
 - [Veto.Icon](https://veto.blackpanda.be/llms/Veto.Icon.md): `VetoIcon` and `VetoIcons`, the built-in SVG icon set. No icon font and no external requests.
 - [Veto.Kbd](https://veto.blackpanda.be/llms/Veto.Kbd.md): Keyboard keys and shortcuts in text: `VetoKbd`, `VetoShortcut` and `VetoShortcutList`.
+- [Veto.Layout.AspectRatio](https://veto.blackpanda.be/llms/Veto.Layout.AspectRatio.md): A box that keeps a width-to-height ratio at any width - for images, video, maps and embeds that would otherwise collapse or jump while they load.
 - [Veto.Layout.Card](https://veto.blackpanda.be/llms/Veto.Layout.Card.md): A card surface for grouping related content, with optional composed sections: header, title, description, content and footer.
 - [Veto.Layout.Container](https://veto.blackpanda.be/llms/Veto.Layout.Container.md): Centres content and caps its width at one of a fixed set of sizes.
 - [Veto.Layout.Divider](https://veto.blackpanda.be/llms/Veto.Layout.Divider.md): A horizontal or vertical rule between pieces of content.
@@ -42,6 +43,7 @@ Facts an agent gets wrong without being told:
 - [Veto.Menu](https://veto.blackpanda.be/llms/Veto.Menu.md): A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider` - plus `VetoContextMenu` for right-click menus and `VetoAppBarMenu` for a desktop File/Edit/View menu bar.
 - [Veto.Navigation](https://veto.blackpanda.be/llms/Veto.Navigation.md): `VetoLink` (active-route aware), `VetoNavMenu` (driven by a list of `VetoNavEntry`, with groups and badges) and `VetoBreadcrumbs`.
 - [Veto.Rating](https://veto.blackpanda.be/llms/Veto.Rating.md): A star rating input that works with any icon, supports half values and binds to any numeric type.
+- [Veto.Responsive](https://veto.blackpanda.be/llms/Veto.Responsive.md): `VetoBreakpointProvider` measures the viewport and cascades the current `VetoBreakpoint` to every component inside it, so markup - not just styling - can change with the screen size.
 - [Veto.Slider](https://veto.blackpanda.be/llms/Veto.Slider.md): A slider for any numeric type, with marks, snapping and an optional second thumb for ranges.
 - [Veto.Switch](https://veto.blackpanda.be/llms/Veto.Switch.md): A toggle switch. It is two-state on a `bool` and three-state on a `bool?`.
 - [Veto.Table](https://veto.blackpanda.be/llms/Veto.Table.md): A templated table: you supply the header, a row template and an optional footer.
