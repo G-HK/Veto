@@ -1,0 +1,193 @@
+@page "/docs/components/check-box"
+@rendermode InteractiveWebAssembly
+@using System.ComponentModel.DataAnnotations
+@using Veto.Components.Switch
+
+<PageTitle>Check box — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Check box"
+          Lead="A check box bound to a bool - or, bound to a bool?, a three-state one whose indeterminate value means 'some of these'. It shares the switch's state machine, in a square skin.">
+
+    <DemoBlock TestId="demo-basic"
+               Title="Checked and unchecked"
+               Description="Bound to a bool. Click the box or its label, or focus it and press Space."
+               Code="@BasicCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Start">
+            <VetoCheckBox TValue="bool" TestId="basic" Label="Remember me" HelperText="Stay signed in on this device." @bind-Value="_remember" />
+            <span class="demo-value" data-testid="basic-value">@_remember</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-select-all"
+               Title="Select all"
+               Description="The classic three-state use. The parent is indeterminate while only some children are checked; checking it checks them all, and unchecking clears them. It is a ThreeState check box with Order OffIndeterminateOn, so a click on the indeterminate box checks it, bound to a bool? the page works out from the children."
+               Code="@SelectAllCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Start">
+            <VetoCheckBox TValue="bool?" TestId="all" ThreeState="true" Order="VetoSwitchOrder.OffIndeterminateOn"
+                          Label="All toppings" Value="AllState" ValueChanged="SetAll" ValueExpression="() => AllState" />
+            <div class="checkbox-demo__children">
+                @foreach (var topping in _toppings)
+                {
+                    <VetoCheckBox TValue="bool" TestId="@($"topping-{topping.Name}")" Label="@topping.Name" @bind-Value="topping.On" />
+                }
+            </div>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-three-state"
+               Title="Three states and cycle order"
+               Description="Bound to a bool? with ThreeState, a click walks off → on → indeterminate. Order changes the walk, exactly as on the switch, and ShowStateText names the state beside the box."
+               Code="@ThreeStateCode">
+        <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.ExtraLarge" Wrap="true">
+            <VetoCheckBox TValue="bool?" TestId="tri" ThreeState="true" ShowStateText="true" Label="Archived" @bind-Value="_tri" />
+            <VetoCheckBox TValue="bool?" TestId="tri-middle" ThreeState="true" ShowStateText="true" Order="VetoSwitchOrder.OffIndeterminateOn"
+                          OnText="Include" OffText="Exclude" IndeterminateText="Any" Label="Filter" @bind-Value="_filter" />
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-styles"
+               Title="Sizes, colours and states"
+               Description="The library's size, colour and variant enums, plus disabled, read-only and a label above the box."
+               Code="@StylesCode">
+        <VetoStack Gap="VetoSpacing.Large">
+            <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Large" Wrap="true" Align="VetoAlign.Center">
+                <VetoCheckBox TValue="bool" Size="VetoSize.Small" Label="Small" @bind-Value="_scratch" />
+                <VetoCheckBox TValue="bool" Label="Medium" @bind-Value="_scratch" />
+                <VetoCheckBox TValue="bool" TestId="size-lg" Size="VetoSize.Large" Label="Large" @bind-Value="_scratch" />
+            </VetoStack>
+            <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Large" Wrap="true" Align="VetoAlign.Center">
+                <VetoCheckBox TValue="bool" Color="VetoColor.Success" Label="Success" @bind-Value="_on" />
+                <VetoCheckBox TValue="bool" Color="VetoColor.Warning" Label="Warning" @bind-Value="_on" />
+                <VetoCheckBox TValue="bool" Color="VetoColor.Danger" Label="Danger" @bind-Value="_on" />
+                <VetoCheckBox TValue="bool" Variant="VetoVariant.Soft" Label="Soft" @bind-Value="_scratch" />
+            </VetoStack>
+            <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Large" Wrap="true" Align="VetoAlign.Center">
+                <VetoCheckBox TValue="bool" TestId="disabled" Disabled="true" Label="Disabled" @bind-Value="_on" />
+                <VetoCheckBox TValue="bool" TestId="readonly" ReadOnly="true" Label="Read-only" @bind-Value="_on" />
+                <VetoCheckBox TValue="bool" LabelPlacement="VetoSwitchLabelPlacement.Top" Label="Label on top" @bind-Value="_scratch" />
+                <VetoCheckBox TValue="bool" TestId="unlabelled" OnText="Selected" OffText="Not selected" @bind-Value="_scratch" />
+            </VetoStack>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-form"
+               Title="In a form"
+               Description="Inside an EditForm it validates against the model like every other Veto input."
+               Code="@FormCode">
+        <EditForm Model="_form" OnValidSubmit="() => _accepted = true">
+            <DataAnnotationsValidator />
+            <VetoStack Gap="VetoSpacing.Medium" Align="VetoAlign.Start">
+                <VetoCheckBox TValue="bool" TestId="terms" Required="true" Label="I accept the terms" @bind-Value="_form.Terms" />
+                <button class="demo-submit" type="submit" data-testid="terms-submit">Continue</button>
+                @if (_accepted)
+                {
+                    <span data-testid="terms-accepted">Accepted</span>
+                }
+            </VetoStack>
+        </EditForm>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+
+</DocsPage>
+
+@code {
+    private bool _remember = true;
+    private bool? _tri;
+    private bool? _filter;
+    private bool _scratch;
+    private bool _on = true;
+    private bool _accepted;
+    private readonly TermsModel _form = new();
+
+    private sealed class Topping ( string name, bool on )
+    {
+        public string Name { get; } = name;
+        public bool On { get; set; } = on;
+    }
+
+    private readonly List<Topping> _toppings = [new("Cheese", true), new("Olives", false), new("Basil", false)];
+
+    private bool? AllState => _toppings.All(t => t.On) ? true : _toppings.Any(t => t.On) ? null : false;
+
+    // Anything but off checks every child, as select-all boxes do.
+    private void SetAll ( bool? value )
+    {
+        foreach (var topping in _toppings)
+        {
+            topping.On = value is not false;
+        }
+    }
+
+    private sealed class TermsModel
+    {
+        [Range( typeof(bool), "true", "true", ErrorMessage = "Please accept the terms." )]
+        public bool Terms { get; set; }
+    }
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("Value", "bool / bool?", "default", "The bound state. Use @bind-Value. Null is indeterminate."),
+        new("ThreeState", "bool", "false", "Cycle through indeterminate as well. Needs TValue bool?."),
+        new("Order", "VetoSwitchOrder", "OffOnIndeterminate", "The order a three-state box walks in."),
+        new("Label", "string?", "null", "The label beside the box. Clicking it toggles the box."),
+        new("LabelPlacement", "VetoSwitchLabelPlacement", "End", "End, Start or Top."),
+        new("ShowStateText", "bool", "false", "Shows the current state's text beside the box."),
+        new("OnText / OffText / IndeterminateText", "string", "On / Off / Indeterminate", "State texts; also the accessible name when there is no Label."),
+        new("CheckedIcon / IndeterminateIcon", "string?", "Check / Minus", "The marks drawn in the box."),
+        new("Color", "VetoColor", "Primary", "The fill when checked or indeterminate."),
+        new("Size / Variant", "VetoSize / VetoVariant", "Medium / Outlined", "The library's size and variant enums."),
+        new("BeforeChange", "Func<bool?, Task<bool>>?", "null", "Asked before each change; return false to keep the current state."),
+        new("Loading", "bool", "false", "Busy: input is ignored."),
+        new("Disabled / ReadOnly / Required", "bool", "false", "As on every Veto input."),
+        new("OnValueChanged", "EventCallback<TValue?>", "—", "Raised after the bound value changes.")
+    ];
+
+    private const string BasicCode = """
+        <VetoCheckBox TValue="bool" Label="Remember me" @bind-Value="_remember" />
+        """;
+
+    private const string SelectAllCode = """
+        <!-- OffIndeterminateOn: a click on the indeterminate box moves it to checked. -->
+        <VetoCheckBox TValue="bool?" ThreeState="true" Order="VetoSwitchOrder.OffIndeterminateOn"
+                      Label="All toppings" Value="AllState" ValueChanged="SetAll" ValueExpression="() => AllState" />
+
+        @foreach (var topping in _toppings)
+        {
+            <VetoCheckBox TValue="bool" Label="@topping.Name" @bind-Value="topping.On" />
+        }
+
+        @code {
+            bool? AllState => _toppings.All(t => t.On) ? true
+                            : _toppings.Any(t => t.On) ? null : false;
+
+            void SetAll(bool? value)
+            {
+                foreach (var t in _toppings) t.On = value is not false;
+            }
+        }
+        """;
+
+    private const string ThreeStateCode = """
+        <VetoCheckBox TValue="bool?" ThreeState="true" ShowStateText="true" Label="Archived" @bind-Value="_archived" />
+        <VetoCheckBox TValue="bool?" ThreeState="true" Order="VetoSwitchOrder.OffIndeterminateOn"
+                      OnText="Include" OffText="Exclude" IndeterminateText="Any" Label="Filter" @bind-Value="_filter" />
+        """;
+
+    private const string StylesCode = """
+        <VetoCheckBox TValue="bool" Size="VetoSize.Large" Color="VetoColor.Success" Label="Large" @bind-Value="_on" />
+        <VetoCheckBox TValue="bool" Disabled="true" Label="Disabled" Value="true" />
+        <VetoCheckBox TValue="bool" LabelPlacement="VetoSwitchLabelPlacement.Top" Label="Label on top" @bind-Value="_on" />
+        """;
+
+    private const string FormCode = """
+        <EditForm Model="_form" OnValidSubmit="Continue">
+            <DataAnnotationsValidator />
+            <VetoCheckBox TValue="bool" Required="true" Label="I accept the terms" @bind-Value="_form.Terms" />
+            <button type="submit">Continue</button>
+        </EditForm>
+
+        // [Range(typeof(bool), "true", "true", ErrorMessage = "Please accept the terms.")]
+        """;
+}

@@ -1,0 +1,180 @@
+/* VetoCheckBox - VetoSwitch's states in a square skin, from the same tokens. */
+
+.veto-checkbox {
+    --veto-checkbox-accent: var(--veto-color-primary);
+    --veto-checkbox-ring: var(--veto-focus-ring);
+    --veto-checkbox-size: 1.125rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--veto-space-1);
+    font-family: var(--veto-font-sans);
+    font-size: var(--veto-font-size-md);
+    line-height: var(--veto-line-height);
+    color: var(--veto-color-text);
+}
+
+.veto-checkbox__row {
+    display: flex;
+    align-items: center;
+    gap: var(--veto-space-2);
+}
+
+.veto-checkbox--label-top .veto-checkbox__row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--veto-space-1);
+}
+
+.veto-checkbox__label {
+    font-size: var(--veto-font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.veto-checkbox__required {
+    margin-inline-start: var(--veto-space-1);
+    color: var(--veto-color-danger);
+}
+
+.veto-checkbox__state {
+    font-size: var(--veto-font-size-sm);
+    color: var(--veto-color-text-muted);
+}
+
+/* Control */
+
+.veto-checkbox__button {
+    display: inline-flex;
+    flex: none;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: none;
+    border-radius: var(--veto-radius-sm);
+    color: inherit;
+    cursor: pointer;
+}
+
+.veto-checkbox__button:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-checkbox-ring);
+}
+
+.veto-checkbox__box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--veto-checkbox-size);
+    height: var(--veto-checkbox-size);
+    font-size: calc(var(--veto-checkbox-size) * 0.8);
+    color: var(--veto-color-primary-contrast, #fff);
+    background-color: var(--veto-color-surface);
+    border: 1.5px solid var(--veto-border-color, var(--veto-color-border-strong));
+    border-radius: var(--veto-radius-sm);
+    transition: background-color var(--veto-transition), border-color var(--veto-transition);
+}
+
+.veto-checkbox__button:hover:not(:disabled) .veto-checkbox__box {
+    border-color: var(--veto-checkbox-accent);
+}
+
+/* Checked and indeterminate both fill with the accent; the mark tells them apart. */
+
+.veto-checkbox--on .veto-checkbox__box,
+.veto-checkbox--three-state.veto-checkbox--indeterminate .veto-checkbox__box {
+    background-color: var(--veto-checkbox-accent);
+    border-color: var(--veto-checkbox-accent);
+}
+
+/* Colours */
+
+.veto-checkbox--secondary { --veto-checkbox-accent: var(--veto-color-secondary); }
+.veto-checkbox--neutral { --veto-checkbox-accent: var(--veto-color-border-strong); }
+.veto-checkbox--success { --veto-checkbox-accent: var(--veto-color-success); }
+.veto-checkbox--warning { --veto-checkbox-accent: var(--veto-color-warning); }
+
+.veto-checkbox--danger {
+    --veto-checkbox-accent: var(--veto-color-danger);
+    --veto-checkbox-ring: var(--veto-focus-ring-danger);
+}
+
+/* Sizes */
+
+.veto-checkbox--xs { --veto-checkbox-size: 0.875rem; font-size: var(--veto-font-size-xs); }
+.veto-checkbox--sm { --veto-checkbox-size: 1rem; font-size: var(--veto-font-size-sm); }
+.veto-checkbox--lg { --veto-checkbox-size: 1.375rem; font-size: var(--veto-font-size-lg); }
+.veto-checkbox--xl { --veto-checkbox-size: 1.75rem; font-size: var(--veto-font-size-xl); }
+
+/* Variants, as on the switch. */
+
+.veto-checkbox--filled .veto-checkbox__box {
+    background-color: var(--veto-color-surface-disabled);
+    border-color: transparent;
+}
+
+.veto-checkbox--soft .veto-checkbox__box {
+    background-color: color-mix(in srgb, var(--veto-checkbox-accent) 18%, var(--veto-color-surface));
+    border-color: transparent;
+}
+
+.veto-checkbox--ghost .veto-checkbox__box,
+.veto-checkbox--text .veto-checkbox__box,
+.veto-checkbox--underlined .veto-checkbox__box {
+    background-color: transparent;
+}
+
+.veto-checkbox--elevated .veto-checkbox__box {
+    border-color: transparent;
+    box-shadow: var(--veto-shadow-sm), var(--veto-shadow-md);
+}
+
+/* Disabled, read-only, invalid, busy */
+
+.veto-checkbox--disabled,
+.veto-checkbox--disabled .veto-checkbox__label,
+.veto-checkbox--disabled .veto-checkbox__state {
+    color: var(--veto-color-text-disabled);
+    cursor: not-allowed;
+}
+
+.veto-checkbox__button:disabled {
+    cursor: not-allowed;
+}
+
+.veto-checkbox--disabled .veto-checkbox__box {
+    opacity: 0.55;
+}
+
+.veto-checkbox--readonly .veto-checkbox__button {
+    cursor: default;
+}
+
+.veto-checkbox--invalid .veto-checkbox__box {
+    border-color: var(--veto-color-danger);
+}
+
+.veto-checkbox--invalid .veto-checkbox__button:focus-visible {
+    box-shadow: var(--veto-focus-ring-danger);
+}
+
+.veto-checkbox--busy .veto-checkbox__button {
+    cursor: progress;
+}
+
+.veto-checkbox--busy .veto-checkbox__box {
+    opacity: 0.6;
+}
+
+/* Messages */
+
+.veto-checkbox__message {
+    margin: 0;
+    font-size: var(--veto-font-size-sm);
+    color: var(--veto-color-text-muted);
+}
+
+.veto-checkbox__message--error {
+    color: var(--veto-color-danger);
+}
