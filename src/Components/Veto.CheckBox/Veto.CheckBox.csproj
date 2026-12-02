@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <PackageId>Veto.CheckBox</PackageId>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <Description>Check box for Veto: on/off, or three-state with an indeterminate value, sharing VetoSwitch's state machine.</Description>
     <RootNamespace>Veto.Components.CheckBox</RootNamespace>
   </PropertyGroup>

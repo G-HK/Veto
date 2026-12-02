@@ -41,7 +41,11 @@ jobs:
       # The meta package references every other package, so building it builds all of them -
       # and nothing else. The docs site and the test project are the slow half of the solution
       # and only the tests need them.
-      - name: Build packages
+      #
+      # Every package targets net10.0 (LTS) and net11.0 (TargetFrameworks in
+      # src/Directory.Build.props), and the 11 SDK builds both. "Verify package contents" fails
+      # the run if a package comes out without either one.
+      - name: Build packages (net10.0 and net11.0)
         run: dotnet build src/Veto/Veto.csproj -c Release
 
       - name: Build tests

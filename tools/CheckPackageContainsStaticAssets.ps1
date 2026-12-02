@@ -5,7 +5,7 @@
     Verifies the packed .nupkg files contain what they are supposed to contain.
 
 .DESCRIPTION
-    Two failures this catches, both of which are silent at pack time and only surface in a
+    Three failures this catches, all of which are silent at pack time and only surface in a
     consumer's app:
 
     1. A package stopped being produced at all - a project dropped out of the solution, or
@@ -15,6 +15,9 @@
     2. A Razor class library's static web assets did not make it into the package. The build
        still succeeds and the assembly is fine; the JS module or stylesheet is simply absent,
        and the component fails at runtime in the consumer's browser with a 404.
+
+    3. A package lost one of the .NET versions it supports - .NET 10 (LTS) or .NET 11 - so an
+       app on that version can no longer install it.
 
     Run it against the output folder of `dotnet pack` before pushing anything.
 
@@ -102,6 +105,10 @@ $expectedAssets = @{
     'Veto.Layouts.Shell' = @('veto-layout.js')
 }
 
+# The .NET versions every package targets: .NET 10 (LTS) and .NET 11. Matches TargetFrameworks
+# in src/Directory.Build.props.
+$expectedFrameworks = @('net10.0', 'net11.0')
+
 # Accepts "Veto.Gantt,Veto.Core" as one argument too, which is how a command line hands it over.
 $Only = @($Only | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
 
@@ -157,10 +164,13 @@ foreach ($id in $expectedPackages) {
             }
         }
 
-        if (-not ($entries | Where-Object { $_ -like 'lib/*.dll' -or $_ -like 'lib/*/*.dll' })) {
-            # The meta package is dependency-only by design and has an assembly of its own for
-            # AddVeto(), so every package here is expected to carry one.
-            $failures.Add("$id contains no assembly under lib/")
+        # Every package carries an assembly for each supported .NET - the meta package too, for
+        # AddVeto(). A framework dropped from TargetFrameworks still builds and packs cleanly; this
+        # is the only place it shows before a consumer on that .NET cannot restore the package.
+        foreach ($tfm in $expectedFrameworks) {
+            if (-not ($entries | Where-Object { $_ -like "lib/$tfm/*.dll" })) {
+                $failures.Add("$id contains no assembly for $tfm under lib/$tfm/")
+            }
         }
     }
     finally {

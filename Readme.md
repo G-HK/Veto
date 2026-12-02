@@ -95,9 +95,9 @@ and how to use it.
 | --- | --- |
 | `Veto` | Meta package: depends on everything below |
 | [`Veto.Core`](https://github.com/G-HK/Veto/blob/main/src/Veto.Core/README.md) | Base classes, builders, shared enums, design tokens |
-| [`Veto.Theming`](https://github.com/G-HK/Veto/blob/main/src/Veto.Theming/README.md) | Theme provider, theme service, theme toggle |
+| [`Veto.Theming`](https://github.com/G-HK/Veto/blob/main/src/Veto.Theming/README.md) | `VetoThemeProvider`, `VetoThemeToggle`, `IVetoThemeService` |
 | [`Veto.BlinkText`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.BlinkText/README.md) | `VetoBlinkText` |
-| [`Veto.Buttons`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Buttons/README.md) | `VetoButton`, `VetoIconButton`, `VetoButtonGroup`, `VetoButtonReveal` |
+| [`Veto.Buttons`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Buttons/README.md) | `VetoButton`, `VetoIconButton`, `VetoButtonGroup` (with `VetoButtonGroupSeparator`, `VetoButtonGroupText`), `VetoButtonReveal` |
 | [`Veto.CheckBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.CheckBox/README.md) | `VetoCheckBox` |
 | [`Veto.Code`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Code/README.md) | `VetoCode` |
 | [`Veto.Cron`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Cron/README.md) | `VetoCron` and its parser, describer and scheduler |
@@ -108,8 +108,8 @@ and how to use it.
 | [`Veto.Icon`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Icon/README.md) | `VetoIcon` and the built-in icon set |
 | [`Veto.Kbd`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Kbd/README.md) | `VetoKbd`, `VetoShortcut`, `VetoShortcutList` |
 | [`Veto.MagicTextBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.MagicTextBox/README.md) | `VetoMagicTextBox` - collapses when the text outruns its space |
-| [`Veto.Menu`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Menu/README.md) | `VetoMenu`, `VetoMenuItem`, `VetoMenuLabel`, `VetoMenuDivider`, `VetoAppBarMenu` |
-| [`Veto.Navigation`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Navigation/README.md) | `VetoLink`, `VetoNavMenu`, `VetoBreadcrumbs` |
+| [`Veto.Menu`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Menu/README.md) | `VetoMenu`, `VetoMenuItem`, `VetoMenuLabel`, `VetoMenuDivider`, `VetoAppBarMenu`, `VetoAppBarMenuSpacer`, `VetoContextMenu` |
+| [`Veto.Navigation`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Navigation/README.md) | `VetoLink`, `VetoNavMenu`, `VetoBreadcrumbs`, `VetoBreadcrumb` |
 | [`Veto.RadioGroup`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.RadioGroup/README.md) | `VetoRadioGroup`, `VetoRadio` |
 | [`Veto.NumberInput`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.NumberInput/README.md) | `VetoNumberInput` |
 | [`Veto.Rating`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Rating/README.md) | `VetoRating` |
@@ -117,7 +117,7 @@ and how to use it.
 | [`Veto.Select`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Select/README.md) | `VetoSelect`, `VetoKeyedSelect`, `VetoMultiSelect` |
 | [`Veto.Slider`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Slider/README.md) | `VetoSlider` |
 | [`Veto.Switch`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Switch/README.md) | `VetoSwitch` |
-| [`Veto.Table`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Table/README.md) | `VetoTable` |
+| [`Veto.Table`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Table/README.md) | `VetoTable`, `VetoTableSortHeader` |
 | [`Veto.Tabs`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Tabs/README.md) | `VetoTabs`, `VetoTab` |
 | [`Veto.TerminalBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.TerminalBox/README.md) | `VetoTerminalBox`, `VetoTerminalLine` |
 | [`Veto.TextBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.TextBox/README.md) | `VetoTextBox`, `VetoTextArea` |
@@ -132,10 +132,10 @@ and how to use it.
 | [`Veto.Layout.Stack`](https://github.com/G-HK/Veto/blob/main/src/Components/Layout/Veto.Layout.Stack/README.md) | `VetoStack` |
 | [`Veto.Layouts.Shell`](https://github.com/G-HK/Veto/blob/main/src/Layouts/Veto.Layouts.Shell/README.md) | `VetoLayout`, `VetoAppBar`, `VetoDrawer`, `VetoMainContent`, `VetoFooter` |
 | [`Veto.Layouts.Dashboard`](https://github.com/G-HK/Veto/blob/main/src/Layouts/Veto.Layouts.Dashboard/README.md) | `VetoDashboard`, `VetoDashboardTile` |
-| [`Veto.Layouts.DashboardLayout`](https://github.com/G-HK/Veto/blob/main/src/Layouts/Veto.Layouts.DashboardLayout/README.md) | Ready-made dashboard page layout |
+| [`Veto.Layouts.DashboardLayout`](https://github.com/G-HK/Veto/blob/main/src/Layouts/Veto.Layouts.DashboardLayout/README.md) | `VetoDashboardLayout`: a ready-made dashboard page layout |
 | [`Veto.Layouts.Dock`](https://github.com/G-HK/Veto/blob/main/src/Layouts/Veto.Layouts.Dock/README.md) | `VetoDock`, `VetoDockItem` |
-| [`Veto.Layouts.DockLayout`](https://github.com/G-HK/Veto/blob/main/src/Layouts/Veto.Layouts.DockLayout/README.md) | Ready-made dock page layout |
-| [`Veto.Layouts.DocsLayout`](https://github.com/G-HK/Veto/blob/main/src/Layouts/Veto.Layouts.DocsLayout/README.md) | Ready-made documentation page layout |
+| [`Veto.Layouts.DockLayout`](https://github.com/G-HK/Veto/blob/main/src/Layouts/Veto.Layouts.DockLayout/README.md) | `VetoDockLayout`: a ready-made dock page layout |
+| [`Veto.Layouts.DocsLayout`](https://github.com/G-HK/Veto/blob/main/src/Layouts/Veto.Layouts.DocsLayout/README.md) | `VetoDocsLayout`: a ready-made documentation page layout |
 
 Each package has its own version and is released on its own (see [Releasing](#releasing)).
 

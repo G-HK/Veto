@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <PackageId>Veto.Tabs</PackageId>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <Description>Tabs for Veto: a tab list and its panels, with keyboard navigation and lazy panels.</Description>
     <RootNamespace>Veto.Components.Tabs</RootNamespace>
   </PropertyGroup>
