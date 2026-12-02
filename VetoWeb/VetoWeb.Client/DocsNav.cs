@@ -49,6 +49,7 @@ public static class DocsNav
                         new VetoNavEntry { Label = "Multi select", Href = "/docs/components/multi-select" },
                         new VetoNavEntry { Label = "Switch", Href = "/docs/components/switch" },
                         new VetoNavEntry { Label = "Check box", Href = "/docs/components/check-box" },
+                        new VetoNavEntry { Label = "Radio group", Href = "/docs/components/radio-group" },
                         new VetoNavEntry { Label = "Slider", Href = "/docs/components/slider" },
                         new VetoNavEntry { Label = "Rating", Href = "/docs/components/rating" }
                     ]

@@ -7,7 +7,7 @@
     <label @ref="RootElement" @attributes="InnerAttributes" class="@CssClass" style="@CssStyle" data-testid="@TestId">
         @* A read-only group cannot be stopped with the disabled attribute - that would also drop it
            from the tab order - so the click that would select is cancelled in the browser instead. *@
-        <input type="radio"
+        <input type="@(Group.Multiple ? "checkbox" : "radio")"
                id="@ElementId"
                class="veto-radio__input"
                name="@Group.GroupName"

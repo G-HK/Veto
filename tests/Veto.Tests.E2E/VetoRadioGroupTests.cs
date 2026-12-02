@@ -30,6 +30,72 @@ public class VetoRadioGroupTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task Multiple_is_a_named_group_of_check_boxes_bound_to_a_list ()
+    {
+        await GotoComponentAsync(Route);
+
+        var group = Component("toppings");
+        await Expect(group).ToHaveAttributeAsync("role", "group");
+        await Expect(group).ToHaveAccessibleNameAsync("Toppings (up to 3)");
+        await Expect(group.GetByRole(AriaRole.Checkbox)).ToHaveCountAsync(6);
+        await Expect(group.GetByRole(AriaRole.Radio)).ToHaveCountAsync(0);
+
+        // Several stay chosen together, in the order they were picked; a second click unchecks.
+        var value = Page.GetByTestId("toppings-value");
+        await Expect(value).ToHaveTextAsync("Olives");
+        await group.GetByRole(AriaRole.Checkbox, new() { Name = "Peppers" }).CheckAsync();
+        await group.GetByRole(AriaRole.Checkbox, new() { Name = "Mushrooms" }).CheckAsync();
+        await Expect(value).ToHaveTextAsync("Olives, Peppers, Mushrooms");
+
+        await group.GetByRole(AriaRole.Checkbox, new() { Name = "Olives" }).UncheckAsync();
+        await Expect(value).ToHaveTextAsync("Peppers, Mushrooms");
+
+        // Space toggles the focused box, as on any check box.
+        await group.GetByRole(AriaRole.Checkbox, new() { Name = "Peppers" }).FocusAsync();
+        await Page.Keyboard.PressAsync("Space");
+        await Expect(value).ToHaveTextAsync("Mushrooms");
+    }
+
+    [Fact]
+    public async Task Multiple_disables_the_rest_at_MaxSelected_and_skips_disabled_options ()
+    {
+        await GotoComponentAsync(Route);
+
+        var group = Component("toppings");
+        await Expect(group.GetByRole(AriaRole.Checkbox, new() { Name = "Anchovies" })).ToBeDisabledAsync();
+
+        // Olives is preset; two more reach the limit of three.
+        await group.GetByRole(AriaRole.Checkbox, new() { Name = "Peppers" }).CheckAsync();
+        await group.GetByRole(AriaRole.Checkbox, new() { Name = "Onions" }).CheckAsync();
+        await Expect(group.GetByRole(AriaRole.Checkbox, new() { Name = "Mushrooms" })).ToBeDisabledAsync();
+        await Expect(group.GetByRole(AriaRole.Checkbox, new() { Name = "Pineapple" })).ToBeDisabledAsync();
+        await Expect(group.GetByRole(AriaRole.Checkbox, new() { Name = "Onions" })).ToBeEnabledAsync();
+
+        // Unchecking one frees the rest again.
+        await group.GetByRole(AriaRole.Checkbox, new() { Name = "Onions" }).UncheckAsync();
+        await Expect(group.GetByRole(AriaRole.Checkbox, new() { Name = "Mushrooms" })).ToBeEnabledAsync();
+        await Expect(Page.GetByTestId("toppings-value")).ToHaveTextAsync("Olives, Peppers");
+    }
+
+    [Fact]
+    public async Task Multiple_validates_the_bound_list_in_a_form ()
+    {
+        await GotoComponentAsync(Route);
+
+        var group = Component("topics");
+        await Page.GetByTestId("topics-submit").ClickAsync();
+        await Expect(group.GetByRole(AriaRole.Alert)).ToHaveTextAsync("Pick at least one.");
+        await Expect(group).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(Page.GetByTestId("topics-sent")).ToHaveCountAsync(0);
+
+        // Choosing one clears the error at once; then the form submits.
+        await Radio("topics-releases").CheckAsync();
+        await Expect(group.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+        await Page.GetByTestId("topics-submit").ClickAsync();
+        await Expect(Page.GetByTestId("topics-sent")).ToBeVisibleAsync();
+    }
+
+    [Fact]
     public async Task Clicking_an_option_or_its_label_selects_it ()
     {
         await GotoComponentAsync(Route);

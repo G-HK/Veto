@@ -6,11 +6,11 @@
 @if (Visible)
 {
     <div class="@RootCssClass" style="@RootCssStyle" data-testid="@TestId"
-         role="radiogroup"
+         role="@(Multiple ? "group" : "radiogroup")"
          aria-labelledby="@(HasLabel ? LabelId : null)"
          aria-label="@(HasLabel ? null : AriaLabel)"
          aria-describedby="@DescribedBy"
-         aria-required="@(Required ? "true" : null)"
+         aria-required="@(Required && !Multiple ? "true" : null)"
          aria-invalid="@(HasErrors ? "true" : null)"
          aria-readonly="@(ReadOnly ? "true" : null)"
          aria-disabled="@(Disabled ? "true" : null)">

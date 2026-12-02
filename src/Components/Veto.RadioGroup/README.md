@@ -38,9 +38,16 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 
 <VetoRadioGroup Label="Size" Orientation="VetoOrientation.Horizontal"
                 Items="_sizes" ItemText="s => s.ToUpperInvariant()" @bind-Value="_size" />
+
+@* Several choices: check boxes in the group's style, bound to a list. *@
+<VetoRadioGroup Label="Toppings" Multiple="true" MaxSelected="3" Items="_toppings" @bind-Values="_chosen" />
+
+@code { IReadOnlyList<string> _chosen = []; }
 ```
 
 The options are native radio inputs sharing one `name`, so the browser supplies the keyboard: one Tab stop for the group, arrow keys to move and select, disabled options skipped. A `VetoRadio` with child content can carry any markup as its label.
+
+With `Multiple` they are native check boxes instead, in an ARIA `group`: Tab reaches each one and Space toggles it. The choice binds through `@bind-Values` (an `IReadOnlyList<TValue>` in pick order), validation follows that list, and `MaxSelected` disables the rest once the limit is reached.
 
 ## Documentation
 

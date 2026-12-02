@@ -31,7 +31,7 @@ public partial class VetoRadio<TValue> : VetoComponentBase
 
     private bool IsChecked => Group?.IsSelected(Value) ?? false;
 
-    private bool IsDisabled => Disabled || (Group?.IsDisabled ?? false);
+    private bool IsDisabled => Disabled || (Group is not null && (Group.IsDisabled || Group.IsLockedByLimit(Value)));
 
     /// <inheritdoc />
     protected override CssBuilder StartCssClass ()
