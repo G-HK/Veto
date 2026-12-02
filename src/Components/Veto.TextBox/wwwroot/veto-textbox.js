@@ -5,7 +5,8 @@
  * the Clipboard API needs a secure context and a user gesture, and neither is guaranteed.
  */
 export async function copyText(text) {
-    try {
+    try
+    {
         await navigator.clipboard.writeText(text);
         return true;
     } catch {
@@ -24,14 +25,16 @@ export function measure(el) {
  * them; the inline styles are dropped when it ends and the stylesheet takes over again.
  */
 export function slide(el, from, ms) {
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    {
         return;
     }
 
     finish(el);
     const to = el.getBoundingClientRect().height;
 
-    if (Math.abs(to - from) < 1) {
+    if (Math.abs(to - from) < 1)
+    {
         return;
     }
 
@@ -50,7 +53,8 @@ export function slide(el, from, ms) {
 function finish(el) {
     clearTimeout(el._vetoSlideTimer);
 
-    if (el._vetoSlideDone) {
+    if (el._vetoSlideDone)
+    {
         el.removeEventListener('transitionend', el._vetoSlideDone);
         el._vetoSlideDone = null;
     }

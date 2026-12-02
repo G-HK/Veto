@@ -1,8 +1,8 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Veto.Core;
 
 namespace Veto.Components.TextBox;
@@ -214,8 +214,8 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>, IAsyncDisposab
 
     private IJSObjectReference? _module;
 
-    private async Task<IJSObjectReference> ModuleAsync ()
-        => _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.TextBox/veto-textbox.js");
+    private async Task<IJSObjectReference> ModuleAsync () =>
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.TextBox/veto-textbox.js");
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync ()
@@ -372,16 +372,16 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>, IAsyncDisposab
     }
 
     /// <inheritdoc />
-    protected override string? FormatValueAsString ( TValue? value )
-        => Format is not null && value is IFormattable formattable
+    protected override string? FormatValueAsString ( TValue? value ) =>
+        Format is not null && value is IFormattable formattable
             ? formattable.ToString(Format, CultureInfo.InvariantCulture)
             : base.FormatValueAsString(value);
 
     /// <inheritdoc />
     protected override bool TryParseValueFromString (
         string? value,
-        [MaybeNullWhen( false )] out TValue result,
-        [NotNullWhen( false )] out string? validationErrorMessage )
+        [MaybeNullWhen(false)] out TValue result,
+        [NotNullWhen(false)] out string? validationErrorMessage )
     {
         var parsed = Format is null
             ? BindConverter.TryConvertTo<TValue>(value, CultureInfo.CurrentCulture, out var converted)
