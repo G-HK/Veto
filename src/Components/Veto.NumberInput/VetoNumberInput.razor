@@ -1,0 +1,106 @@
+@namespace Veto.Components.NumberInput
+@typeparam TValue
+@inherits VetoInputBase<TValue>
+
+@if (Visible)
+{
+    <div class="@RootCssClass" style="@RootCssStyle" data-testid="@TestId">
+        @if (!string.IsNullOrWhiteSpace(Label))
+        {
+            <label class="veto-number-input__label" for="@ElementId">
+                @Label
+                @if (Required)
+                {
+                    <span class="veto-number-input__required" aria-hidden="true">*</span>
+                }
+            </label>
+        }
+
+        @* Arrows and Page Up/Down step the value, so they must not also move the caret or scroll
+           the page. Blazor cannot prevent a default conditionally, so the field does it here. *@
+        <div class="veto-number-input__field"
+             onkeydown="if(event.target.tagName==='INPUT'&&['ArrowUp','ArrowDown','PageUp','PageDown'].includes(event.key))event.preventDefault()">
+            @if (Steppers == VetoNumberSteppers.Split)
+            {
+                @StepperButton(-1, DecreaseLabel, VetoIcons.Minus, CanDecrease, "decrease")
+            }
+
+            <div class="veto-number-input__box">
+                @if (!string.IsNullOrEmpty(Prefix))
+                {
+                    <span class="veto-number-input__affix" aria-hidden="true">@Prefix</span>
+                }
+
+                @* @bind rather than value/@onchange: when a clamp lands on the value already bound,
+                   only @bind makes Blazor rewrite the text the user typed. *@
+                <input @ref="InputElement"
+                       @attributes="InnerAttributes"
+                       id="@ElementId"
+                       name="@NameAttributeValue"
+                       class="veto-number-input__input @FieldValidationClass"
+                       type="text"
+                       inputmode="@(Min is >= 0 && IsInteger ? "numeric" : "decimal")"
+                       autocomplete="off"
+                       role="spinbutton"
+                       aria-valuenow="@ValueNow"
+                       aria-valuemin="@MinText"
+                       aria-valuemax="@MaxText"
+                       aria-required="@(Required ? "true" : null)"
+                       aria-invalid="@(HasErrors ? "true" : null)"
+                       aria-describedby="@DescribedBy"
+                       placeholder="@Placeholder"
+                       disabled="@Disabled"
+                       readonly="@ReadOnly"
+                       @bind:get="CurrentValueAsString"
+                       @bind:set="CommitAsync"
+                       @bind:event="onchange"
+                       @oninput="OnInput"
+                       @onkeydown="OnKeyDownAsync" />
+
+                @if (!string.IsNullOrEmpty(Suffix))
+                {
+                    <span class="veto-number-input__affix" aria-hidden="true">@Suffix</span>
+                }
+
+                @if (Steppers == VetoNumberSteppers.Stacked)
+                {
+                    <span class="veto-number-input__stack">
+                        @StepperButton(1, IncreaseLabel, VetoIcons.ChevronUp, CanIncrease, "increase")
+                        @StepperButton(-1, DecreaseLabel, VetoIcons.ChevronDown, CanDecrease, "decrease")
+                    </span>
+                }
+            </div>
+
+            @if (Steppers == VetoNumberSteppers.Split)
+            {
+                @StepperButton(1, IncreaseLabel, VetoIcons.Plus, CanIncrease, "increase")
+            }
+        </div>
+
+        @if (HasErrors)
+        {
+            <p class="veto-number-input__message veto-number-input__message--error" id="@ErrorId" role="alert">
+                @ValidationMessages.First()
+            </p>
+        }
+        else if (!string.IsNullOrWhiteSpace(HelperText))
+        {
+            <p class="veto-number-input__message" id="@HelperId">@HelperText</p>
+        }
+    </div>
+}
+
+@code {
+    // The steppers are not tab stops: the spinbutton itself is the one control, keyboard and all.
+    private RenderFragment StepperButton ( int direction, string label, string icon, bool enabled, string part ) =>
+        @<button type="button"
+                 class="veto-number-input__stepper veto-number-input__stepper--@part"
+                 tabindex="-1"
+                 aria-label="@label"
+                 title="@label"
+                 disabled="@(!enabled)"
+                 data-testid="@(TestId is null ? null : $"{TestId}-{part}")"
+                 @onclick="() => StepAsync(direction)">
+            <VetoIcon Icon="@icon" Size="VetoIconSize.Inherit" />
+        </button>;
+}

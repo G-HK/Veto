@@ -8,6 +8,15 @@
           Title="Text box"
           Lead="A single-line input with a label, helper text and validation, generic over the value it binds to.">
 
+    <p class="docs-note" data-testid="choice-note">
+        <strong>Typing a number?</strong>
+        A text box binds numbers too (<code>TValue="int"</code>), which is right for a number that
+        is only typed - an id, a year. When it has a range, a step or a unit - a quantity, a
+        price - use the <a href="/docs/components/number-input">number input</a> instead: stepper
+        buttons, <code>Min</code>/<code>Max</code> with clamping, <code>Prefix</code> and
+        <code>Suffix</code>, and parsing in the user's culture.
+    </p>
+
     <DemoBlock TestId="demo-basic"
                Title="Basic"
                Description="A label, a placeholder and helper text. The label is wired to the input, so clicking it focuses the field."

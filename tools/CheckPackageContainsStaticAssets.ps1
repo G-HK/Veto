@@ -58,6 +58,7 @@ $expectedPackages = @(
     'Veto.Menu'
     'Veto.Navigation'
     'Veto.RadioGroup'
+    'Veto.NumberInput'
     'Veto.Rating'
     'Veto.Responsive'
     'Veto.Select'
