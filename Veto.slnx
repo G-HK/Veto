@@ -49,6 +49,7 @@
     <Project Path="src/Components/Veto.Navigation/Veto.Navigation.csproj" />
     <Project Path="src/Components/Veto.Rating/Veto.Rating.csproj" />
     <Project Path="src/Components/Veto.Responsive/Veto.Responsive.csproj" />
+    <Project Path="src/Components/Veto.Select/Veto.Select.csproj" />
     <Project Path="src/Components/Veto.Slider/Veto.Slider.csproj" />
     <Project Path="src/Components/Veto.Switch/Veto.Switch.csproj" />
     <Project Path="src/Components/Veto.Table/Veto.Table.csproj" />

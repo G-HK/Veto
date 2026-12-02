@@ -1,0 +1,247 @@
+@page "/docs/components/select"
+@rendermode InteractiveWebAssembly
+@using System.ComponentModel.DataAnnotations
+@using Veto.Components.Select
+
+<PageTitle>Select — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Select"
+          Lead="Pick one value from a list: a styled, keyboard-complete replacement for a native select, generic over the value type, with optional search.">
+
+    <DemoBlock TestId="demo-basic"
+               Title="Single select"
+               Description="Click the field, or focus it and press Arrow Down, Enter or Space. Arrows, Home and End move the highlight, typing letters jumps to the next country starting with them, Enter picks and Escape closes. Disabled options are skipped."
+               Code="@BasicCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Stretch">
+            <VetoSelect TValue="string" TestId="country" Label="Country" Placeholder="Choose a country"
+                        Items="_countries" ItemDisabled='c => c == "Denmark"' Clearable="true"
+                        HelperText="Denmark is not available yet." @bind-Value="_country" />
+            <span class="demo-value" data-testid="country-value">@(_country ?? "none")</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-search"
+               Title="Searchable"
+               Description="Searchable turns the field into a search box: typing filters the options, the first match is highlighted, and Enter picks it."
+               Code="@SearchCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Stretch">
+            <VetoSelect TValue="string" TestId="search" Label="Time zone" Searchable="true" Placeholder="Search time zones"
+                        Items="_zones" @bind-Value="_zone" />
+            <span class="demo-value" data-testid="search-value">@(_zone ?? "none")</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-objects"
+               Title="Objects and templates"
+               Description="Bind to any type. ItemText labels each option for search and type-ahead, ItemTemplate draws it in the list, and ValueTemplate draws the chosen one in the field."
+               Code="@ObjectsCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Stretch">
+            <VetoSelect TValue="Person" TestId="person" Label="Assignee" Placeholder="Unassigned"
+                        Items="_people" ItemText="p => p.Name" Color="VetoColor.Success" @bind-Value="_assignee">
+                <ItemTemplate Context="person">
+                    <span class="select-demo__person"><strong>@person.Name</strong><span>@person.Role</span></span>
+                </ItemTemplate>
+                <ValueTemplate Context="person">@person.Name · @person.Role</ValueTemplate>
+            </VetoSelect>
+            <span class="demo-value" data-testid="person-value">@(_assignee?.Name ?? "none")</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-keyed"
+               Title="Models bound by key"
+               Description="VetoKeyedSelect lists model objects but binds one of their keys: here the options are cars and the value is the chosen car's Id. ItemKey picks the key, ItemDisabled greys out discontinued models, and ValueText sets the field's own text - name, engine and power - apart from the list's."
+               Code="@KeyedCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Stretch">
+            <VetoKeyedSelect TItem="Car" TKey="int?" TestId="car" Label="Car" Placeholder="Choose a car" Clearable="true"
+                             Items="_cars" ItemKey="c => c.Id" ItemText='c => $"{c.Make} {c.Model}"'
+                             ItemDisabled="c => c.Discontinued" ValueText='c => $"{c.Make} {c.Model} · {c.Engine} · {c.Power} hp"'
+                             @bind-Value="_carId">
+                <ItemTemplate Context="car">
+                    <span class="select-demo__person">
+                        <strong>@car.Make @car.Model</strong>
+                        <span>@car.Engine · @car.Power hp@(car.Discontinued ? " · discontinued" : "")</span>
+                    </span>
+                </ItemTemplate>
+            </VetoKeyedSelect>
+            <span class="demo-value" data-testid="car-value">@(_carId?.ToString() ?? "none")</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-border"
+               Title="Border and background"
+               Description="Bordered turns the border off - the focus ring still shows, and an invalid field still turns red. BorderStyle, BorderColor and BorderWidth restyle it; Background takes any CSS background."
+               Code="@BorderCode">
+        <VetoGrid Columns="1" ColumnsSmall="3" Gap="VetoSpacing.Medium">
+            <VetoSelect TValue="string" TestId="borderless" Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_sizes" @bind-Value="_size" />
+            <VetoSelect TValue="string" TestId="dashed" Label="Dashed, 2px" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px" BorderColor="var(--veto-color-primary)" Items="_sizes" @bind-Value="_size" />
+            <VetoSelect TValue="string" TestId="tinted" Label="Tinted" Background="color-mix(in srgb, var(--veto-color-success) 12%, var(--veto-color-surface))" Items="_sizes" @bind-Value="_size" />
+        </VetoGrid>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-styles"
+               Title="Sizes, variants and states"
+               Description="The library's size and variant enums, plus disabled and read-only, neither of which opens."
+               Code="@StylesCode">
+        <VetoGrid Columns="1" ColumnsSmall="2" Gap="VetoSpacing.Medium">
+            <VetoSelect TValue="string" Label="Small, filled" Size="VetoSize.Small" Variant="VetoVariant.Filled" Items="_sizes" @bind-Value="_size" />
+            <VetoSelect TValue="string" Label="Large, soft" Size="VetoSize.Large" Variant="VetoVariant.Soft" Items="_sizes" @bind-Value="_size" />
+            <VetoSelect TValue="string" TestId="disabled" Label="Disabled" Disabled="true" Items="_sizes" @bind-Value="_size" />
+            <VetoSelect TValue="string" TestId="readonly" Label="Read-only" ReadOnly="true" Items="_sizes" @bind-Value="_size" />
+        </VetoGrid>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-form"
+               Title="In a form"
+               Description="Inside an EditForm it validates against the model like every other Veto input."
+               Code="@FormCode">
+        <EditForm Model="_form" OnValidSubmit="() => _saved = true">
+            <DataAnnotationsValidator />
+            <VetoStack Gap="VetoSpacing.Medium" Align="VetoAlign.Start">
+                <VetoSelect TValue="string" TestId="priority" Label="Priority" Required="true" Placeholder="Pick one"
+                            Items="_priorities" RootWidth="16rem" @bind-Value="_form.Priority" />
+                <button class="demo-submit" type="submit" data-testid="priority-submit">Save</button>
+                @if (_saved)
+                {
+                    <span data-testid="priority-saved">Saved</span>
+                }
+            </VetoStack>
+        </EditForm>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+
+</DocsPage>
+
+@code {
+    private sealed record Person ( string Name, string Role );
+
+    private sealed record Car ( int Id, string Make, string Model, string Engine, int Power, bool Discontinued = false );
+
+    private readonly Car[] _cars =
+    [
+        new(1, "Volkswagen", "Golf", "1.5 TSI", 150),
+        new(2, "Toyota", "Corolla", "1.8 Hybrid", 140),
+        new(3, "BMW", "320d", "2.0 Diesel", 190),
+        new(4, "Ford", "Focus RS", "2.3 EcoBoost", 350, Discontinued: true),
+        new(5, "Tesla", "Model 3", "Dual Motor", 498),
+        new(6, "Renault", "Zoe", "R135 Electric", 135, Discontinued: true),
+        new(7, "Volvo", "XC60", "2.0 T6 Plug-in", 350)
+    ];
+
+    private int? _carId = 2;
+
+    private readonly string[] _countries = ["Belgium", "Bulgaria", "Croatia", "Denmark", "Estonia", "Finland", "France", "Germany", "Greece", "Ireland", "Italy", "Netherlands", "Portugal", "Spain", "Sweden"];
+    private readonly string[] _zones = ["Europe/Amsterdam", "Europe/Brussels", "Europe/Lisbon", "Europe/London", "America/New_York", "America/Chicago", "America/Los_Angeles", "Asia/Tokyo", "Asia/Singapore", "Australia/Sydney"];
+    private readonly Person[] _people = [new("Ada Lovelace", "Engineering"), new("Grace Hopper", "Compilers"), new("Linus Torvalds", "Kernel")];
+    private readonly string[] _sizes = ["Small", "Medium", "Large"];
+    private readonly string[] _priorities = ["Low", "Normal", "High", "Urgent"];
+
+    private string? _country = "Belgium";
+    private string? _zone;
+    private Person? _assignee;
+    private string? _size = "Medium";
+    private bool _saved;
+    private readonly TaskModel _form = new();
+
+    private sealed class TaskModel
+    {
+        [Required( ErrorMessage = "Choose a priority." )]
+        public string? Priority { get; set; }
+    }
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("Value", "TValue?", "default", "The chosen option. Use @bind-Value."),
+        new("Items", "IEnumerable<TValue>?", "null", "The options."),
+        new("ItemText", "Func<TValue, string>?", "ToString()", "An option's text, also used by search and type-ahead."),
+        new("ItemDisabled", "Func<TValue, bool>?", "null", "Whether an option is disabled: shown, skipped by the keyboard, not pickable."),
+        new("ItemTemplate", "RenderFragment<TValue>?", "null", "Markup for an option in the list."),
+        new("ValueTemplate", "RenderFragment<TValue>?", "null", "Markup for the chosen option in the closed field."),
+        new("ValueText", "Func<TValue, string>?", "ItemText", "The chosen option's text in the field, when it should differ from the list's."),
+        new("ItemKey (VetoKeyedSelect)", "Func<TItem, TKey>", "required", "VetoKeyedSelect<TItem, TKey> only: the option's key, which is what Value holds."),
+        new("Searchable", "bool", "false", "Turns the field into a search box that filters the options."),
+        new("Filter", "Func<TValue, string, bool>?", "contains", "How search matches an option."),
+        new("NoResultsText", "string", "\"No matches\"", "Shown when a search matches nothing."),
+        new("Clearable / ClearLabel", "bool / string", "false / \"Clear\"", "A button that clears the value."),
+        new("MaxListHeight", "string", "\"16rem\"", "The list's tallest height before it scrolls."),
+        new("Bordered", "bool", "true", "Off removes the border; the focus ring and the invalid colour remain."),
+        new("BorderStyle", "VetoBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
+        new("BorderColor / BorderWidth", "string?", "null", "Any CSS colour / length. Focus and invalid colours still win."),
+        new("Background", "string?", "null", "Any CSS background: a colour or a gradient."),
+        new("Color", "VetoColor", "Primary", "The accent of the open field."),
+        new("Label / HelperText / Placeholder", "string?", "null", "As on every Veto input."),
+        new("Size / Variant / Radius", "—", "—", "As on VetoTextBox."),
+        new("Disabled / ReadOnly / Required", "bool", "false", "Disabled and read-only never open."),
+        new("OnValueChanged", "EventCallback<TValue?>", "—", "Raised after the bound value changes.")
+    ];
+
+    private const string BasicCode = """
+        <VetoSelect TValue="string" Label="Country" Placeholder="Choose a country"
+                    Items="_countries" ItemDisabled='c => c == "Denmark"' Clearable="true"
+                    @bind-Value="_country" />
+        """;
+
+    private const string SearchCode = """
+        <VetoSelect TValue="string" Label="Time zone" Searchable="true" Items="_zones" @bind-Value="_zone" />
+        """;
+
+    private const string ObjectsCode = """
+        <VetoSelect TValue="Person" Label="Assignee" Items="_people" ItemText="p => p.Name" @bind-Value="_assignee">
+            <ItemTemplate Context="person">
+                <strong>@person.Name</strong> <span>@person.Role</span>
+            </ItemTemplate>
+            <ValueTemplate Context="person">@person.Name · @person.Role</ValueTemplate>
+        </VetoSelect>
+        """;
+
+    private const string KeyedCode = """
+        <VetoKeyedSelect TItem="Car" TKey="int?" Label="Car" Placeholder="Choose a car" Clearable="true"
+                         Items="_cars" ItemKey="c => c.Id" ItemText='c => $"{c.Make} {c.Model}"'
+                         ItemDisabled="c => c.Discontinued" ValueText='c => $"{c.Make} {c.Model} · {c.Engine} · {c.Power} hp"'
+                         @bind-Value="_carId">
+            <ItemTemplate Context="car">
+                <strong>@car.Make @car.Model</strong>
+                <span>@car.Engine · @car.Power hp@(car.Discontinued ? " · discontinued" : "")</span>
+            </ItemTemplate>
+        </VetoKeyedSelect>
+
+        <span>@(_carId?.ToString() ?? "none")</span>
+
+        @code {
+            private sealed record Car ( int Id, string Make, string Model, string Engine, int Power, bool Discontinued = false );
+
+            private readonly Car[] _cars =
+            [
+                new(1, "Volkswagen", "Golf", "1.5 TSI", 150),
+                new(2, "Toyota", "Corolla", "1.8 Hybrid", 140),
+                new(3, "BMW", "320d", "2.0 Diesel", 190),
+                new(4, "Ford", "Focus RS", "2.3 EcoBoost", 350, Discontinued: true),
+                new(5, "Tesla", "Model 3", "Dual Motor", 498),
+                new(6, "Renault", "Zoe", "R135 Electric", 135, Discontinued: true),
+                new(7, "Volvo", "XC60", "2.0 T6 Plug-in", 350)
+            ];
+
+            private int? _carId = 2;   // the bound value is the key: the Toyota
+        }
+        """;
+
+    private const string BorderCode = """
+        <VetoSelect TValue="string" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_sizes" @bind-Value="_size" />
+        <VetoSelect TValue="string" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
+                    BorderColor="var(--veto-color-primary)" Items="_sizes" @bind-Value="_size" />
+        """;
+
+    private const string StylesCode = """
+        <VetoSelect TValue="string" Size="VetoSize.Large" Variant="VetoVariant.Soft" Items="_sizes" @bind-Value="_size" />
+        <VetoSelect TValue="string" Disabled="true" Items="_sizes" @bind-Value="_size" />
+        """;
+
+    private const string FormCode = """
+        <EditForm Model="_form" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+            <VetoSelect TValue="string" Label="Priority" Required="true" Items="_priorities" @bind-Value="_form.Priority" />
+            <button type="submit">Save</button>
+        </EditForm>
+        """;
+}
