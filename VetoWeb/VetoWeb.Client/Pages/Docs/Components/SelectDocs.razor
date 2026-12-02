@@ -48,6 +48,26 @@
         </VetoStack>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-keyed"
+               Title="Models bound by key"
+               Description="VetoKeyedSelect lists model objects but binds one of their keys: here the options are cars and the value is the chosen car's Id. ItemKey picks the key, ItemDisabled greys out discontinued models, and ValueText sets the field's own text - name, engine and power - apart from the list's."
+               Code="@KeyedCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Stretch">
+            <VetoKeyedSelect TItem="Car" TKey="int?" TestId="car" Label="Car" Placeholder="Choose a car" Clearable="true"
+                             Items="_cars" ItemKey="c => c.Id" ItemText='c => $"{c.Make} {c.Model}"'
+                             ItemDisabled="c => c.Discontinued" ValueText='c => $"{c.Make} {c.Model} · {c.Engine} · {c.Power} hp"'
+                             @bind-Value="_carId">
+                <ItemTemplate Context="car">
+                    <span class="select-demo__person">
+                        <strong>@car.Make @car.Model</strong>
+                        <span>@car.Engine · @car.Power hp@(car.Discontinued ? " · discontinued" : "")</span>
+                    </span>
+                </ItemTemplate>
+            </VetoKeyedSelect>
+            <span class="demo-value" data-testid="car-value">@(_carId?.ToString() ?? "none")</span>
+        </VetoStack>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-border"
                Title="Border and background"
                Description="Bordered turns the border off - the focus ring still shows, and an invalid field still turns red. BorderStyle, BorderColor and BorderWidth restyle it; Background takes any CSS background."
@@ -96,6 +116,21 @@
 @code {
     private sealed record Person ( string Name, string Role );
 
+    private sealed record Car ( int Id, string Make, string Model, string Engine, int Power, bool Discontinued = false );
+
+    private readonly Car[] _cars =
+    [
+        new(1, "Volkswagen", "Golf", "1.5 TSI", 150),
+        new(2, "Toyota", "Corolla", "1.8 Hybrid", 140),
+        new(3, "BMW", "320d", "2.0 Diesel", 190),
+        new(4, "Ford", "Focus RS", "2.3 EcoBoost", 350, Discontinued: true),
+        new(5, "Tesla", "Model 3", "Dual Motor", 498),
+        new(6, "Renault", "Zoe", "R135 Electric", 135, Discontinued: true),
+        new(7, "Volvo", "XC60", "2.0 T6 Plug-in", 350)
+    ];
+
+    private int? _carId = 2;
+
     private readonly string[] _countries = ["Belgium", "Bulgaria", "Croatia", "Denmark", "Estonia", "Finland", "France", "Germany", "Greece", "Ireland", "Italy", "Netherlands", "Portugal", "Spain", "Sweden"];
     private readonly string[] _zones = ["Europe/Amsterdam", "Europe/Brussels", "Europe/Lisbon", "Europe/London", "America/New_York", "America/Chicago", "America/Los_Angeles", "Asia/Tokyo", "Asia/Singapore", "Australia/Sydney"];
     private readonly Person[] _people = [new("Ada Lovelace", "Engineering"), new("Grace Hopper", "Compilers"), new("Linus Torvalds", "Kernel")];
@@ -123,6 +158,8 @@
         new("ItemDisabled", "Func<TValue, bool>?", "null", "Whether an option is disabled: shown, skipped by the keyboard, not pickable."),
         new("ItemTemplate", "RenderFragment<TValue>?", "null", "Markup for an option in the list."),
         new("ValueTemplate", "RenderFragment<TValue>?", "null", "Markup for the chosen option in the closed field."),
+        new("ValueText", "Func<TValue, string>?", "ItemText", "The chosen option's text in the field, when it should differ from the list's."),
+        new("ItemKey (VetoKeyedSelect)", "Func<TItem, TKey>", "required", "VetoKeyedSelect<TItem, TKey> only: the option's key, which is what Value holds."),
         new("Searchable", "bool", "false", "Turns the field into a search box that filters the options."),
         new("Filter", "Func<TValue, string, bool>?", "contains", "How search matches an option."),
         new("NoResultsText", "string", "\"No matches\"", "Shown when a search matches nothing."),
@@ -156,6 +193,37 @@
             </ItemTemplate>
             <ValueTemplate Context="person">@person.Name · @person.Role</ValueTemplate>
         </VetoSelect>
+        """;
+
+    private const string KeyedCode = """
+        <VetoKeyedSelect TItem="Car" TKey="int?" Label="Car" Placeholder="Choose a car" Clearable="true"
+                         Items="_cars" ItemKey="c => c.Id" ItemText='c => $"{c.Make} {c.Model}"'
+                         ItemDisabled="c => c.Discontinued" ValueText='c => $"{c.Make} {c.Model} · {c.Engine} · {c.Power} hp"'
+                         @bind-Value="_carId">
+            <ItemTemplate Context="car">
+                <strong>@car.Make @car.Model</strong>
+                <span>@car.Engine · @car.Power hp@(car.Discontinued ? " · discontinued" : "")</span>
+            </ItemTemplate>
+        </VetoKeyedSelect>
+
+        <span>@(_carId?.ToString() ?? "none")</span>
+
+        @code {
+            private sealed record Car ( int Id, string Make, string Model, string Engine, int Power, bool Discontinued = false );
+
+            private readonly Car[] _cars =
+            [
+                new(1, "Volkswagen", "Golf", "1.5 TSI", 150),
+                new(2, "Toyota", "Corolla", "1.8 Hybrid", 140),
+                new(3, "BMW", "320d", "2.0 Diesel", 190),
+                new(4, "Ford", "Focus RS", "2.3 EcoBoost", 350, Discontinued: true),
+                new(5, "Tesla", "Model 3", "Dual Motor", 498),
+                new(6, "Renault", "Zoe", "R135 Electric", 135, Discontinued: true),
+                new(7, "Volvo", "XC60", "2.0 T6 Plug-in", 350)
+            ];
+
+            private int? _carId = 2;   // the bound value is the key: the Toyota
+        }
         """;
 
     private const string BorderCode = """

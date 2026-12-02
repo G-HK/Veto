@@ -1,6 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Microsoft.AspNetCore.Components;
-using Veto.Core;
 
 namespace Veto.Components.Select;
 
@@ -18,36 +16,23 @@ namespace Veto.Components.Select;
 /// highlighted option is announced through <c>aria-activedescendant</c>.
 /// </para>
 /// <para>
-/// The list is positioned under the field in CSS, like <c>VetoMenu</c>'s panel - so it does not
-/// flip above a field near the bottom of the viewport, and an ancestor with
-/// <c>overflow: hidden</c> clips it. Both are what <c>VetoPopover</c> is planned for.
+/// The list is a popover in the browser's top layer, kept under the field by a small JS module,
+/// so no ancestor's <c>overflow</c> or stacking context can clip or cover it. It does not yet
+/// flip above a field near the bottom of the viewport; that is what <c>VetoPopover</c> is planned for.
 /// </para>
+/// <para>To bind a key of the option (an id) rather than the option itself, use <see cref="VetoKeyedSelect{TItem, TKey}"/>.</para>
 /// </remarks>
 /// <typeparam name="TValue">The type of the options and of the bound value.</typeparam>
-public partial class VetoSelect<TValue> : VetoSelectBase<TValue, TValue>
+public class VetoSelect<TValue> : VetoSingleSelectBase<TValue, TValue>
 {
-    /// <inheritdoc />
-    protected override string RootClass => "veto-select";
-
-    /// <summary>Markup for the chosen value in the closed field, in place of its text.</summary>
-    [Parameter]
-    public RenderFragment<TValue>? ValueTemplate { get; set; }
-
-    /// <summary>The accent of the open field and the highlighted option.</summary>
-    [Parameter]
-    public VetoColor Color { get; set; } = VetoColor.Primary;
-
     /// <inheritdoc />
     protected override bool HasValue => CurrentValue is not null && !EqualityComparer<TValue>.Default.Equals(CurrentValue, default);
 
     /// <inheritdoc />
-    protected override TValue EmptyValue => default!;
+    protected override TValue? SelectedItem => CurrentValue;
 
     /// <inheritdoc />
-    protected override bool CloseOnPick => true;
-
-    /// <summary>The chosen option's text, or null with nothing chosen.</summary>
-    protected string? SelectedText => HasValue ? TextOf(CurrentValue!) : null;
+    protected override TValue EmptyValue => default!;
 
     /// <inheritdoc />
     protected internal override bool IsSelected ( TValue item )
@@ -59,27 +44,6 @@ public partial class VetoSelect<TValue> : VetoSelectBase<TValue, TValue>
         // CurrentValue runs InputBase's change pipeline: @bind-Value and the EditContext stay in step.
         CurrentValue = item;
         return Task.CompletedTask;
-    }
-
-    /// <inheritdoc />
-    protected override CssBuilder StartCssClass ()
-        => base.StartCssClass().AddClass(Modifier(Color.ToModifier()));
-
-    private Task OnBoxClickAsync ()
-    {
-        if (Searchable)
-        {
-            if (!IsOpen)
-            {
-                Open();
-            }
-        }
-        else
-        {
-            Toggle();
-        }
-
-        return FocusAsync().AsTask();
     }
 
     /// <inheritdoc />

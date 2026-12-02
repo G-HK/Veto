@@ -15,7 +15,8 @@
     color: var(--veto-color-text);
 }
 
-/* An open select lifts itself above the page, so scrim, field and list only order against each other. */
+/* An open select lifts itself above the page, so scrim and field only order against each other.
+   The list needs none of this: it is a popover in the top layer. */
 .veto-select--open {
     z-index: 1300;
 }

@@ -37,6 +37,24 @@ public class VetoSelectTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task The_list_is_never_clipped_or_covered_by_its_container ()
+    {
+        await GotoComponentAsync(Route);
+
+        // The worst container: it clips, and it is a stacking context of its own. Only the top layer escapes both.
+        await Component("country").EvaluateAsync("e => e.closest('.demo-block').style.cssText = 'overflow: hidden; transform: translateZ(0)'");
+        await Combo("country").ClickAsync();
+        await Expect(List("country")).ToBeVisibleAsync();
+
+        // The last visible option is hit by a click at its own centre, not by whatever is under the list.
+        var hit = await List("country").EvaluateAsync<bool>(@"l => {
+            const b = l.getBoundingClientRect();
+            return l.contains(document.elementFromPoint(b.left + b.width / 2, b.bottom - 8));
+        }");
+        Assert.True(hit);
+    }
+
+    [Fact]
     public async Task Clicking_an_option_picks_it_and_closes ()
     {
         await GotoComponentAsync(Route);
@@ -72,6 +90,60 @@ public class VetoSelectTests ( BlazorAppFixture app ) : VetoPageTest(app)
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Page.GetByTestId("country-value")).ToHaveTextAsync("Sweden");
         await Expect(Combo("country")).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    [Fact]
+    public async Task Keyed_select_shows_the_preset_key_as_its_car_with_the_custom_text ()
+    {
+        await GotoComponentAsync(Route);
+
+        // The bound value is the key 2; the field finds that car and shows ValueText, not ItemText.
+        await Expect(Page.GetByTestId("car-value")).ToHaveTextAsync("2");
+        await Expect(Combo("car")).ToHaveTextAsync("Toyota Corolla · 1.8 Hybrid · 140 hp");
+
+        await Combo("car").ClickAsync();
+        var toyota = List("car").GetByRole(AriaRole.Option, new() { Name = "Toyota Corolla" });
+        await Expect(toyota).ToHaveAttributeAsync("aria-selected", "true");
+    }
+
+    [Fact]
+    public async Task Keyed_select_writes_the_picked_cars_key ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Combo("car").ClickAsync();
+        await List("car").GetByRole(AriaRole.Option, new() { Name = "BMW 320d" }).ClickAsync();
+
+        await Expect(Page.GetByTestId("car-value")).ToHaveTextAsync("3");
+        await Expect(Combo("car")).ToHaveTextAsync("BMW 320d · 2.0 Diesel · 190 hp");
+
+        await Component("car").GetByRole(AriaRole.Button, new() { Name = "Clear" }).ClickAsync();
+        await Expect(Page.GetByTestId("car-value")).ToHaveTextAsync("none");
+        await Expect(Combo("car")).ToHaveTextAsync("Choose a car");
+    }
+
+    [Fact]
+    public async Task Keyed_select_disabled_cars_cannot_be_picked_or_highlighted ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Combo("car").ClickAsync();
+        var ford = List("car").GetByRole(AriaRole.Option, new() { Name = "Ford Focus RS" });
+        await Expect(ford).ToHaveAttributeAsync("aria-disabled", "true");
+
+        // A click on a discontinued car changes nothing, and the list stays open.
+        await ford.ClickAsync(new() { Force = true });
+        await Expect(Page.GetByTestId("car-value")).ToHaveTextAsync("2");
+        await Expect(Combo("car")).ToHaveAttributeAsync("aria-expanded", "true");
+
+        // From the Toyota, two steps down skip the Ford and land on the Tesla.
+        await Expect(ActiveOption("car")).ToContainTextAsync("Toyota Corolla");
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await Expect(ActiveOption("car")).ToContainTextAsync("Tesla Model 3");
+
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Page.GetByTestId("car-value")).ToHaveTextAsync("5");
     }
 
     [Fact]

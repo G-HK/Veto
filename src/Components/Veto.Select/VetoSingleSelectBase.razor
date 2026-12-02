@@ -1,6 +1,7 @@
 @namespace Veto.Components.Select
+@typeparam TItem
 @typeparam TValue
-@inherits VetoSelectBase<TValue, TValue>
+@inherits VetoSelectBase<TItem, TValue>
 
 @if (Visible)
 {
@@ -17,7 +18,8 @@
         }
 
         @* Catches the click outside that closes the list, without a document listener. A child
-           of the root, so scrim, field and list order against each other in one stacking context. *@
+           of the root, so scrim and field order against each other in one stacking context. The
+           list itself is a popover in the top layer, above both. *@
         @if (IsOpen)
         {
             <div class="veto-select__scrim" aria-hidden="true" @onclick="Close"></div>
@@ -31,8 +33,7 @@
                              ShowClear="@(Clearable && HasValue && !Locked)"
                              ClearLabel="@ClearLabel"
                              OnClear="ClearAsync"
-                             OnBoxClick="OnBoxClickAsync"
-                             TestId="@TestId">
+                             OnBoxClick="OnBoxClickAsync" TestId="@TestId">
                 @if (Searchable)
                 {
                     <input @ref="InputElement"
@@ -75,12 +76,12 @@
                          aria-disabled="@(Disabled ? "true" : null)"
                          aria-describedby="@DescribedBy"
                          @onkeydown="OnKeyDownAsync">
-                        @if (HasValue)
+                        @if (SelectedText is not null)
                         {
                             <span class="veto-select__value">
                                 @if (ValueTemplate is not null)
                                 {
-                                    @ValueTemplate(CurrentValue!)
+                                    @ValueTemplate(SelectedItem!)
                                 }
                                 else
                                 {
@@ -98,7 +99,7 @@
 
             @if (IsOpen)
             {
-                <VetoSelectPanel TItem="TValue"
+                <VetoSelectPanel TItem="TItem"
                                  Id="@ListId"
                                  LabelledBy="@(string.IsNullOrWhiteSpace(Label) ? null : LabelId)"
                                  Options="Options"

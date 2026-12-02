@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Veto.Core\Veto.Core.csproj" />
     <ProjectReference Include="..\Veto.Theming\Veto.Theming.csproj" />
+    <ProjectReference Include="..\Components\Veto.CheckBox\Veto.CheckBox.csproj" />
     <ProjectReference Include="..\Components\Veto.Icon\Veto.Icon.csproj" />
     <ProjectReference Include="..\Components\Veto.BlinkText\Veto.BlinkText.csproj" />
     <ProjectReference Include="..\Components\Veto.Buttons\Veto.Buttons.csproj" />

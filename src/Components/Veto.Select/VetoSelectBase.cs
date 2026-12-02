@@ -19,6 +19,7 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
 
     private IJSObjectReference? _module;
     private bool _reveal;
+    private bool _shown;
     private string _typeAhead = string.Empty;
     private DateTime _typeAheadAt;
 
@@ -225,11 +226,7 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
     {
         Query = args.Value?.ToString() ?? string.Empty;
 
-        if (!IsOpen)
-        {
-            IsOpen = true;
-        }
-
+        IsOpen = true;
         RefreshOptions();
         Highlight(FirstEnabled());
     }
@@ -463,7 +460,11 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync ( bool firstRender )
     {
-        if (!_reveal || ActiveId is not { } id)
+        var show = IsOpen && !_shown;
+        _shown = IsOpen;
+        var reveal = _reveal && ActiveId is not null;
+
+        if (!show && !reveal)
         {
             return;
         }
@@ -473,7 +474,16 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
         try
         {
             _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Select/veto-select.js");
-            await _module.InvokeVoidAsync("reveal", id);
+
+            // The list is a popover, hidden until shown: open scrolls the option only once it is visible.
+            if (show)
+            {
+                await _module.InvokeVoidAsync("open", ListId, reveal ? ActiveId : null);
+            }
+            else
+            {
+                await _module.InvokeVoidAsync("reveal", ActiveId);
+            }
         }
         catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
         {
