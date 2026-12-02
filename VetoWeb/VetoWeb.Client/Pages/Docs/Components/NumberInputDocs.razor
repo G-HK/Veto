@@ -10,6 +10,16 @@
           Title="Number input"
           Lead="A number field with steppers, a range and a step, bound to any numeric type. Values outside the range are pulled back inside it.">
 
+    <p class="docs-note" data-testid="choice-note">
+        <strong>Number input or text box?</strong>
+        Use the number input when the number has a range, a step or a unit - a quantity, a price, a
+        percentage. It clamps to <code>Min</code>/<code>Max</code>, steps with buttons and the
+        arrow keys, takes a <code>Prefix</code> or <code>Suffix</code>, reads the number in the
+        user's culture, and does not change when the page is scrolled over it. For a number that
+        is only typed - an id, a year - a <a href="/docs/components/text-box">text box</a> with
+        <code>TValue="int"</code> is enough.
+    </p>
+
     <DemoBlock TestId="demo-basic"
                Title="Steppers, min and max"
                Description="Click the buttons, or focus the field and use Arrow Up/Down; Page Up/Down and Shift+arrows take ten steps. A button disables itself at its end of the range. Type 99 and press Enter: it is clamped to Max."
@@ -56,9 +66,11 @@
 
     <DemoBlock TestId="demo-border"
                Title="Border and background"
-               Description="Bordered turns the border off - the focus ring still shows. BorderStyle, BorderColor and BorderWidth restyle it, stepper buttons included; Background takes any CSS background."
+               Description="Bordered turns the border off - the focus ring still shows. BorderStyle, BorderColor and BorderWidth restyle it, stepper buttons included; Background takes any CSS background, stepper buttons included too. Bordered=&quot;false&quot; with Background=&quot;transparent&quot; leaves just the number and its steppers."
                Code="@BorderCode">
         <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Large" Wrap="true" Align="VetoAlign.End">
+            <VetoNumberInput TValue="int" TestId="bare" Label="No border, no background" Bordered="false" Background="transparent" RootWidth="11rem" @bind-Value="_scratch" />
+            <VetoNumberInput TValue="int" TestId="bare-stacked" Label="Bare, stacked" Bordered="false" Background="transparent" Steppers="VetoNumberSteppers.Stacked" RootWidth="11rem" @bind-Value="_scratch" />
             <VetoNumberInput TValue="int" TestId="borderless" Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" RootWidth="11rem" @bind-Value="_scratch" />
             <VetoNumberInput TValue="int" TestId="dashed" Label="Dashed, 2px" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px" BorderColor="var(--veto-color-primary)" RootWidth="11rem" @bind-Value="_scratch" />
             <VetoNumberInput TValue="int" TestId="tinted" Label="Tinted" Background="color-mix(in srgb, var(--veto-color-success) 12%, var(--veto-color-surface))" RootWidth="11rem" @bind-Value="_scratch" />
@@ -136,6 +148,10 @@
         """;
 
     private const string BorderCode = """
+        @* No border and no background: just the number and its steppers. *@
+        <VetoNumberInput TValue="int" Bordered="false" Background="transparent" @bind-Value="_n" />
+        <VetoNumberInput TValue="int" Bordered="false" Background="transparent" Steppers="VetoNumberSteppers.Stacked" @bind-Value="_n" />
+
         <VetoNumberInput TValue="int" Bordered="false" Background="var(--veto-color-surface-raised)" @bind-Value="_n" />
         <VetoNumberInput TValue="int" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
                          BorderColor="var(--veto-color-primary)" @bind-Value="_n" />

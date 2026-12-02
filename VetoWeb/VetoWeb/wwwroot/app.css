@@ -31,6 +31,25 @@ a {
 }
 
 /*
+ * A short "use this or that" note on a docs page. Global, because more than one page uses it.
+ */
+.docs-note {
+    max-width: 68ch;
+    margin: 0;
+    padding: var(--veto-space-3) var(--veto-space-4);
+    font-size: var(--veto-font-size-md);
+    line-height: 1.6;
+    color: var(--veto-color-text-muted);
+    background-color: var(--veto-color-surface-raised);
+    border-inline-start: 3px solid var(--veto-color-primary);
+    border-radius: 0 var(--veto-radius-md) var(--veto-radius-md) 0;
+}
+
+.docs-note strong {
+    color: var(--veto-color-text);
+}
+
+/*
  * Tilt demo cards. Global rather than scoped because these classes are applied to a child
  * component's root element via Class, which never receives a parent's CSS-isolation scope.
  */

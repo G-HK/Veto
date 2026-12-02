@@ -148,6 +148,30 @@ public class VetoNumberInputTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task No_border_and_no_background_clears_the_whole_control_steppers_included ()
+    {
+        await GotoComponentAsync(Route);
+
+        Task<string[]> All ( string testId, string part, string property )
+            => Component(testId).Locator(part).EvaluateAllAsync<string[]>($"els => els.map(el => getComputedStyle(el)['{property}'])");
+
+        const string clear = "rgba(0, 0, 0, 0)";
+
+        // Split: the box and both stepper buttons, borders and backgrounds alike.
+        Assert.All(await All("bare", ".veto-number-input__box, .veto-number-input__stepper", "backgroundColor"), c => Assert.Equal(clear, c));
+        Assert.All(await All("bare", ".veto-number-input__box, .veto-number-input__stepper", "borderTopColor"), c => Assert.Equal(clear, c));
+
+        // Stacked: the dividers between the field and its buttons go too.
+        Assert.All(await All("bare-stacked", ".veto-number-input__box", "backgroundColor"), c => Assert.Equal(clear, c));
+        Assert.All(await All("bare-stacked", ".veto-number-input__stack", "borderInlineStartColor"), c => Assert.Equal(clear, c));
+        Assert.All(await All("bare-stacked", ".veto-number-input__stepper--decrease", "borderTopColor"), c => Assert.Equal(clear, c));
+
+        // Focus still shows as a ring, so the bare field stays visible to the keyboard.
+        await Spin("bare").FocusAsync();
+        Assert.NotEqual("none", (await All("bare", ".veto-number-input__box", "boxShadow"))[0]);
+    }
+
+    [Fact]
     public async Task Disabled_and_read_only_cannot_step ()
     {
         await GotoComponentAsync(Route);

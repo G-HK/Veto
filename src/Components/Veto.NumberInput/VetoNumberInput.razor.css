@@ -186,14 +186,20 @@
     border-color: var(--veto-number-input-border-color);
 }
 
-.veto-number-input--background .veto-number-input__box {
+/* The background reaches the split stepper buttons too, so Background="transparent" clears the
+   whole control, not just the box between its buttons. */
+.veto-number-input--background .veto-number-input__box,
+.veto-number-input--background.veto-number-input--steppers-split .veto-number-input__stepper {
     background: var(--veto-number-input-background);
 }
 
+/* Borderless clears every line the control draws, the stacked steppers' dividers included. */
 .veto-number-input--borderless .veto-number-input__box,
 .veto-number-input--borderless .veto-number-input__box:hover,
 .veto-number-input--borderless .veto-number-input__box:focus-within,
-.veto-number-input--borderless .veto-number-input__stepper {
+.veto-number-input--borderless .veto-number-input__stepper,
+.veto-number-input--borderless .veto-number-input__stack,
+.veto-number-input--borderless .veto-number-input__stack .veto-number-input__stepper + .veto-number-input__stepper {
     border-color: transparent;
 }
 
