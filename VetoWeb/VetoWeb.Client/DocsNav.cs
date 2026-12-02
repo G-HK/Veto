@@ -46,6 +46,7 @@ public static class DocsNav
                         new VetoNavEntry { Label = "Text area", Href = "/docs/components/text-area" },
                         new VetoNavEntry { Label = "Magic text box", Href = "/docs/components/magic-text-box" },
                         new VetoNavEntry { Label = "Select", Href = "/docs/components/select" },
+                        new VetoNavEntry { Label = "Multi select", Href = "/docs/components/multi-select" },
                         new VetoNavEntry { Label = "Switch", Href = "/docs/components/switch" },
                         new VetoNavEntry { Label = "Check box", Href = "/docs/components/check-box" },
                         new VetoNavEntry { Label = "Slider", Href = "/docs/components/slider" },

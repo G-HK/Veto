@@ -1,6 +1,6 @@
 # Veto.Select
 
-Pick one value from a list: a styled, keyboard-complete replacement for a native select, generic over the value type, with optional search.
+Pick one value - or, with `VetoMultiSelect`, several - from a list: a styled, keyboard-complete replacement for a native select, generic over the value type, with optional search.
 
 Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
 
@@ -48,13 +48,21 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
                  @bind-Value="_carId" />
 ```
 
-It follows the WAI-ARIA combobox pattern: Arrow Down, Enter or Space open the list; arrows, Home/End and Page Up/Down move the highlight (skipping disabled options); typing letters jumps to a match; Enter picks; Escape and Tab close. Focus stays on the field and the highlighted option is announced through `aria-activedescendant`.
+`VetoMultiSelect` picks any number, shown as removable chips, bound to an `IReadOnlyList<T>`:
+
+```razor
+<VetoMultiSelect TItem="string" Label="Tags" Items="_tags" ShowSelectAll="true" @bind-Value="_chosen" />
+
+@code { IReadOnlyList<string> _chosen = []; }
+```
+
+All three follow the WAI-ARIA combobox pattern: Arrow Down, Enter or Space open the list; arrows, Home/End and Page Up/Down move the highlight (skipping disabled options); typing letters jumps to a match; Enter picks; Escape and Tab close. Focus stays on the field and the highlighted option is announced through `aria-activedescendant`.
 
 The list opens in the browser's top layer, so no ancestor with `overflow: hidden` or its own stacking context can clip or cover it. It does not yet flip above a field near the bottom of the screen.
 
 ## Documentation
 
-Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/select`. Source and issues: https://github.com/G-HK/Veto
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/select` and `/docs/components/multi-select`. Source and issues: https://github.com/G-HK/Veto
 
 ## API reference
 
@@ -67,6 +75,23 @@ Inherits `VetoSingleSelectBase<TItem, TKey>`, so it also takes the shared parame
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `ItemKey` | `Func<TItem, TKey>` | `default!` | **Required.** An option's key: what picking it writes to the value. |
+
+### VetoMultiSelect<TItem>
+
+Picks any number of values from a list, shown as removable chips in the field, with select-all and optional search. Bound to an `IReadOnlyList ` of the items.
+
+Inherits `VetoSelectBase<TItem, IReadOnlyList<TItem>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ShowSelectAll` | `bool` |  | Shows a "Select all" row at the top of the list, acting on the options in view. |
+| `SelectAllText` | `string` | `"Select all"` | The select-all row's text. |
+| `MaxSelected` | `int?` |  | The most options that may be chosen. Null for no limit; further options are refused once it is reached. |
+| `MaxChips` | `int?` |  | The most chips shown in the field; the rest collapse into a "+N" chip. Null shows them all. |
+| `ChipTemplate` | `RenderFragment<TItem>?` |  | Markup for a chip, in place of its option's text. |
+| `RemoveLabel` | `Func<string, string>` | `text => $"Remove {text}"` | A chip's remove button's accessible name, given the option's text. |
+| `CountText` | `Func<int, string>` | `count => $"{count} selected"` | How the field announces the count, given it - e.g. "3 selected". |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The accent of the open field, the chips and the checks. |
 
 ### VetoSelectBase<TItem, TValue>
 

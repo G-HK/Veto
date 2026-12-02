@@ -120,7 +120,7 @@
 
             @if (IsOpen)
             {
-                <div class="veto-multi-select__dropdown">
+                <div class="veto-multi-select__dropdown" popover="manual">
                     @if (ShowSelectAll && Options.Count > 0)
                     {
                         var all = AllInViewState;
@@ -154,6 +154,7 @@
                                      Template="ItemTemplate"
                                      OnPick="PickAsync"
                                      Multiple="true"
+                                     Popover="false"
                                      NoResultsText="@NoResultsText"
                                      MaxHeight="@MaxListHeight"
                                      TestId="@(TestId is null ? null : $"{TestId}-list")" />

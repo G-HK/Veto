@@ -45,7 +45,7 @@ Facts an agent gets wrong without being told:
 - [Veto.Navigation](https://veto.blackpanda.be/llms/Veto.Navigation.md): `VetoLink` (active-route aware), `VetoNavMenu` (driven by a list of `VetoNavEntry`, with groups and badges) and `VetoBreadcrumbs`.
 - [Veto.Rating](https://veto.blackpanda.be/llms/Veto.Rating.md): A star rating input that works with any icon, supports half values and binds to any numeric type.
 - [Veto.Responsive](https://veto.blackpanda.be/llms/Veto.Responsive.md): `VetoBreakpointProvider` measures the viewport and cascades the current `VetoBreakpoint` to every component inside it, so markup - not just styling - can change with the screen size.
-- [Veto.Select](https://veto.blackpanda.be/llms/Veto.Select.md): Pick one value from a list: a styled, keyboard-complete replacement for a native select, generic over the value type, with optional search.
+- [Veto.Select](https://veto.blackpanda.be/llms/Veto.Select.md): Pick one value - or, with `VetoMultiSelect`, several - from a list: a styled, keyboard-complete replacement for a native select, generic over the value type, with optional search.
 - [Veto.Slider](https://veto.blackpanda.be/llms/Veto.Slider.md): A slider for any numeric type, with marks, snapping and an optional second thumb for ranges.
 - [Veto.Switch](https://veto.blackpanda.be/llms/Veto.Switch.md): A toggle switch. It is two-state on a `bool` and three-state on a `bool?`.
 - [Veto.Table](https://veto.blackpanda.be/llms/Veto.Table.md): A templated table: you supply the header, a row template and an optional footer.

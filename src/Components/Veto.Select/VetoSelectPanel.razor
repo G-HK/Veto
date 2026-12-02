@@ -7,7 +7,7 @@
 <ul id="@Id"
     class="veto-select-panel"
     role="listbox"
-    popover="manual"
+    popover="@(Popover ? "manual" : null)"
     aria-labelledby="@LabelledBy"
     aria-multiselectable="@(Multiple ? "true" : null)"
     style="max-height: @VetoEffects.SafeColor(MaxHeight)"
@@ -95,6 +95,12 @@
 
     /// <summary>Several options can be selected: a check box per option, and aria-multiselectable.</summary>
     [Parameter] public bool Multiple { get; set; }
+
+    /// <summary>
+    /// The list is itself the popover shown in the top layer. Off when a wrapper is the popover
+    /// instead, as VetoMultiSelect's dropdown is, so the list sits inside it.
+    /// </summary>
+    [Parameter] public bool Popover { get; set; } = true;
 
     /// <summary>Shown when there are no options.</summary>
     [Parameter] public string NoResultsText { get; set; } = "No matches";

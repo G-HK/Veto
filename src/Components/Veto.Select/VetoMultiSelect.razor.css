@@ -118,13 +118,18 @@
     box-shadow: var(--veto-focus-ring);
 }
 
-/* The dropdown: the select-all row and the list share one surface. */
+/* The dropdown: the select-all row and the list share one surface. It is the popover in the top
+   layer, so no ancestor clips or covers it; veto-select.js keeps the custom properties on the
+   field's position. The first lines undo the browser's popover defaults. */
 
 .veto-multi-select__dropdown {
-    position: absolute;
-    inset-inline: 0;
-    top: calc(100% + var(--veto-space-1));
-    z-index: 2;
+    position: fixed;
+    inset: auto;
+    left: var(--veto-select-panel-left, 0);
+    top: calc(var(--veto-select-panel-top, 0) + var(--veto-space-1));
+    width: var(--veto-select-panel-width, auto);
+    margin: 0;
+    color: inherit;
     box-sizing: border-box;
     padding: var(--veto-space-1);
     background: var(--veto-color-surface-raised);
@@ -133,8 +138,10 @@
     box-shadow: var(--veto-shadow-md);
 }
 
+/* The list inherits the dropdown's placement properties; inside it, it just flows. */
 .veto-multi-select__dropdown ::deep .veto-select-panel {
     position: static;
+    width: auto;
     padding: 0;
     border: 0;
     box-shadow: none;
