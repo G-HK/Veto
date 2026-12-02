@@ -110,6 +110,7 @@ and how to use it.
 | [`Veto.MagicTextBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.MagicTextBox/README.md) | `VetoMagicTextBox` - collapses when the text outruns its space |
 | [`Veto.Menu`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Menu/README.md) | `VetoMenu`, `VetoMenuItem`, `VetoMenuLabel`, `VetoMenuDivider`, `VetoAppBarMenu` |
 | [`Veto.Navigation`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Navigation/README.md) | `VetoLink`, `VetoNavMenu`, `VetoBreadcrumbs` |
+| [`Veto.RadioGroup`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.RadioGroup/README.md) | `VetoRadioGroup`, `VetoRadio` |
 | [`Veto.Rating`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Rating/README.md) | `VetoRating` |
 | [`Veto.Responsive`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Responsive/README.md) | `VetoBreakpointProvider` |
 | [`Veto.Select`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Select/README.md) | `VetoSelect`, `VetoKeyedSelect`, `VetoMultiSelect` |

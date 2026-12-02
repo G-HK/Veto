@@ -47,6 +47,7 @@
     <Project Path="src/Components/Veto.MagicTextBox/Veto.MagicTextBox.csproj" />
     <Project Path="src/Components/Veto.Menu/Veto.Menu.csproj" />
     <Project Path="src/Components/Veto.Navigation/Veto.Navigation.csproj" />
+    <Project Path="src/Components/Veto.RadioGroup/Veto.RadioGroup.csproj" />
     <Project Path="src/Components/Veto.Rating/Veto.Rating.csproj" />
     <Project Path="src/Components/Veto.Responsive/Veto.Responsive.csproj" />
     <Project Path="src/Components/Veto.Select/Veto.Select.csproj" />
