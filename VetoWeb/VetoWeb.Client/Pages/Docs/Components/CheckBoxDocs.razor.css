@@ -1,0 +1,16 @@
+.checkbox-demo__children {
+    display: flex;
+    flex-direction: column;
+    gap: var(--veto-space-2);
+    padding-inline-start: var(--veto-space-6);
+}
+
+.demo-submit {
+    padding: var(--veto-space-1) var(--veto-space-3);
+    font: inherit;
+    color: var(--veto-color-primary-contrast);
+    background-color: var(--veto-color-primary);
+    border: 0;
+    border-radius: var(--veto-radius-sm);
+    cursor: pointer;
+}

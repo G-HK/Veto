@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <PackageId>Veto.CheckBox</PackageId>
+    <Version>2.0.0</Version>
+    <Description>Check box for Veto: on/off, or three-state with an indeterminate value, sharing VetoSwitch's state machine.</Description>
+    <RootNamespace>Veto.Components.CheckBox</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Veto.Core\Veto.Core.csproj" />
+    <ProjectReference Include="..\Veto.Icon\Veto.Icon.csproj" />
+    <ProjectReference Include="..\Veto.Switch\Veto.Switch.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,103 @@
+/* VetoSelectPanel - the open list. A popover in the top layer, so no ancestor's overflow or
+   stacking context can clip or cover it; veto-select.js keeps the custom properties on the
+   field's position. The first lines undo the browser's popover defaults. */
+
+.veto-select-panel {
+    position: fixed;
+    inset: auto;
+    left: var(--veto-select-panel-left, 0);
+    top: calc(var(--veto-select-panel-top, 0) + var(--veto-space-1));
+    width: var(--veto-select-panel-width, auto);
+    color: inherit;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--veto-space-1);
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--veto-color-surface-raised);
+    border: 1px solid var(--veto-color-border);
+    border-radius: var(--veto-radius-md);
+    box-shadow: var(--veto-shadow-md);
+    animation: veto-select-panel-in 120ms ease-out;
+}
+
+.veto-select-panel__option {
+    display: flex;
+    align-items: center;
+    gap: var(--veto-space-2);
+    padding: var(--veto-space-2) var(--veto-space-3);
+    border-radius: var(--veto-radius-sm);
+    cursor: pointer;
+    user-select: none;
+}
+
+.veto-select-panel__option:hover,
+.veto-select-panel__option--active {
+    background-color: color-mix(in srgb, var(--veto-color-primary) 10%, transparent);
+}
+
+/* The keyboard highlight also gets an edge, so it reads without relying on colour alone. */
+.veto-select-panel__option--active {
+    box-shadow: inset 2px 0 0 var(--veto-color-primary);
+}
+
+.veto-select-panel__option--selected {
+    font-weight: 600;
+}
+
+.veto-select-panel__option--disabled {
+    color: var(--veto-color-text-disabled);
+    cursor: not-allowed;
+}
+
+.veto-select-panel__option--disabled:hover {
+    background: none;
+}
+
+.veto-select-panel__text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.veto-select-panel__tick {
+    display: inline-flex;
+    color: var(--veto-color-primary);
+}
+
+.veto-select-panel__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    font-size: 0.8rem;
+    color: var(--veto-color-primary-contrast, #fff);
+    border: 1.5px solid var(--veto-color-border-strong);
+    border-radius: var(--veto-radius-sm);
+}
+
+.veto-select-panel__option--selected .veto-select-panel__check {
+    background-color: var(--veto-color-primary);
+    border-color: var(--veto-color-primary);
+}
+
+.veto-select-panel__empty {
+    padding: var(--veto-space-2) var(--veto-space-3);
+    color: var(--veto-color-text-muted);
+}
+
+@keyframes veto-select-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .veto-select-panel {
+        animation: none;
+    }
+}

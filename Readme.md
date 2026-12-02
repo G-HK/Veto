@@ -98,6 +98,7 @@ and how to use it.
 | [`Veto.Theming`](https://github.com/G-HK/Veto/blob/main/src/Veto.Theming/README.md) | Theme provider, theme service, theme toggle |
 | [`Veto.BlinkText`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.BlinkText/README.md) | `VetoBlinkText` |
 | [`Veto.Buttons`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Buttons/README.md) | `VetoButton`, `VetoIconButton`, `VetoButtonGroup`, `VetoButtonReveal` |
+| [`Veto.CheckBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.CheckBox/README.md) | `VetoCheckBox` |
 | [`Veto.Code`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Code/README.md) | `VetoCode` |
 | [`Veto.Cron`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Cron/README.md) | `VetoCron` and its parser, describer and scheduler |
 | [`Veto.Feedback`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Feedback/README.md) | `VetoSpinner`, `VetoProgress`, `VetoSkeleton`, `VetoLoadingOverlay` |
@@ -112,12 +113,13 @@ and how to use it.
 | [`Veto.RadioGroup`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.RadioGroup/README.md) | `VetoRadioGroup`, `VetoRadio` |
 | [`Veto.Rating`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Rating/README.md) | `VetoRating` |
 | [`Veto.Responsive`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Responsive/README.md) | `VetoBreakpointProvider` |
+| [`Veto.Select`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Select/README.md) | `VetoSelect`, `VetoKeyedSelect`, `VetoMultiSelect` |
 | [`Veto.Slider`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Slider/README.md) | `VetoSlider` |
 | [`Veto.Switch`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Switch/README.md) | `VetoSwitch` |
 | [`Veto.Table`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Table/README.md) | `VetoTable` |
 | [`Veto.Tabs`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Tabs/README.md) | `VetoTabs`, `VetoTab` |
 | [`Veto.TerminalBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.TerminalBox/README.md) | `VetoTerminalBox`, `VetoTerminalLine` |
-| [`Veto.TextBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.TextBox/README.md) | `VetoTextBox` |
+| [`Veto.TextBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.TextBox/README.md) | `VetoTextBox`, `VetoTextArea` |
 | [`Veto.Tilt`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Tilt/README.md) | `VetoTilt3D` |
 | [`Veto.Toast`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Toast/README.md) | `VetoToastHost`, `IVetoToastService` |
 | [`Veto.Layout.AspectRatio`](https://github.com/G-HK/Veto/blob/main/src/Components/Layout/Veto.Layout.AspectRatio/README.md) | `VetoAspectRatio` |

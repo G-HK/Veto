@@ -35,6 +35,7 @@
   <Folder Name="/src/Components/">
     <Project Path="src/Components/Veto.BlinkText/Veto.BlinkText.csproj" />
     <Project Path="src/Components/Veto.Buttons/Veto.Buttons.csproj" />
+    <Project Path="src/Components/Veto.CheckBox/Veto.CheckBox.csproj" />
     <Project Path="src/Components/Veto.Code/Veto.Code.csproj" />
     <Project Path="src/Components/Veto.Cron/Veto.Cron.csproj" />
     <Project Path="src/Components/Veto.Feedback/Veto.Feedback.csproj" />
@@ -49,6 +50,7 @@
     <Project Path="src/Components/Veto.RadioGroup/Veto.RadioGroup.csproj" />
     <Project Path="src/Components/Veto.Rating/Veto.Rating.csproj" />
     <Project Path="src/Components/Veto.Responsive/Veto.Responsive.csproj" />
+    <Project Path="src/Components/Veto.Select/Veto.Select.csproj" />
     <Project Path="src/Components/Veto.Slider/Veto.Slider.csproj" />
     <Project Path="src/Components/Veto.Switch/Veto.Switch.csproj" />
     <Project Path="src/Components/Veto.Table/Veto.Table.csproj" />
