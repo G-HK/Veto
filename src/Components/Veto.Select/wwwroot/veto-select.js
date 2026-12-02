@@ -2,26 +2,27 @@
 // view, which the list's aria-activedescendant does not do by itself.
 
 /**
- * Shows the list as a popover, so no ancestor's overflow or stacking context can clip or cover
- * it, and keeps it under its field. The list's parent is the field's anchor. The loop ends by
- * itself when Blazor removes the closed list. Then scrolls the highlighted option, if any, into view.
+ * Shows the list's popover - the list itself, or a wrapper such as the multi select's dropdown -
+ * so no ancestor's overflow or stacking context can clip or cover it, and keeps it under its
+ * field: the popover's parent is the field's anchor. The loop ends by itself when Blazor removes
+ * the closed list. Then scrolls the highlighted option, if any, into view.
  */
 export function open(id, activeId) {
-    const list = document.getElementById(id);
-    if (!list?.showPopover || list.matches(':popover-open')) return;
+    const pop = document.getElementById(id)?.closest('[popover]');
+    if (!pop?.showPopover || pop.matches(':popover-open')) return;
 
-    list.showPopover();
-    const anchor = list.parentElement;
+    pop.showPopover();
+    const anchor = pop.parentElement;
     let last = '';
     const place = () => {
-        if (!list.isConnected) return;
+        if (!pop.isConnected) return;
         const r = anchor.getBoundingClientRect();
         const now = `${r.left}|${r.bottom}|${r.width}`;
         if (now !== last) {
             last = now;
-            list.style.setProperty('--veto-select-panel-left', `${r.left}px`);
-            list.style.setProperty('--veto-select-panel-top', `${r.bottom}px`);
-            list.style.setProperty('--veto-select-panel-width', `${r.width}px`);
+            pop.style.setProperty('--veto-select-panel-left', `${r.left}px`);
+            pop.style.setProperty('--veto-select-panel-top', `${r.bottom}px`);
+            pop.style.setProperty('--veto-select-panel-width', `${r.width}px`);
         }
         requestAnimationFrame(place);
     };

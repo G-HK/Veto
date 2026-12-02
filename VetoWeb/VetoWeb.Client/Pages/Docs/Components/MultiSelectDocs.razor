@@ -1,0 +1,155 @@
+@page "/docs/components/multi-select"
+@rendermode InteractiveWebAssembly
+@using System.ComponentModel.DataAnnotations
+@using Veto.Components.Select
+
+<PageTitle>Multi select — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Multi select"
+          Lead="Pick any number of values, shown as removable chips, with select-all and search. It shares Select's keyboard model, field and list.">
+
+    <DemoBlock TestId="demo-basic"
+               Title="Chips and select-all"
+               Description="Click options to toggle them; the list stays open. Enter or Space toggles the highlighted option, Ctrl+A selects every option, Backspace removes the last chip, and each chip has its own remove button."
+               Code="@BasicCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Stretch">
+            <VetoMultiSelect TItem="string" TestId="tags" Label="Tags" Placeholder="Add tags"
+                             Items="_tags" ShowSelectAll="true" Clearable="true" @bind-Value="_chosen" />
+            <span class="demo-value" data-testid="tags-value">@(_chosen.Count == 0 ? "none" : string.Join(", ", _chosen))</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-search"
+               Title="Searchable, with a limit"
+               Description="Searchable adds a search box after the chips. MaxSelected caps the choice - the remaining options disable once it is reached - and MaxChips collapses the rest into a +N chip."
+               Code="@SearchCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Stretch">
+            <VetoMultiSelect TItem="string" TestId="langs" Label="Languages (up to 3)" Searchable="true" Placeholder="Search languages"
+                             Items="_languages" MaxSelected="3" MaxChips="2" ShowSelectAll="true" @bind-Value="_langs" />
+            <span class="demo-value" data-testid="langs-value">@(_langs.Count == 0 ? "none" : string.Join(", ", _langs))</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-objects"
+               Title="Objects"
+               Description="Bind a list of any type. ItemText labels options, chips and search; ItemTemplate and ChipTemplate draw them."
+               Code="@ObjectsCode">
+        <VetoMultiSelect TItem="Person" TestId="people" Label="Reviewers" Items="_people" ItemText="p => p.Name"
+                         Color="VetoColor.Success" @bind-Value="_reviewers">
+            <ItemTemplate Context="person"><strong>@person.Name</strong> <span class="multi-demo__muted">@person.Team</span></ItemTemplate>
+        </VetoMultiSelect>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-border"
+               Title="Border and background"
+               Description="Bordered turns the border off - the focus ring still shows, and an invalid field still turns red. BorderStyle, BorderColor and BorderWidth restyle it; Background takes any CSS background."
+               Code="@BorderCode">
+        <VetoGrid Columns="1" ColumnsSmall="3" Gap="VetoSpacing.Medium">
+            <VetoMultiSelect TItem="string" TestId="borderless" Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_tags" @bind-Value="_chosen" />
+            <VetoMultiSelect TItem="string" TestId="dashed" Label="Dashed, 2px" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px" BorderColor="var(--veto-color-primary)" Items="_tags" @bind-Value="_chosen" />
+            <VetoMultiSelect TItem="string" TestId="tinted" Label="Tinted" Background="color-mix(in srgb, var(--veto-color-success) 12%, var(--veto-color-surface))" Items="_tags" @bind-Value="_chosen" />
+        </VetoGrid>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-form"
+               Title="In a form"
+               Description="Inside an EditForm it validates against the model like every other Veto input."
+               Code="@FormCode">
+        <EditForm Model="_form" OnValidSubmit="() => _saved = true">
+            <DataAnnotationsValidator />
+            <VetoStack Gap="VetoSpacing.Medium" Align="VetoAlign.Start">
+                <VetoMultiSelect TItem="string" TestId="days" Label="Delivery days" Required="true" Placeholder="Pick at least one"
+                                 Items="_days" RootWidth="20rem" @bind-Value="_form.Days" />
+                <button class="demo-submit" type="submit" data-testid="days-submit">Save</button>
+                @if (_saved)
+                {
+                    <span data-testid="days-saved">Saved</span>
+                }
+            </VetoStack>
+        </EditForm>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+
+</DocsPage>
+
+@code {
+    private sealed record Person ( string Name, string Team );
+
+    private readonly string[] _tags = ["Bug", "Feature", "Docs", "Performance", "Security", "Design"];
+    private readonly string[] _languages = ["C#", "F#", "TypeScript", "JavaScript", "Python", "Rust", "Go", "Kotlin", "Swift"];
+    private readonly Person[] _people = [new("Ada Lovelace", "Core"), new("Grace Hopper", "Tooling"), new("Alan Turing", "Research")];
+    private readonly string[] _days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
+    private IReadOnlyList<string> _chosen = ["Bug"];
+    private IReadOnlyList<string> _langs = [];
+    private IReadOnlyList<Person> _reviewers = [];
+    private bool _saved;
+    private readonly DaysModel _form = new();
+
+    private sealed class DaysModel
+    {
+        [MinLength( 1, ErrorMessage = "Pick at least one day." )]
+        public IReadOnlyList<string> Days { get; set; } = [];
+    }
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("Value", "IReadOnlyList<TItem>", "[]", "The chosen options, in the order picked. Use @bind-Value."),
+        new("Items / ItemText / ItemDisabled / ItemTemplate", "—", "—", "As on VetoSelect."),
+        new("ShowSelectAll / SelectAllText", "bool / string", "false / \"Select all\"", "A row that selects, or clears, every option in view."),
+        new("MaxSelected", "int?", "null", "The most options that may be chosen."),
+        new("MaxChips", "int?", "null", "The most chips shown; the rest collapse into +N."),
+        new("ChipTemplate", "RenderFragment<TItem>?", "null", "Markup for a chip."),
+        new("RemoveLabel", "Func<string, string>", "Remove {text}", "A chip's remove button's accessible name."),
+        new("CountText", "Func<int, string>", "{n} selected", "How the field announces the count."),
+        new("Searchable / Filter / NoResultsText", "—", "—", "As on VetoSelect; the search box sits after the chips."),
+        new("Clearable / MaxListHeight / Color", "—", "—", "As on VetoSelect."),
+        new("Bordered", "bool", "true", "Off removes the border; the focus ring and the invalid colour remain."),
+        new("BorderStyle", "VetoBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
+        new("BorderColor / BorderWidth", "string?", "null", "Any CSS colour / length. Focus and invalid colours still win."),
+        new("Background", "string?", "null", "Any CSS background: a colour or a gradient."),
+        new("Label / HelperText / Placeholder", "string?", "null", "As on every Veto input."),
+        new("Size / Variant / Disabled / ReadOnly / Required", "—", "—", "As on VetoSelect."),
+        new("OnValueChanged", "EventCallback<IReadOnlyList<TItem>?>", "—", "Raised after the bound value changes.")
+    ];
+
+    private const string BasicCode = """
+        <VetoMultiSelect TItem="string" Label="Tags" Items="_tags"
+                         ShowSelectAll="true" Clearable="true" @bind-Value="_chosen" />
+
+        @code {
+            // IReadOnlyList<T>, so @bind-Value can assign it back.
+            IReadOnlyList<string> _chosen = [];
+        }
+        """;
+
+    private const string SearchCode = """
+        <VetoMultiSelect TItem="string" Label="Languages (up to 3)" Searchable="true"
+                         Items="_languages" MaxSelected="3" MaxChips="2" @bind-Value="_langs" />
+        """;
+
+    private const string ObjectsCode = """
+        <VetoMultiSelect TItem="Person" Label="Reviewers" Items="_people" ItemText="p => p.Name" @bind-Value="_reviewers">
+            <ItemTemplate Context="person"><strong>@person.Name</strong> @person.Team</ItemTemplate>
+        </VetoMultiSelect>
+        """;
+
+    private const string BorderCode = """
+        <VetoMultiSelect TItem="string" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_tags" @bind-Value="_chosen" />
+        <VetoMultiSelect TItem="string" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
+                    BorderColor="var(--veto-color-primary)" Items="_tags" @bind-Value="_chosen" />
+        """;
+
+    private const string FormCode = """
+        <EditForm Model="_form" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+            <VetoMultiSelect TItem="string" Label="Delivery days" Items="_days" @bind-Value="_form.Days" />
+            <button type="submit">Save</button>
+        </EditForm>
+
+        // [MinLength(1, ErrorMessage = "Pick at least one day.")]
+        // public IReadOnlyList<string> Days { get; set; } = [];
+        """;
+}
