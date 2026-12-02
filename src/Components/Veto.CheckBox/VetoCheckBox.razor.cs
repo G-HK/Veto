@@ -54,24 +54,25 @@ public partial class VetoCheckBox<TValue> : VetoToggleBase<TValue>
     public string? Background { get; set; }
 
     /// <inheritdoc />
-    protected override CssBuilder StartCssClass ()
-        => base.StartCssClass()
+    protected override CssBuilder StartCssClass () =>
+        base.StartCssClass()
             .AddClass(Modifier("borderless"), !Bordered)
             .AddClass(Modifier("border-color"), Bordered && BorderColor is not null)
             .AddClass(Modifier("background"), Background is not null);
 
     /// <inheritdoc />
-    protected override StyleBuilder StartStyle ()
-        => base.StartStyle()
+    protected override StyleBuilder StartStyle () =>
+        base.StartStyle()
             .AddStyle("--veto-checkbox-border-style", BorderStyle.ToString().ToLowerInvariant(), BorderStyle != VetoBorderStyle.Solid)
             .AddStyle("--veto-checkbox-border-width", VetoEffects.SafeColor(BorderWidth), BorderWidth is not null)
             .AddStyle("--veto-checkbox-border-color", VetoEffects.SafeColor(BorderColor), BorderColor is not null)
             .AddStyle("--veto-checkbox-background", VetoEffects.SafeColor(Background), Background is not null);
 
-    private string? BoxIcon => State switch
-    {
-        true => CheckedIcon,
-        false => null,
-        _ => ThreeState ? IndeterminateIcon : null
-    };
+    private string? BoxIcon =>
+        State switch
+        {
+            true => CheckedIcon,
+            false => null,
+            _ => ThreeState ? IndeterminateIcon : null
+        };
 }
