@@ -117,7 +117,7 @@ and how to use it.
 | [`Veto.Table`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Table/README.md) | `VetoTable` |
 | [`Veto.Tabs`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Tabs/README.md) | `VetoTabs`, `VetoTab` |
 | [`Veto.TerminalBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.TerminalBox/README.md) | `VetoTerminalBox`, `VetoTerminalLine` |
-| [`Veto.TextBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.TextBox/README.md) | `VetoTextBox` |
+| [`Veto.TextBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.TextBox/README.md) | `VetoTextBox`, `VetoTextArea` |
 | [`Veto.Tilt`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Tilt/README.md) | `VetoTilt3D` |
 | [`Veto.Toast`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Toast/README.md) | `VetoToastHost`, `IVetoToastService` |
 | [`Veto.Layout.AspectRatio`](https://github.com/G-HK/Veto/blob/main/src/Components/Layout/Veto.Layout.AspectRatio/README.md) | `VetoAspectRatio` |

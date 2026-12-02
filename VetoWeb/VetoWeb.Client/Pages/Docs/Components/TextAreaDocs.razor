@@ -1,0 +1,181 @@
+@page "/docs/components/text-area"
+@rendermode InteractiveWebAssembly
+@using System.ComponentModel.DataAnnotations
+@using Veto.Components.TextBox
+
+<PageTitle>Text area — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Text area"
+          Lead="A multiline text field that grows with what is typed into it, with a character counter and the text box's label, validation, variants and sizes.">
+
+    <DemoBlock TestId="demo-autogrow"
+               Title="Grows with its content"
+               Description="Starts at Rows lines and grows a line at a time as the text needs it. Past MaxRows it stops growing and scrolls instead. Type a few lines to see it."
+               Code="@AutoGrowCode">
+        <VetoStack Gap="VetoSpacing.Small">
+            <VetoTextArea TestId="autogrow"
+                          Label="Description"
+                          Rows="2"
+                          MaxRows="6"
+                          Immediate="true"
+                          Placeholder="Tell us about the project"
+                          @bind-Value="_description" />
+            <span class="demo-value" data-testid="autogrow-value">@(_description?.Length ?? 0) characters</span>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-counter"
+               Title="Character counter"
+               Description="ShowCounter counts as the user types. With a MaxLength it reads length / max and the browser stops input at the limit; without one it just counts."
+               Code="@CounterCode">
+        <VetoStack Gap="VetoSpacing.Large">
+            <VetoTextArea TestId="limited" Label="Bio" MaxLength="160" ShowCounter="true" @bind-Value="_bio" />
+            <VetoTextArea TestId="counted" Label="Notes" ShowCounter="true" Clearable="true" @bind-Value="_notes" />
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-actions"
+               Title="Copy and collapse"
+               Description="Copyable adds a button that copies the text to the clipboard; Collapsible adds one that folds the field down to CollapsedRows lines and opens it again (bind it with @@bind-Collapsed). Collapsing and expanding slide, over CollapseDuration. The buttons sit in the top right corner by default; ActionsCorner moves them to the top left, and ActionsReveal=Hover shows them only while the pointer is over the field or focus is inside it."
+               Code="@ActionsCode">
+        <VetoStack Gap="VetoSpacing.Large">
+            <VetoTextArea TestId="snippet" Label="Release notes" Copyable="true" Collapsible="true" CollapsedRows="2"
+                          @bind-Collapsed="_notesCollapsed" @bind-Value="_releaseNotes" />
+            <span class="demo-value" data-testid="snippet-collapsed">@(_notesCollapsed ? "Collapsed" : "Expanded")</span>
+            <VetoTextArea TestId="snippet-start" Label="Buttons on the left" Copyable="true" Collapsible="true"
+                          ActionsCorner="VetoTextCorner.TopStart" @bind-Value="_releaseNotes" />
+            <VetoTextArea TestId="snippet-hover" Label="Buttons on hover" Copyable="true" Collapsible="true"
+                          ActionsReveal="VetoTextActionsReveal.Hover" @bind-Value="_releaseNotes" />
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-border"
+               Title="Border and background"
+               Description="Bordered turns the border off - the focus ring still shows, and an invalid field still turns red. BorderStyle, BorderColor and BorderWidth restyle it; Background takes any CSS background, a colour or a gradient."
+               Code="@BorderCode">
+        <VetoGrid Columns="1" ColumnsSmall="2" Gap="VetoSpacing.Large">
+            <VetoTextArea TestId="borderless" Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" Rows="2" @bind-Value="_scratch" />
+            <VetoTextArea TestId="dashed" Label="Dashed, 2px" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px" BorderColor="var(--veto-color-primary)" Rows="2" @bind-Value="_scratch" />
+            <VetoTextArea TestId="dotted" Label="Dotted" BorderStyle="VetoBorderStyle.Dotted" Rows="2" @bind-Value="_scratch" />
+            <VetoTextArea TestId="tinted" Label="Tinted background" Background="color-mix(in srgb, var(--veto-color-warning) 12%, var(--veto-color-surface))" BorderColor="var(--veto-color-warning)" Rows="2" @bind-Value="_scratch" />
+        </VetoGrid>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-fixed"
+               Title="Fixed height and resize"
+               Description="Turn AutoGrow off for a classic textarea of Rows lines, and choose which way it can be dragged with Resize."
+               Code="@FixedCode">
+        <VetoStack Gap="VetoSpacing.Large">
+            <VetoTextArea TestId="fixed" Label="Resizable both ways" AutoGrow="false" Rows="3" Resize="VetoTextResize.Both" @bind-Value="_scratch" />
+            <VetoTextArea TestId="no-resize" Label="Not resizable" AutoGrow="false" Rows="3" Resize="VetoTextResize.None" @bind-Value="_scratch" />
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-validation"
+               Title="In a form"
+               Description="Inside an EditForm it validates against the model like every other Veto input."
+               Code="@ValidationCode">
+        <EditForm Model="_form" OnValidSubmit="() => _submitted = true">
+            <DataAnnotationsValidator />
+            <VetoStack Gap="VetoSpacing.Medium" Align="VetoAlign.Start">
+                <VetoTextArea TestId="feedback" Label="Feedback" Required="true" @bind-Value="_form.Feedback" />
+                <VetoButton Type="submit" TestId="feedback-submit">Send</VetoButton>
+                @if (_submitted)
+                {
+                    <span data-testid="feedback-sent">Sent</span>
+                }
+            </VetoStack>
+        </EditForm>
+    </DemoBlock>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+
+</DocsPage>
+
+@code {
+    private string? _description;
+    private string? _bio = "Builds Blazor components.";
+    private string? _notes;
+    private string? _scratch;
+    private bool _notesCollapsed;
+    private string? _releaseNotes = "Veto 2.0.1\n- VetoTextArea grows with its content.\n- A copy button and a collapse button.\n- Both can sit in either top corner.\n- ShowCounter counts without a MaxLength.";
+    private bool _submitted;
+    private readonly FeedbackModel _form = new();
+
+    private sealed class FeedbackModel
+    {
+        [Required( ErrorMessage = "Please write something." )]
+        [MinLength( 10, ErrorMessage = "At least 10 characters." )]
+        public string? Feedback { get; set; }
+    }
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("Value", "string?", "null", "The bound text. Use @bind-Value."),
+        new("Rows", "int", "3", "Lines shown to start with; with AutoGrow, the least it shrinks to."),
+        new("AutoGrow", "bool", "true", "Grow with the content up to MaxRows. Off gives a fixed-height textarea."),
+        new("MaxRows", "int?", "null", "The most lines it grows to before scrolling. Null grows without limit."),
+        new("Resize", "VetoTextResize", "Vertical", "Drag-resize direction when AutoGrow is off: Vertical, None, Horizontal or Both."),
+        new("MaxLength", "int?", "null", "The most characters the browser lets the user type."),
+        new("ShowCounter", "bool", "false", "Shows length / MaxLength, or just the length without a MaxLength."),
+        new("Copyable", "bool", "false", "A button that copies the text to the clipboard."),
+        new("CopyLabel / CopiedLabel", "string", "Copy to clipboard / Copied", "The copy button's accessible name, before and just after a copy."),
+        new("OnCopied", "EventCallback<bool>", "—", "Raised after a copy, with whether the browser allowed it."),
+        new("Collapsible", "bool", "false", "A button that collapses the field to CollapsedRows lines and expands it again."),
+        new("Collapsed", "bool", "false", "Whether it is collapsed. Use @bind-Collapsed."),
+        new("CollapsedRows", "int", "2", "Lines shown while collapsed; the text scrolls."),
+        new("CollapseLabel / ExpandLabel", "string", "Collapse / Expand", "The collapse button's accessible name in each state."),
+        new("ActionsCorner", "VetoTextCorner", "TopEnd", "Which top corner the copy and collapse buttons sit in: TopEnd (right) or TopStart (left)."),
+        new("Bordered", "bool", "true", "Off removes the border; the focus ring and the invalid colour remain."),
+        new("BorderStyle", "VetoBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
+        new("BorderColor / BorderWidth", "string?", "null", "Any CSS colour / length. Focus and invalid colours still win."),
+        new("Background", "string?", "null", "Any CSS background: a colour or a gradient."),
+        new("ActionsReveal", "VetoTextActionsReveal", "Always", "Always, or Hover: shown only while the pointer is over the field or focus is inside it (always on touch screens)."),
+        new("CollapseDuration", "int", "250", "How long collapsing and expanding slide, in ms. 0 switches at once; reduced motion always does."),
+        new("Immediate", "bool", "false", "Update the bound value on every keystroke instead of on blur."),
+        new("Clearable", "bool", "false", "A button that empties the field while it has text."),
+        new("Label / HelperText / Placeholder", "string?", "null", "As on VetoTextBox."),
+        new("Size / Variant / Radius", "—", "—", "As on VetoTextBox."),
+        new("Disabled / ReadOnly / Required", "bool", "false", "As on VetoTextBox.")
+    ];
+
+    private const string AutoGrowCode = """
+        <VetoTextArea Label="Description" Rows="2" MaxRows="6" @bind-Value="_description" />
+        """;
+
+    private const string CounterCode = """
+        <VetoTextArea Label="Bio" MaxLength="160" ShowCounter="true" @bind-Value="_bio" />
+        <VetoTextArea Label="Notes" ShowCounter="true" Clearable="true" @bind-Value="_notes" />
+        """;
+
+    private const string ActionsCode = """
+        <VetoTextArea Label="Release notes" Copyable="true" Collapsible="true" CollapsedRows="2"
+                      @bind-Collapsed="_collapsed" @bind-Value="_notes" />
+
+        <VetoTextArea Label="Buttons on the left" Copyable="true" Collapsible="true"
+                      ActionsCorner="VetoTextCorner.TopStart" @bind-Value="_notes" />
+
+        <VetoTextArea Label="Buttons on hover" Copyable="true" Collapsible="true"
+                      ActionsReveal="VetoTextActionsReveal.Hover" @bind-Value="_notes" />
+        """;
+
+    private const string BorderCode = """
+        <VetoTextArea Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" @bind-Value="_text" />
+        <VetoTextArea Label="Dashed, 2px" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
+                      BorderColor="var(--veto-color-primary)" @bind-Value="_text" />
+        <VetoTextArea Label="Tinted" Background="#fff8e6" BorderColor="#e0a100" @bind-Value="_text" />
+        """;
+
+    private const string FixedCode = """
+        <VetoTextArea AutoGrow="false" Rows="3" Resize="VetoTextResize.Both" @bind-Value="_text" />
+        """;
+
+    private const string ValidationCode = """
+        <EditForm Model="_form" OnValidSubmit="Send">
+            <DataAnnotationsValidator />
+            <VetoTextArea Label="Feedback" Required="true" @bind-Value="_form.Feedback" />
+            <VetoButton Type="submit">Send</VetoButton>
+        </EditForm>
+        """;
+}

@@ -92,6 +92,7 @@ $expectedAssets = @{
     'Veto.TerminalBox'   = @('veto-terminal-box.js')
     'Veto.Gantt'         = @('veto-gantt.js', 'veto-gantt-store.js', 'veto-gantt-drag.js')
     'Veto.Tilt'          = @('veto-tilt.js')
+    'Veto.TextBox'       = @('veto-textbox.js')
     'Veto.Responsive'    = @('veto-breakpoint.js')
     'Veto.Layouts.Dock'  = @('veto-dock.js')
     'Veto.Layouts.Shell' = @('veto-layout.js')
