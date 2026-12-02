@@ -1641,7 +1641,9 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
 
         // Public, so it can be called through @ref outside any event handler - nothing else
         // would re-render then.
+#pragma warning disable BL0012
         StateHasChanged();
+#pragma warning restore BL0012
     }
 
     /// <summary>The item the templated tooltip belongs to, and the row it is drawn on.</summary>
@@ -1867,7 +1869,9 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
             _centreNowPending = true;
 
             // The centring happens after the next render; called through @ref there would be none.
+#pragma warning disable BL0012
             StateHasChanged();
+#pragma warning restore BL0012
 
             await OnRangeChanged.InvokeAsync(new VetoGanttRange(Timeline.Start, Timeline.End));
             return;
@@ -2235,7 +2239,9 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
         Rebuild();
 
         // Show the restored dates now, before the store is cleared, and outside an event handler too.
+#pragma warning disable BL0012
         StateHasChanged();
+#pragma warning restore BL0012
 
         if (PersistKey is null || _storeModule is null)
         {

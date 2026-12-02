@@ -214,8 +214,11 @@ public partial class VetoTextBox<TValue> : VetoInputBase<TValue>, IAsyncDisposab
 
     private IJSObjectReference? _module;
 
+    // Every caller wraps this in its own try/catch, where it knows what a failure should mean.
+#pragma warning disable BL0016
     private async Task<IJSObjectReference> ModuleAsync () =>
         _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.TextBox/veto-textbox.js");
+#pragma warning restore BL0016
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync ()

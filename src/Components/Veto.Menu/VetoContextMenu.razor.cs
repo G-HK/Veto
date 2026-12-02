@@ -63,7 +63,12 @@ public partial class VetoContextMenu : VetoComponentBase, IAsyncDisposable
 
         _at = null;
         _closing = true;
+
+        // Public, so it can be called through @ref outside any event handler - nothing else
+        // would re-render then.
+#pragma warning disable BL0012
         StateHasChanged();
+#pragma warning restore BL0012
     }
 
     /// <inheritdoc />

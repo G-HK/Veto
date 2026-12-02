@@ -34,7 +34,7 @@ jobs:
           if ($stale) { $stale; throw 'llms.txt is out of date: run ./tools/GenerateLlmsTxt.ps1 and commit the result.' }
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@v7
         with:
           dotnet-version: '11.0.x'
 

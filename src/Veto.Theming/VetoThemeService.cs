@@ -51,10 +51,20 @@ public sealed class VetoThemeService : IVetoThemeService, IAsyncDisposable
             return;
         }
 
-        _initialized = true;
+        _selfRef ??= DotNetObjectReference.Create(this);
+        ThemeState state;
 
-        _selfRef = DotNetObjectReference.Create(this);
-        var state = await _module.InvokeAsync<ThemeState>("initialize", _selfRef);
+        try
+        {
+            state = await _module.InvokeAsync<ThemeState>("initialize", _selfRef);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+            // Not initialised, so the next call tries again; the theme stays at its default.
+            return;
+        }
+
+        _initialized = true;
 
         Mode = Enum.TryParse<VetoThemeMode>(state.Mode, out var mode) ? mode : VetoThemeMode.System;
         _systemPrefersDark = state.PrefersDark;
@@ -76,7 +86,14 @@ public sealed class VetoThemeService : IVetoThemeService, IAsyncDisposable
 
         if (_module is not null)
         {
-            _systemPrefersDark = await _module.InvokeAsync<bool>("setMode", mode.ToString());
+            try
+            {
+                _systemPrefersDark = await _module.InvokeAsync<bool>("setMode", mode.ToString());
+            }
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+            {
+                // The mode still changes for this render; it just is not stored or applied by JS.
+            }
         }
 
         await NotifyAsync();
