@@ -45,6 +45,7 @@ $expectedPackages = @(
     'Veto.Theming'
     'Veto.BlinkText'
     'Veto.Buttons'
+    'Veto.CheckBox'
     'Veto.Code'
     'Veto.Cron'
     'Veto.Feedback'

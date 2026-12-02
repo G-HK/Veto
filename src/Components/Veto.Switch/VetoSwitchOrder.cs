@@ -1,8 +1,8 @@
 namespace Veto.Components.Switch;
 
 /// <summary>
-/// The order a three-state switch walks its states in as it is activated. Only meaningful
-/// when <see cref="VetoSwitch{TValue}.ThreeState"/> is true.
+/// The order a three-state switch or check box walks its states in as it is activated. Only meaningful
+/// when <see cref="VetoToggleBase{TValue}.ThreeState"/> is true.
 /// </summary>
 public enum VetoSwitchOrder
 {
