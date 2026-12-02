@@ -1,0 +1,176 @@
+@namespace Veto.Components.Select
+@typeparam TItem
+@inherits VetoSelectBase<TItem, IReadOnlyList<TItem>>
+
+@if (Visible)
+{
+    <div class="@RootCssClass" style="@RootCssStyle" data-testid="@TestId" data-open="@(IsOpen ? "true" : "false")" data-count="@Selected.Count">
+        @if (!string.IsNullOrWhiteSpace(Label))
+        {
+            <label class="veto-multi-select__label" id="@LabelId" for="@(Searchable ? ElementId : null)" @onclick="() => FocusAsync().AsTask()">
+                @Label
+                @if (Required)
+                {
+                    <span class="veto-multi-select__required" aria-hidden="true">*</span>
+                }
+            </label>
+        }
+
+        @if (IsOpen)
+        {
+            <div class="veto-multi-select__scrim" aria-hidden="true" @onclick="Close"></div>
+        }
+
+        @* As on VetoSelect: the list's own keys, plus Ctrl+A for select-all, must not also act on the page. *@
+        <div class="veto-multi-select__anchor"
+             onkeydown="const t=event.target;if(t.getAttribute('role')==='combobox'){const k=event.key,open=t.getAttribute('aria-expanded')==='true';if(['ArrowUp','ArrowDown','PageUp','PageDown'].includes(k)||(open&&k==='Enter')||(t.tagName!=='INPUT'&&[' ','Home','End'].includes(k))||(open&&(event.ctrlKey||event.metaKey)&&(k==='a'||k==='A')&&(t.tagName!=='INPUT'||!t.value)))event.preventDefault()}">
+            <VetoSelectField Open="IsOpen"
+                             ShowClear="@(Clearable && HasValue && !Locked)"
+                             ClearLabel="@ClearLabel"
+                             OnClear="ClearAsync"
+                             OnBoxClick="OnBoxClickAsync"
+                             TestId="@TestId">
+                @foreach (var item in VisibleChips)
+                {
+                    var text = TextOf(item);
+                    <span class="veto-multi-select__chip" data-testid="@(TestId is null ? null : $"{TestId}-chip")">
+                        <span class="veto-multi-select__chip-text">
+                            @if (ChipTemplate is not null)
+                            {
+                                @ChipTemplate(item)
+                            }
+                            else
+                            {
+                                @text
+                            }
+                        </span>
+                        @if (!Locked)
+                        {
+                            <button type="button"
+                                    class="veto-multi-select__chip-remove"
+                                    tabindex="-1"
+                                    aria-label="@RemoveLabel(text)"
+                                    title="@RemoveLabel(text)"
+                                    @onclick="() => RemoveAsync(item)"
+                                    @onclick:stopPropagation>
+                                <VetoIcon Icon="@VetoIcons.Close" Size="VetoIconSize.Inherit" />
+                            </button>
+                        }
+                    </span>
+                }
+
+                @if (HiddenChips > 0)
+                {
+                    <span class="veto-multi-select__chip veto-multi-select__chip--more" data-testid="@(TestId is null ? null : $"{TestId}-more")">+@HiddenChips</span>
+                }
+
+                @if (Searchable)
+                {
+                    <input @ref="InputElement"
+                           @attributes="InnerAttributes"
+                           id="@ElementId"
+                           class="veto-multi-select__search @FieldValidationClass"
+                           type="text"
+                           role="combobox"
+                           autocomplete="off"
+                           aria-autocomplete="list"
+                           aria-expanded="@(IsOpen ? "true" : "false")"
+                           aria-controls="@ListId"
+                           aria-activedescendant="@ActiveId"
+                           aria-required="@(Required ? "true" : null)"
+                           aria-invalid="@(HasErrors ? "true" : null)"
+                           aria-describedby="@DescribedBy"
+                           placeholder="@(HasValue ? null : Placeholder)"
+                           value="@Query"
+                           disabled="@Disabled"
+                           readonly="@ReadOnly"
+                           @oninput="OnSearchInput"
+                           @onkeydown="OnMultiKeyDownAsync" />
+                }
+                else
+                {
+                    <div @ref="InputElement"
+                         @attributes="InnerAttributes"
+                         id="@ElementId"
+                         class="veto-multi-select__trigger @FieldValidationClass"
+                         role="combobox"
+                         tabindex="@(Disabled ? "-1" : "0")"
+                         aria-haspopup="listbox"
+                         aria-expanded="@(IsOpen ? "true" : "false")"
+                         aria-controls="@ListId"
+                         aria-activedescendant="@ActiveId"
+                         aria-labelledby="@(string.IsNullOrWhiteSpace(Label) ? null : $"{LabelId} {ElementId}")"
+                         aria-required="@(Required ? "true" : null)"
+                         aria-invalid="@(HasErrors ? "true" : null)"
+                         aria-readonly="@(ReadOnly ? "true" : null)"
+                         aria-disabled="@(Disabled ? "true" : null)"
+                         aria-describedby="@DescribedBy"
+                         @onkeydown="OnMultiKeyDownAsync">
+                        @if (HasValue)
+                        {
+                            <span class="veto-visually-hidden">@CountText(Selected.Count)</span>
+                        }
+                        else
+                        {
+                            <span class="veto-multi-select__placeholder">@Placeholder</span>
+                        }
+                    </div>
+                }
+            </VetoSelectField>
+
+            @if (IsOpen)
+            {
+                <div class="veto-multi-select__dropdown" popover="manual">
+                    @if (ShowSelectAll && Options.Count > 0)
+                    {
+                        var all = AllInViewState;
+                        @* A mouse shortcut; from the keyboard, Ctrl+A does the same. *@
+                        <button type="button"
+                                class="veto-multi-select__all"
+                                tabindex="-1"
+                                aria-pressed="@(all switch { true => "true", false => "false", _ => "mixed" })"
+                                data-testid="@(TestId is null ? null : $"{TestId}-all")"
+                                @onmousedown:preventDefault
+                                @onclick="ToggleAllInViewAsync">
+                            <span class="veto-multi-select__all-check veto-multi-select__all-check--@(all switch { true => "on", false => "off", _ => "mixed" })" aria-hidden="true">
+                                @if (all is not false)
+                                {
+                                    <VetoIcon Icon="@(all is true ? VetoIcons.Check : VetoIcons.Minus)" Size="VetoIconSize.Inherit" />
+                                }
+                            </span>
+                            @SelectAllText
+                        </button>
+                    }
+
+                    <VetoSelectPanel TItem="TItem"
+                                     Id="@ListId"
+                                     LabelledBy="@(string.IsNullOrWhiteSpace(Label) ? null : LabelId)"
+                                     Options="Options"
+                                     ActiveIndex="ActiveIndex"
+                                     OptionId="OptionId"
+                                     IsSelected="IsSelected"
+                                     IsDisabled="@(item => IsItemDisabled(item) || (AtLimit && !IsSelected(item)))"
+                                     Text="TextOf"
+                                     Template="ItemTemplate"
+                                     OnPick="PickAsync"
+                                     Multiple="true"
+                                     Popover="false"
+                                     NoResultsText="@NoResultsText"
+                                     MaxHeight="@MaxListHeight"
+                                     TestId="@(TestId is null ? null : $"{TestId}-list")" />
+                </div>
+            }
+        </div>
+
+        @if (HasErrors)
+        {
+            <p class="veto-multi-select__message veto-multi-select__message--error" id="@ErrorId" role="alert">
+                @ValidationMessages.First()
+            </p>
+        }
+        else if (!string.IsNullOrWhiteSpace(HelperText))
+        {
+            <p class="veto-multi-select__message" id="@HelperId">@HelperText</p>
+        }
+    </div>
+}

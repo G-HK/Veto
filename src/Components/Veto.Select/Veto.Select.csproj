@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <PackageId>Veto.Select</PackageId>
+    <Version>2.0.0</Version>
+    <Description>Select, keyed select and multi select for Veto: keyboard-complete, searchable, generic over the value type.</Description>
+    <RootNamespace>Veto.Components.Select</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Veto.Core\Veto.Core.csproj" />
+    <ProjectReference Include="..\Veto.Icon\Veto.Icon.csproj" />
+  </ItemGroup>
+
+</Project>
