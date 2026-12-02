@@ -1,10 +1,14 @@
-/* VetoSelectPanel - the open list, positioned under the field by its select's stylesheet. */
+/* VetoSelectPanel - the open list. A popover in the top layer, so no ancestor's overflow or
+   stacking context can clip or cover it; veto-select.js keeps the custom properties on the
+   field's position. The first lines undo the browser's popover defaults. */
 
 .veto-select-panel {
-    position: absolute;
-    inset-inline: 0;
-    top: calc(100% + var(--veto-space-1));
-    z-index: 2;
+    position: fixed;
+    inset: auto;
+    left: var(--veto-select-panel-left, 0);
+    top: calc(var(--veto-select-panel-top, 0) + var(--veto-space-1));
+    width: var(--veto-select-panel-width, auto);
+    color: inherit;
     box-sizing: border-box;
     margin: 0;
     padding: var(--veto-space-1);

@@ -7,9 +7,10 @@
 <ul id="@Id"
     class="veto-select-panel"
     role="listbox"
+    popover="manual"
     aria-labelledby="@LabelledBy"
     aria-multiselectable="@(Multiple ? "true" : null)"
-    style="max-height: @MaxHeight"
+    style="max-height: @VetoEffects.SafeColor(MaxHeight)"
     data-testid="@TestId"
     @onmousedown:preventDefault>
     @if (Options.Count == 0)

@@ -40,11 +40,17 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 <VetoSelect TValue="Person" Label="Assignee" Items="_people" ItemText="p => p.Name" @bind-Value="_assignee">
     <ItemTemplate Context="person"><strong>@person.Name</strong> @person.Role</ItemTemplate>
 </VetoSelect>
+
+@* Model objects bound by key: the value is the chosen car's Id. ValueText sets the field's own text. *@
+<VetoKeyedSelect TItem="Car" TKey="int?" Label="Car" Items="_cars" ItemKey="c => c.Id"
+                 ItemText='c => $"{c.Make} {c.Model}"' ItemDisabled="c => c.Discontinued"
+                 ValueText='c => $"{c.Make} {c.Model} · {c.Engine} · {c.Power} hp"'
+                 @bind-Value="_carId" />
 ```
 
 It follows the WAI-ARIA combobox pattern: Arrow Down, Enter or Space open the list; arrows, Home/End and Page Up/Down move the highlight (skipping disabled options); typing letters jumps to a match; Enter picks; Escape and Tab close. Focus stays on the field and the highlighted option is announced through `aria-activedescendant`.
 
-The list is positioned in CSS under the field, so it does not yet flip above a field near the bottom of the screen, and an ancestor with `overflow: hidden` clips it.
+The list opens in the browser's top layer, so no ancestor with `overflow: hidden` or its own stacking context can clip or cover it. It does not yet flip above a field near the bottom of the screen.
 
 ## Documentation
 
@@ -52,16 +58,15 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ## API reference
 
-### VetoSelect<TValue>
+### VetoKeyedSelect<TItem, TKey>
 
-Picks one value from a list - a styled, keyboard-complete replacement for a native select, generic over the value type, with optional search.
+A `VetoSelect ` over model objects that binds one of their keys - an id - instead of the object: `Items` are cars, `@bind-Value` is the chosen car's id.
 
-Inherits `VetoSelectBase<TValue, TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+Inherits `VetoSingleSelectBase<TItem, TKey>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ValueTemplate` | `RenderFragment<TValue>?` |  | Markup for the chosen value in the closed field, in place of its text. |
-| `Color` | `VetoColor` | `VetoColor.Primary` | The accent of the open field and the highlighted option. |
+| `ItemKey` | `Func<TItem, TKey>` | `default!` | **Required.** An option's key: what picking it writes to the value. |
 
 ### VetoSelectBase<TItem, TValue>
 
@@ -87,3 +92,13 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps the default. |
 | `Background` | `string?` |  | The field's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
 | `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
+
+### VetoSingleSelectBase<TItem, TValue>
+
+The field and list of a single-choice select, shared by `VetoSelect ` (the value is the item) and `VetoKeyedSelect ` (the value is the item's key). A derived control only says how an item maps to the value.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ValueTemplate` | `RenderFragment<TItem>?` |  | Markup for the chosen option in the closed field, in place of its text. |
+| `ValueText` | `Func<TItem, string>?` |  | The chosen option's text in the field, when it should differ from its text in the list - say a car's engine and power after its name. Defaults to `ItemText`. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The accent of the open field and the highlighted option. |
