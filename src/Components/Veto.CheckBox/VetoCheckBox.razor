@@ -1,0 +1,76 @@
+@namespace Veto.Components.CheckBox
+@typeparam TValue
+@inherits VetoToggleBase<TValue>
+
+@if (Visible)
+{
+    <div class="@RootCssClass" style="@RootCssStyle" data-testid="@TestId" data-state="@StateName">
+        <div class="veto-checkbox__row">
+            @if (HasLabel && LabelPlacement != VetoSwitchLabelPlacement.End)
+            {
+                @RenderLabel()
+            }
+
+            <button @ref="InputElement"
+                    @attributes="InnerAttributes"
+                    id="@ElementId"
+                    type="button"
+                    class="veto-checkbox__button @FieldValidationClass"
+                    role="checkbox"
+                    aria-checked="@AriaChecked"
+                    aria-label="@(HasLabel ? null : StateText)"
+                    aria-required="@(Required ? "true" : null)"
+                    aria-readonly="@(ReadOnly ? "true" : null)"
+                    aria-invalid="@(HasErrors ? "true" : null)"
+                    aria-describedby="@DescribedBy"
+                    aria-busy="@(IsBusy ? "true" : null)"
+                    disabled="@Disabled"
+                    @onclick="ToggleAsync">
+                <span class="veto-checkbox__box" aria-hidden="true">
+                    @if (BoxIcon is not null)
+                    {
+                        <VetoIcon Icon="@BoxIcon" Size="VetoIconSize.Inherit" Class="veto-checkbox__icon" />
+                    }
+                </span>
+            </button>
+
+            @if (ShowStateText)
+            {
+                <span class="veto-checkbox__state" data-testid="@(TestId is null ? null : $"{TestId}-state")">@StateText</span>
+            }
+
+            @if (HasLabel && LabelPlacement == VetoSwitchLabelPlacement.End)
+            {
+                @RenderLabel()
+            }
+        </div>
+
+        @if (HasErrors)
+        {
+            <p class="veto-checkbox__message veto-checkbox__message--error" id="@ErrorId" role="alert">
+                @ValidationMessages.First()
+            </p>
+        }
+        else if (!string.IsNullOrWhiteSpace(HelperText))
+        {
+            <p class="veto-checkbox__message" id="@HelperId">@HelperText</p>
+        }
+
+        @if (!string.IsNullOrEmpty(NameAttributeValue))
+        {
+            @* Posts the value like any other form control under static rendering. *@
+            <input type="hidden" name="@NameAttributeValue" value="@CurrentValueAsString" />
+        }
+    </div>
+}
+
+@code {
+    private RenderFragment RenderLabel () =>
+        @<label class="veto-checkbox__label" for="@ElementId">
+            @Label
+            @if (Required)
+            {
+                <span class="veto-checkbox__required" aria-hidden="true">*</span>
+            }
+        </label>;
+}

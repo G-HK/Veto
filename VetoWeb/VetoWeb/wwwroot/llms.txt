@@ -18,6 +18,7 @@ Facts an agent gets wrong without being told:
 - [Veto.Theming](https://veto.blackpanda.be/llms/Veto.Theming.md): Light, dark and system themes for Veto: `VetoThemeProvider`, the `IVetoThemeService` behind it, and `VetoThemeToggle`. The chosen theme is remembered and applied before first paint, so the page does not flash.
 - [Veto.BlinkText](https://veto.blackpanda.be/llms/Veto.BlinkText.md): Reveals text a character at a time behind a blinking caret. Changing `Text` restarts the reveal.
 - [Veto.Buttons](https://veto.blackpanda.be/llms/Veto.Buttons.md): `VetoButton`, `VetoIconButton`, `VetoButtonGroup` and `VetoButtonReveal`: filled, outlined and text variants, icon-only buttons with an accessible label, grouped buttons and toolbars, and a button that reveals more actions.
+- [Veto.CheckBox](https://veto.blackpanda.be/llms/Veto.CheckBox.md): A check box bound to a `bool`, or - bound to a `bool?` with `ThreeState` - a three-state one whose indeterminate value (`null`) means "some of these". It shares `VetoSwitch`'s state machine, in a square skin.
 - [Veto.Code](https://veto.blackpanda.be/llms/Veto.Code.md): A syntax-highlighted code block with a copy button.
 - [Veto.Cron](https://veto.blackpanda.be/llms/Veto.Cron.md): A visual cron expression builder, bound to a cron string, together with the parser, the plain-English describer and the next-run scheduler behind it.
 - [Veto.Feedback](https://veto.blackpanda.be/llms/Veto.Feedback.md): Loading and progress feedback: `VetoSpinner`, `VetoProgress` (bar or ring, determinate or not), `VetoSkeleton` placeholders and `VetoLoadingOverlay`.
@@ -42,9 +43,11 @@ Facts an agent gets wrong without being told:
 - [Veto.MagicTextBox](https://veto.blackpanda.be/llms/Veto.MagicTextBox.md): A multi-line text box that holds a fixed height and offers to expand when the text outruns it. It has corner slots and a copy button.
 - [Veto.Menu](https://veto.blackpanda.be/llms/Veto.Menu.md): A dropdown menu: `VetoMenu`, `VetoMenuItem` (icon, shortcut, destructive styling), `VetoMenuLabel` and `VetoMenuDivider` - plus `VetoContextMenu` for right-click menus and `VetoAppBarMenu` for a desktop File/Edit/View menu bar.
 - [Veto.Navigation](https://veto.blackpanda.be/llms/Veto.Navigation.md): `VetoLink` (active-route aware), `VetoNavMenu` (driven by a list of `VetoNavEntry`, with groups and badges) and `VetoBreadcrumbs`.
+- [Veto.RadioGroup](https://veto.blackpanda.be/llms/Veto.RadioGroup.md): One choice out of several, generic over the value type - an enum, a string, an id. Options are `VetoRadio` children, generated from `Items`, or both.
 - [Veto.NumberInput](https://veto.blackpanda.be/llms/Veto.NumberInput.md): A number field with stepper buttons, `Min`/`Max`/`Step`, clamping and keyboard stepping, bound to any numeric type - or its nullable form, where an empty field is null.
 - [Veto.Rating](https://veto.blackpanda.be/llms/Veto.Rating.md): A star rating input that works with any icon, supports half values and binds to any numeric type.
 - [Veto.Responsive](https://veto.blackpanda.be/llms/Veto.Responsive.md): `VetoBreakpointProvider` measures the viewport and cascades the current `VetoBreakpoint` to every component inside it, so markup - not just styling - can change with the screen size.
+- [Veto.Select](https://veto.blackpanda.be/llms/Veto.Select.md): Pick one value - or, with `VetoMultiSelect`, several - from a list: a styled, keyboard-complete replacement for a native select, generic over the value type, with optional search.
 - [Veto.Slider](https://veto.blackpanda.be/llms/Veto.Slider.md): A slider for any numeric type, with marks, snapping and an optional second thumb for ranges.
 - [Veto.Switch](https://veto.blackpanda.be/llms/Veto.Switch.md): A toggle switch. It is two-state on a `bool` and three-state on a `bool?`.
 - [Veto.Table](https://veto.blackpanda.be/llms/Veto.Table.md): A templated table: you supply the header, a row template and an optional footer.

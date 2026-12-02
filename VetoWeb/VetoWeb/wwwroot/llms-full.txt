@@ -505,6 +505,70 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ---
 
+# Veto.CheckBox
+
+A check box bound to a `bool`, or - bound to a `bool?` with `ThreeState` - a three-state one whose indeterminate value (`null`) means "some of these". It shares `VetoSwitch`'s state machine, in a square skin.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/check-box>
+
+## Install
+
+```powershell
+dotnet add package Veto.CheckBox
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.CheckBox
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoCheckBox TValue="bool" Label="Remember me" @bind-Value="_remember" />
+
+@* Three states: off, on, indeterminate (null). *@
+<VetoCheckBox TValue="bool?" ThreeState="true" Label="Archived" @bind-Value="_archived" />
+```
+
+It is always an ARIA `checkbox`, so the indeterminate state is announced as `mixed`. Space toggles it. `Order`, the state texts, `BeforeChange`, `Loading`, `Color`, `Size` and `Variant` work exactly as on `VetoSwitch`.
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/check-box`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoCheckBox<TValue>
+
+A check box bound to `bool`, or to `bool`? with `ThreeState` for checked / unchecked / indeterminate (null) - the "some of these" state of a select-all box.
+
+Inherits `VetoToggleBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CheckedIcon` | `string?` | `VetoIcons.Check` | The mark shown when checked. |
+| `IndeterminateIcon` | `string?` | `VetoIcons.Minus` | The mark shown when indeterminate. |
+| `Bordered` | `bool` | `true` | Whether the box draws a border. Off, it keeps the border's space and paints it transparent; focus still shows as a ring, and an invalid field still turns red. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
+| `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps the default. |
+| `Background` | `string?` |  | The box's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
+
+---
+
 # Veto.Code
 
 A syntax-highlighted code block with a copy button.
@@ -2795,6 +2859,105 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ---
 
+# Veto.RadioGroup
+
+One choice out of several, generic over the value type - an enum, a string, an id. Options are `VetoRadio` children, generated from `Items`, or both.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/radio-group>
+
+## Install
+
+```powershell
+dotnet add package Veto.RadioGroup
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.RadioGroup
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoRadioGroup Label="Plan" @bind-Value="_plan">
+    <VetoRadio Value="Plan.Free" Label="Free" />
+    <VetoRadio Value="Plan.Pro" Label="Pro" />
+    <VetoRadio Value="Plan.Enterprise" Label="Enterprise" Disabled="true" />
+</VetoRadioGroup>
+
+<VetoRadioGroup Label="Size" Orientation="VetoOrientation.Horizontal"
+                Items="_sizes" ItemText="s => s.ToUpperInvariant()" @bind-Value="_size" />
+
+@* Several choices: check boxes in the group's style, bound to a list. *@
+<VetoRadioGroup Label="Toppings" Multiple="true" MaxSelected="3" Items="_toppings" @bind-Values="_chosen" />
+
+@code { IReadOnlyList<string> _chosen = []; }
+```
+
+The options are native radio inputs sharing one `name`, so the browser supplies the keyboard: one Tab stop for the group, arrow keys to move and select, disabled options skipped. A `VetoRadio` with child content can carry any markup as its label.
+
+With `Multiple` they are native check boxes instead, in an ARIA `group`: Tab reaches each one and Space toggles it. The choice binds through `@bind-Values` (an `IReadOnlyList<TValue>` in pick order), validation follows that list, and `MaxSelected` disables the rest once the limit is reached.
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/radio-group`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoRadio<TValue>
+
+One option of a `VetoRadioGroup `. Renders nothing outside a group.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Value` | `TValue` | `default!` | **Required.** The value the group takes when this option is chosen. |
+| `Label` | `string?` |  | The option's text. |
+| `ChildContent` | `RenderFragment?` |  | Markup for the option's label, in place of `Label`. |
+| `Disabled` | `bool` |  | Disables this option alone. A disabled group disables them all. |
+
+### VetoRadioGroup<TValue>
+
+One choice out of several, generic over the value type. Options are `VetoRadio ` children - each can carry markup of its own - or generated from `Items`, or both.
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ChildContent` | `RenderFragment?` |  | The options, as `VetoRadio ` children. Rendered after any `Items`. |
+| `Items` | `IEnumerable<TValue>?` |  | Options generated from data, one radio per item. |
+| `ItemText` | `Func<TValue, string>?` |  | The label of an `Items` option. Defaults to its `ToString()`. |
+| `ItemDisabled` | `Func<TValue, bool>?` |  | Whether an `Items` option is disabled. |
+| `Orientation` | `VetoOrientation` | `VetoOrientation.Vertical` | Options in a column (the default) or a wrapping row. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The accent of the selected option. |
+| `Bordered` | `bool` | `true` | Whether the radio circles draw a border. Off, it keeps the border's space and paints it transparent; focus still shows as a ring, and an invalid field still turns red. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
+| `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps the default. |
+| `Background` | `string?` |  | The radio circles's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
+| `AriaLabel` | `string?` |  | The accessible name when there is no `Label`. |
+| `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. Single choice only; see `ValuesChanged`. |
+| `Multiple` | `bool` |  | Any number of options can be chosen: they render as check boxes in the group's style, the group becomes an ARIA `group`, and the choice binds through `@bind-Values` instead of `@bind-Value`. |
+| `Values` | `IReadOnlyList<TValue>?` |  | The chosen options with `Multiple`, in the order they were chosen. Use `@bind-Values`. |
+| `ValuesChanged` | `EventCallback<IReadOnlyList<TValue>>` |  | Raised with the new list when `Values` changes. |
+| `ValuesExpression` | `Expression<Func<IReadOnlyList<TValue>>>?` |  | Identifies the bound list for validation. Set by `@bind-Values`. |
+| `MaxSelected` | `int?` |  | With `Multiple`, the most options that can be chosen; the rest disable once it is reached. Null for no limit. |
+
+---
+
 # Veto.NumberInput
 
 A number field with stepper buttons, `Min`/`Max`/`Step`, clamping and keyboard stepping, bound to any numeric type - or its nullable form, where an empty field is null.
@@ -3019,6 +3182,166 @@ Measures the viewport and cascades the current `VetoBreakpoint` to everything in
 
 ---
 
+# Veto.Select
+
+Pick one value - or, with `VetoMultiSelect`, several - from a list: a styled, keyboard-complete replacement for a native select, generic over the value type, with optional search.
+
+Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
+
+Try it live in the docs site: <https://veto.blackpanda.be/docs/components/select>
+
+## Install
+
+```powershell
+dotnet add package Veto.Select
+```
+
+## Setup
+
+Add the namespaces to `_Imports.razor`:
+
+```razor
+@using Veto.Core
+@using Veto.Components.Select
+```
+
+Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
+
+```html
+<link rel="stylesheet" href="_content/Veto.Core/VetoStyles.css" />
+```
+
+## Usage
+
+```razor
+<VetoSelect TValue="string" Label="Country" Placeholder="Choose a country"
+            Items="_countries" Clearable="true" @bind-Value="_country" />
+
+@* Searchable: typing filters the options. *@
+<VetoSelect TValue="string" Label="Time zone" Searchable="true" Items="_zones" @bind-Value="_zone" />
+
+@* Any type, with templates. *@
+<VetoSelect TValue="Person" Label="Assignee" Items="_people" ItemText="p => p.Name" @bind-Value="_assignee">
+    <ItemTemplate Context="person"><strong>@person.Name</strong> @person.Role</ItemTemplate>
+</VetoSelect>
+
+@* Model objects bound by key: the value is the chosen car's Id. ValueText sets the field's own text. *@
+<VetoKeyedSelect TItem="Car" TKey="int?" Label="Car" Items="_cars" ItemKey="c => c.Id"
+                 ItemText='c => $"{c.Make} {c.Model}"' ItemDisabled="c => c.Discontinued"
+                 ValueText='c => $"{c.Make} {c.Model} · {c.Engine} · {c.Power} hp"'
+                 @bind-Value="_carId" />
+```
+
+`VetoMultiSelect` picks any number, shown as removable chips, bound to an `IReadOnlyList<T>`:
+
+```razor
+<VetoMultiSelect TItem="string" Label="Tags" Items="_tags" ShowSelectAll="true" @bind-Value="_chosen" />
+
+@code { IReadOnlyList<string> _chosen = []; }
+```
+
+All three follow the WAI-ARIA combobox pattern: Arrow Down, Enter or Space open the list; arrows, Home/End and Page Up/Down move the highlight (skipping disabled options); typing letters jumps to a match; Enter picks; Escape and Tab close. Focus stays on the field and the highlighted option is announced through `aria-activedescendant`.
+
+The list opens in the browser's top layer, so no ancestor with `overflow: hidden` or its own stacking context can clip or cover it. It does not yet flip above a field near the bottom of the screen.
+
+## Documentation
+
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/select` and `/docs/components/multi-select`. Source and issues: https://github.com/G-HK/Veto
+
+## API reference
+
+### VetoKeyedSelect<TItem, TKey>
+
+A `VetoSelect ` over model objects that binds one of their keys - an id - instead of the object: `Items` are cars, `@bind-Value` is the chosen car's id.
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Items` | `IEnumerable<TItem>?` |  | The options. |
+| `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
+| `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
+| `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
+| `Searchable` | `bool` |  | A search box in the field that filters the options as the user types. |
+| `Filter` | `Func<TItem, string, bool>?` |  | How search matches an option. Defaults to a case-insensitive "contains" on its text. |
+| `NoResultsText` | `string` | `"No matches"` | Shown in the list when a search matches nothing. |
+| `MaxListHeight` | `string` | `"16rem"` | The list's tallest height, as a CSS length, before it scrolls. |
+| `Clearable` | `bool` |  | A button that clears the value while there is one. |
+| `ClearLabel` | `string` | `"Clear"` | The clear button's accessible name. |
+| `Bordered` | `bool` | `true` | Whether the field draws a border. Off, it keeps the border's space and paints it transparent; focus still shows as a ring, and an invalid field still turns red. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
+| `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps the default. |
+| `Background` | `string?` |  | The field's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
+| `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
+| `ValueTemplate` | `RenderFragment<TItem>?` |  | Markup for the chosen option in the closed field, in place of its text. |
+| `ValueText` | `Func<TItem, string>?` |  | The chosen option's text in the field, when it should differ from its text in the list - say a car's engine and power after its name. Defaults to `ItemText`. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The accent of the open field and the highlighted option. |
+| `ItemKey` | `Func<TItem, TKey>` | `default!` | **Required.** An option's key: what picking it writes to the value. |
+
+### VetoMultiSelect<TItem>
+
+Picks any number of values from a list, shown as removable chips in the field, with select-all and optional search. Bound to an `IReadOnlyList ` of the items.
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Items` | `IEnumerable<TItem>?` |  | The options. |
+| `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
+| `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
+| `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
+| `Searchable` | `bool` |  | A search box in the field that filters the options as the user types. |
+| `Filter` | `Func<TItem, string, bool>?` |  | How search matches an option. Defaults to a case-insensitive "contains" on its text. |
+| `NoResultsText` | `string` | `"No matches"` | Shown in the list when a search matches nothing. |
+| `MaxListHeight` | `string` | `"16rem"` | The list's tallest height, as a CSS length, before it scrolls. |
+| `Clearable` | `bool` |  | A button that clears the value while there is one. |
+| `ClearLabel` | `string` | `"Clear"` | The clear button's accessible name. |
+| `Bordered` | `bool` | `true` | Whether the field draws a border. Off, it keeps the border's space and paints it transparent; focus still shows as a ring, and an invalid field still turns red. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
+| `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps the default. |
+| `Background` | `string?` |  | The field's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
+| `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
+| `ShowSelectAll` | `bool` |  | Shows a "Select all" row at the top of the list, acting on the options in view. |
+| `SelectAllText` | `string` | `"Select all"` | The select-all row's text. |
+| `MaxSelected` | `int?` |  | The most options that may be chosen. Null for no limit; further options are refused once it is reached. |
+| `MaxChips` | `int?` |  | The most chips shown in the field; the rest collapse into a "+N" chip. Null shows them all. |
+| `ChipTemplate` | `RenderFragment<TItem>?` |  | Markup for a chip, in place of its option's text. |
+| `RemoveLabel` | `Func<string, string>` | `text => $"Remove {text}"` | A chip's remove button's accessible name, given the option's text. |
+| `CountText` | `Func<int, string>` | `count => $"{count} selected"` | How the field announces the count, given it - e.g. "3 selected". |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The accent of the open field, the chips and the checks. |
+
+### VetoSelect<TValue>
+
+Picks one value from a list - a styled, keyboard-complete replacement for a native select, generic over the value type, with optional search.
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Items` | `IEnumerable<TItem>?` |  | The options. |
+| `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
+| `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
+| `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
+| `Searchable` | `bool` |  | A search box in the field that filters the options as the user types. |
+| `Filter` | `Func<TItem, string, bool>?` |  | How search matches an option. Defaults to a case-insensitive "contains" on its text. |
+| `NoResultsText` | `string` | `"No matches"` | Shown in the list when a search matches nothing. |
+| `MaxListHeight` | `string` | `"16rem"` | The list's tallest height, as a CSS length, before it scrolls. |
+| `Clearable` | `bool` |  | A button that clears the value while there is one. |
+| `ClearLabel` | `string` | `"Clear"` | The clear button's accessible name. |
+| `Bordered` | `bool` | `true` | Whether the field draws a border. Off, it keeps the border's space and paints it transparent; focus still shows as a ring, and an invalid field still turns red. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
+| `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps the default. |
+| `Background` | `string?` |  | The field's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
+| `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
+| `ValueTemplate` | `RenderFragment<TItem>?` |  | Markup for the chosen option in the closed field, in place of its text. |
+| `ValueText` | `Func<TItem, string>?` |  | The chosen option's text in the field, when it should differ from its text in the list - say a car's engine and power after its name. Defaults to `ItemText`. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The accent of the open field and the highlighted option. |
+
+---
+
 # Veto.Slider
 
 A slider for any numeric type, with marks, snapping and an optional second thumb for ranges.
@@ -3143,7 +3466,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoSwitch<TValue>
 
-A sliding on/off control, and - bound to a `bool`? with `ThreeState` set - a three-state one that also carries an indeterminate value for "not answered yet".
+A sliding on/off control, and - bound to a `bool`? with `VetoToggleBase .ThreeState` set - a three-state one that also carries an indeterminate value for "not answered yet".
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -3151,19 +3474,19 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | --- | --- | --- | --- |
 | `ThreeState` | `bool` |  | When true the switch cycles through three states - off, on and indeterminate - instead of two. Requires `TValue` to be `bool`?; the indeterminate state is `null`. |
 | `Order` | `VetoSwitchOrder` | `VetoSwitchOrder.OffOnIndeterminate` | The order a three-state switch walks its states in. Ignored when `ThreeState` is false. |
-| `Color` | `VetoColor` | `VetoColor.Primary` | The accent the track takes when the switch is on. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The accent the control takes when it is on. |
 | `LabelPlacement` | `VetoSwitchLabelPlacement` | `VetoSwitchLabelPlacement.End` | Which side of the control the label sits on. |
-| `ShowIcons` | `bool` |  | When true the thumb carries an icon for the current state. |
 | `ShowStateText` | `bool` |  | When true the current state's text is rendered beside the control. |
 | `OnText` | `string` | `"On"` | Text for the on state. Used by `ShowStateText`, and as the accessible name when no `Label` is supplied. |
 | `OffText` | `string` | `"Off"` | Text for the off state. |
 | `IndeterminateText` | `string` | `"Indeterminate"` | Text for the indeterminate state. |
-| `OnIcon` | `string?` | `VetoIcons.Check` | Thumb icon shown in the on state when `ShowIcons` is set. |
-| `OffIcon` | `string?` | `VetoIcons.Close` | Thumb icon shown in the off state when `ShowIcons` is set. |
-| `IndeterminateIcon` | `string?` | `VetoIcons.Minus` | Thumb icon shown in the indeterminate state when `ShowIcons` is set. |
 | `BeforeChange` | `Func<bool?, Task<bool>>?` |  | Asked before every change, with the state the switch is about to take. Return false to keep the current state - after a confirmation the user declined, or a save that failed. While it runs the switch is busy: it ignores further input and shows a spinner in the thumb. |
 | `Loading` | `bool` |  | Shows the busy state without a `BeforeChange` - for a switch whose value is being loaded or saved elsewhere. Input is ignored while it is set. |
 | `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
+| `ShowIcons` | `bool` |  | When true the thumb carries an icon for the current state. |
+| `OnIcon` | `string?` | `VetoIcons.Check` | Thumb icon shown in the on state when `ShowIcons` is set. |
+| `OffIcon` | `string?` | `VetoIcons.Close` | Thumb icon shown in the off state when `ShowIcons` is set. |
+| `IndeterminateIcon` | `string?` | `VetoIcons.Minus` | Thumb icon shown in the indeterminate state when `ShowIcons` is set. |
 
 ---
 
@@ -3615,11 +3938,63 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 <VetoTextBox TValue="decimal?" Label="Price" Prefix="$" Suffix="USD" @bind-Value="_price" />
 ```
 
+`VetoTextArea` is the multiline version, bound to a string. It grows with its content from `Rows` to `MaxRows` lines, then scrolls:
+
+```razor
+<VetoTextArea Label="Description" Rows="3" MaxRows="8"
+              MaxLength="500" ShowCounter="true" @bind-Value="_description" />
+
+@* Copy and collapse buttons, top right by default; ActionsCorner="VetoTextCorner.TopStart" for top left. *@
+<VetoTextArea Label="Notes" Copyable="true" Collapsible="true" @bind-Collapsed="_collapsed" @bind-Value="_notes" />
+```
+
 ## Documentation
 
-Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/text-box`. Source and issues: https://github.com/G-HK/Veto
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/text-box` and `/docs/components/text-area`. Source and issues: https://github.com/G-HK/Veto
 
 ## API reference
+
+### VetoTextArea
+
+A multiline text field bound to a string: `VetoTextBox ` with `VetoTextBox .Multiline` always on and `VetoTextBox .AutoGrow` on by default, so it grows with its content from `Rows` to `MaxRows` lines. Label, helper text, counter, clear button, variants, sizes and validation are the text box's own.
+
+Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Type` | `string` | `"text"` | The input's `type` attribute: `text`, `email`, `password`, `search`, `tel`, `url`, or `number`. |
+| `Multiline` | `bool` |  | Renders a `<textarea>` instead of an `<input>`. `Type` is ignored. |
+| `Rows` | `int` | `3` | The textarea's visible line count when `Multiline` is on - with `AutoGrow`, the height it starts at and never shrinks below. |
+| `AutoGrow` | `bool` |  | With `Multiline`, the textarea grows with its content from `Rows` lines up to `MaxRows`, then scrolls. Uses CSS `field-sizing` where the browser has it, and measures on input where it does not. |
+| `MaxRows` | `int?` |  | With `AutoGrow`, the most lines it grows to before scrolling. Null grows without limit. |
+| `Resize` | `VetoTextResize` | `VetoTextResize.Vertical` | Which way the user may drag-resize a multiline field. An auto-growing one has no handle. |
+| `Collapsible` | `bool` |  | With `Multiline`, a button that collapses the field to `CollapsedRows` lines and expands it again. While collapsed the text scrolls and the field cannot grow. |
+| `Collapsed` | `bool` |  | Whether the field is collapsed. Two-way bindable with `@bind-Collapsed`. |
+| `CollapsedChanged` | `EventCallback<bool>` |  | Raised when the collapse button changes `Collapsed`. |
+| `CollapsedRows` | `int` | `2` | How many lines a collapsed field shows. |
+| `CollapseLabel` | `string` | `"Collapse"` | The collapse button's accessible name while the field is expanded. |
+| `ExpandLabel` | `string` | `"Expand"` | The collapse button's accessible name while the field is collapsed. |
+| `Copyable` | `bool` |  | With `Multiline`, a button that copies the text to the clipboard. |
+| `CopyLabel` | `string` | `"Copy to clipboard"` | The copy button's accessible name. |
+| `CopiedLabel` | `string` | `"Copied"` | The copy button's accessible name for a moment after a successful copy. |
+| `OnCopied` | `EventCallback<bool>` |  | Raised after a copy, with whether the browser allowed it. |
+| `ActionsCorner` | `VetoTextCorner` | `VetoTextCorner.TopEnd` | Which top corner the copy and collapse buttons sit in. |
+| `Bordered` | `bool` | `true` | Whether the field draws a border. Off, it keeps its padding and the border's space, and focus still shows as a ring; an invalid field still turns its border red. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
+| `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps 1px. |
+| `Background` | `string?` |  | The field's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
+| `ActionsReveal` | `VetoTextActionsReveal` | `VetoTextActionsReveal.Always` | Whether the copy and collapse buttons are always shown, or only on hover and focus. |
+| `CollapseDuration` | `int` | `250` | How long collapsing and expanding slide, in milliseconds. 0 switches at once; reduced motion always does. |
+| `Immediate` | `bool` |  | When true the bound value updates on every keystroke; when false (the default) it updates when the field loses focus, matching plain `@bind-Value`. |
+| `Format` | `string?` |  | The format passed to `BindConverter` when converting the value to and from its string form, e.g. `yyyy-MM-dd` for a date. |
+| `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
+| `MaxLength` | `int?` |  | The input's `maxlength`: the most characters the browser lets the user type. |
+| `ShowCounter` | `bool` |  | Shows a character counter under the field: "length / MaxLength", or just the length without a `MaxLength`. |
+| `Clearable` | `bool` |  | Shows a button that clears the field while it has a value and can be edited. |
+| `ClearLabel` | `string` | `"Clear"` | The clear button's accessible name. |
+| `Prefix` | `string?` |  | Text shown inside the field before the value, e.g. `$` or `https://`. |
+| `Suffix` | `string?` |  | Text shown inside the field after the value, e.g. `kg` or `.com`. |
 
 ### VetoTextBox<TValue>
 
@@ -3631,12 +4006,33 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | --- | --- | --- | --- |
 | `Type` | `string` | `"text"` | The input's `type` attribute: `text`, `email`, `password`, `search`, `tel`, `url`, or `number`. |
 | `Multiline` | `bool` |  | Renders a `<textarea>` instead of an `<input>`. `Type` is ignored. |
-| `Rows` | `int` | `3` | The textarea's visible line count when `Multiline` is on. |
+| `Rows` | `int` | `3` | The textarea's visible line count when `Multiline` is on - with `AutoGrow`, the height it starts at and never shrinks below. |
+| `AutoGrow` | `bool` |  | With `Multiline`, the textarea grows with its content from `Rows` lines up to `MaxRows`, then scrolls. Uses CSS `field-sizing` where the browser has it, and measures on input where it does not. |
+| `MaxRows` | `int?` |  | With `AutoGrow`, the most lines it grows to before scrolling. Null grows without limit. |
+| `Resize` | `VetoTextResize` | `VetoTextResize.Vertical` | Which way the user may drag-resize a multiline field. An auto-growing one has no handle. |
+| `Collapsible` | `bool` |  | With `Multiline`, a button that collapses the field to `CollapsedRows` lines and expands it again. While collapsed the text scrolls and the field cannot grow. |
+| `Collapsed` | `bool` |  | Whether the field is collapsed. Two-way bindable with `@bind-Collapsed`. |
+| `CollapsedChanged` | `EventCallback<bool>` |  | Raised when the collapse button changes `Collapsed`. |
+| `CollapsedRows` | `int` | `2` | How many lines a collapsed field shows. |
+| `CollapseLabel` | `string` | `"Collapse"` | The collapse button's accessible name while the field is expanded. |
+| `ExpandLabel` | `string` | `"Expand"` | The collapse button's accessible name while the field is collapsed. |
+| `Copyable` | `bool` |  | With `Multiline`, a button that copies the text to the clipboard. |
+| `CopyLabel` | `string` | `"Copy to clipboard"` | The copy button's accessible name. |
+| `CopiedLabel` | `string` | `"Copied"` | The copy button's accessible name for a moment after a successful copy. |
+| `OnCopied` | `EventCallback<bool>` |  | Raised after a copy, with whether the browser allowed it. |
+| `ActionsCorner` | `VetoTextCorner` | `VetoTextCorner.TopEnd` | Which top corner the copy and collapse buttons sit in. |
+| `Bordered` | `bool` | `true` | Whether the field draws a border. Off, it keeps its padding and the border's space, and focus still shows as a ring; an invalid field still turns its border red. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | The border's line: solid, dashed, dotted or double. |
+| `BorderColor` | `string?` |  | The border's colour, as any CSS colour. Null keeps the variant's. Focus and invalid colours still win. |
+| `BorderWidth` | `string?` |  | The border's width, as a CSS length such as `2px`. Null keeps 1px. |
+| `Background` | `string?` |  | The field's background, as any CSS background - a colour, a gradient. Null keeps the variant's. |
+| `ActionsReveal` | `VetoTextActionsReveal` | `VetoTextActionsReveal.Always` | Whether the copy and collapse buttons are always shown, or only on hover and focus. |
+| `CollapseDuration` | `int` | `250` | How long collapsing and expanding slide, in milliseconds. 0 switches at once; reduced motion always does. |
 | `Immediate` | `bool` |  | When true the bound value updates on every keystroke; when false (the default) it updates when the field loses focus, matching plain `@bind-Value`. |
 | `Format` | `string?` |  | The format passed to `BindConverter` when converting the value to and from its string form, e.g. `yyyy-MM-dd` for a date. |
 | `OnValueChanged` | `EventCallback<TValue?>` |  | Raised after the bound value changes, with the new value. |
 | `MaxLength` | `int?` |  | The input's `maxlength`: the most characters the browser lets the user type. |
-| `ShowCounter` | `bool` |  | Shows a "length / MaxLength" counter under the field. Needs `MaxLength`. |
+| `ShowCounter` | `bool` |  | Shows a character counter under the field: "length / MaxLength", or just the length without a `MaxLength`. |
 | `Clearable` | `bool` |  | Shows a button that clears the field while it has a value and can be edited. |
 | `ClearLabel` | `string` | `"Clear"` | The clear button's accessible name. |
 | `Prefix` | `string?` |  | Text shown inside the field before the value, e.g. `$` or `https://`. |

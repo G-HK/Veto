@@ -1,0 +1,30 @@
+@namespace Veto.Components.RadioGroup
+@typeparam TValue
+@inherits Veto.Core.VetoComponentBase
+
+@if (Visible && Group is not null)
+{
+    <label @ref="RootElement" @attributes="InnerAttributes" class="@CssClass" style="@CssStyle" data-testid="@TestId">
+        @* A read-only group cannot be stopped with the disabled attribute - that would also drop it
+           from the tab order - so the click that would select is cancelled in the browser instead. *@
+        <input type="@(Group.Multiple ? "checkbox" : "radio")"
+               id="@ElementId"
+               class="veto-radio__input"
+               name="@Group.GroupName"
+               checked="@IsChecked"
+               disabled="@IsDisabled"
+               onclick="@(Group.IsReadOnly ? "return false" : null)"
+               data-testid="@(TestId is null ? null : $"{TestId}-input")"
+               @onchange="SelectAsync" />
+        <span class="veto-radio__label">
+            @if (ChildContent is not null)
+            {
+                @ChildContent
+            }
+            else
+            {
+                @Label
+            }
+        </span>
+    </label>
+}

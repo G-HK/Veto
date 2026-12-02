@@ -45,6 +45,7 @@ $expectedPackages = @(
     'Veto.Theming'
     'Veto.BlinkText'
     'Veto.Buttons'
+    'Veto.CheckBox'
     'Veto.Code'
     'Veto.Cron'
     'Veto.Feedback'
@@ -56,9 +57,11 @@ $expectedPackages = @(
     'Veto.MagicTextBox'
     'Veto.Menu'
     'Veto.Navigation'
+    'Veto.RadioGroup'
     'Veto.NumberInput'
     'Veto.Rating'
     'Veto.Responsive'
+    'Veto.Select'
     'Veto.Slider'
     'Veto.Switch'
     'Veto.Table'
@@ -92,6 +95,8 @@ $expectedAssets = @{
     'Veto.TerminalBox'   = @('veto-terminal-box.js')
     'Veto.Gantt'         = @('veto-gantt.js', 'veto-gantt-store.js', 'veto-gantt-drag.js')
     'Veto.Tilt'          = @('veto-tilt.js')
+    'Veto.TextBox'       = @('veto-textbox.js')
+    'Veto.Select'        = @('veto-select.js')
     'Veto.Responsive'    = @('veto-breakpoint.js')
     'Veto.Layouts.Dock'  = @('veto-dock.js')
     'Veto.Layouts.Shell' = @('veto-layout.js')

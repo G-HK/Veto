@@ -28,6 +28,8 @@
     color: var(--veto-color-text);
     background-color: var(--veto-color-surface);
     border: 1px solid var(--veto-border-color, var(--veto-color-border-strong));
+    border-style: var(--veto-textbox-border-style, solid);
+    border-width: var(--veto-textbox-border-width, 1px);
     border-radius: var(--veto-field-radius-tl, var(--veto-radius-md)) var(--veto-field-radius-tr, var(--veto-radius-md)) var(--veto-field-radius-br, var(--veto-radius-md)) var(--veto-field-radius-bl, var(--veto-radius-md));
     padding: var(--veto-space-2) var(--veto-space-3);
     transition: border-color var(--veto-transition), box-shadow var(--veto-transition), background-color var(--veto-transition);
@@ -168,21 +170,143 @@
     inset-block: var(--veto-space-2) auto;
 }
 
+.veto-textbox--resize-none .veto-textbox__input { resize: none; }
+.veto-textbox--resize-horizontal .veto-textbox__input { resize: horizontal; }
+.veto-textbox--resize-both .veto-textbox__input { resize: both; }
+
+/* Auto-grow: the height follows the content between Rows and MaxRows lines. The block padding
+   comes from the size modifiers below, so the line maths holds at every size. */
+.veto-textbox--autogrow .veto-textbox__input {
+    field-sizing: content;
+    resize: none;
+    overflow-y: auto;
+    min-height: calc(var(--veto-textbox-rows, 3) * 1lh + 2 * var(--veto-textbox-pad-block, var(--veto-space-2)) + 2px);
+}
+
+/* Collapsed: a fixed CollapsedRows lines that scroll, whatever AutoGrow and Rows would give. */
+.veto-textbox--collapsed .veto-textbox__input {
+    resize: none;
+    overflow-y: auto;
+    min-height: calc(var(--veto-textbox-collapsed-rows, 2) * 1lh + 2 * var(--veto-textbox-pad-block, var(--veto-space-2)) + 2px);
+    max-height: calc(var(--veto-textbox-collapsed-rows, 2) * 1lh + 2 * var(--veto-textbox-pad-block, var(--veto-space-2)) + 2px);
+}
+
+/* The copy and collapse buttons, in a top corner. The text keeps clear of them with inline
+   padding on that side, sized from how many there are. */
+.veto-textbox__actions {
+    position: absolute;
+    top: var(--veto-space-1);
+    display: flex;
+    gap: 0.125rem;
+}
+
+.veto-textbox--actions-end .veto-textbox__actions { inset-inline-end: var(--veto-space-1); }
+.veto-textbox--actions-start .veto-textbox__actions { inset-inline-start: var(--veto-space-1); }
+
+.veto-textbox--actions-end .veto-textbox__input {
+    padding-inline-end: calc(var(--veto-space-2) + var(--veto-textbox-actions) * 1.75rem);
+}
+
+.veto-textbox--actions-start .veto-textbox__input {
+    padding-inline-start: calc(var(--veto-space-2) + var(--veto-textbox-actions) * 1.75rem);
+}
+
+/* The clear button moves aside rather than sitting under the buttons. */
+.veto-textbox--actions-end .veto-textbox__clear {
+    inset-inline-end: calc(var(--veto-space-1) + var(--veto-textbox-actions) * 1.75rem);
+}
+
+.veto-textbox--actions-end .veto-textbox__field:has(.veto-textbox__clear) .veto-textbox__input {
+    padding-inline-end: calc(var(--veto-space-2) + var(--veto-textbox-actions) * 1.75rem + 1.5em);
+}
+
+.veto-textbox__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    padding: 0;
+    font-size: 0.875rem;
+    color: var(--veto-color-text-muted);
+    background-color: var(--veto-color-surface);
+    border: 0;
+    border-radius: var(--veto-radius-sm);
+    cursor: pointer;
+    transition: color var(--veto-transition), background-color var(--veto-transition);
+}
+
+.veto-textbox__action:hover:not(:disabled) {
+    color: var(--veto-color-text);
+    background-color: var(--veto-color-surface-raised);
+}
+
+.veto-textbox__action:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-focus-ring);
+}
+
+.veto-textbox__action:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+/* Hover reveal: hidden until the pointer is over the field or focus is inside it. Faded rather
+   than removed, so the buttons stay in the tab order and appear as Tab reaches them. */
+.veto-textbox--actions-hover .veto-textbox__actions {
+    opacity: 0;
+    transition: opacity var(--veto-transition);
+}
+
+.veto-textbox--actions-hover .veto-textbox__field:hover .veto-textbox__actions,
+.veto-textbox--actions-hover .veto-textbox__field:focus-within .veto-textbox__actions {
+    opacity: 1;
+}
+
+/* A touch screen has no hover to reveal them with. */
+@media (hover: none) {
+    .veto-textbox--actions-hover .veto-textbox__actions {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .veto-textbox--actions-hover .veto-textbox__actions {
+        transition: none;
+    }
+}
+
+.veto-textbox__action--done {
+    color: var(--veto-color-success);
+}
+
+.veto-textbox--max-rows .veto-textbox__input {
+    max-height: calc(var(--veto-textbox-max-rows) * 1lh + 2 * var(--veto-textbox-pad-block, var(--veto-space-2)) + 2px);
+}
+
 /* Size modifiers */
+.veto-textbox--sm { --veto-textbox-pad-block: var(--veto-space-1); }
+
 .veto-textbox--sm .veto-textbox__input {
     font-size: var(--veto-font-size-sm);
     padding: var(--veto-space-1) var(--veto-space-2);
 }
+
+.veto-textbox--lg { --veto-textbox-pad-block: var(--veto-space-3); }
 
 .veto-textbox--lg .veto-textbox__input {
     font-size: var(--veto-font-size-lg);
     padding: var(--veto-space-3) var(--veto-space-4);
 }
 
+.veto-textbox--xs { --veto-textbox-pad-block: 0.125rem; }
+
 .veto-textbox--xs .veto-textbox__input {
     font-size: var(--veto-font-size-xs);
     padding: 0.125rem var(--veto-space-1);
 }
+
+.veto-textbox--xl { --veto-textbox-pad-block: var(--veto-space-4); }
 
 .veto-textbox--xl .veto-textbox__input {
     font-size: var(--veto-font-size-xl);
@@ -233,6 +357,28 @@
 /* Not while focused, or the shadow would replace the focus ring. */
 .veto-textbox--elevated .veto-textbox__input:not(:focus-visible) {
     box-shadow: var(--veto-shadow-sm), var(--veto-shadow-md);
+}
+
+/* Custom border and background. After the variants so they win over them, before the states
+   so focus and invalid still win over them. The underlined variant keeps its single line. */
+.veto-textbox--underlined .veto-textbox__input {
+    border-width: 0 0 var(--veto-textbox-border-width, 1px) 0;
+}
+
+.veto-textbox--border-color .veto-textbox__input:not(:focus-visible) {
+    border-color: var(--veto-textbox-border-color);
+}
+
+.veto-textbox--background .veto-textbox__input {
+    background: var(--veto-textbox-background);
+}
+
+/* Borderless keeps the border's space, so the text does not shift, and paints it transparent -
+   on hover and focus too, where the focus ring is the only edge left. */
+.veto-textbox--borderless .veto-textbox__input,
+.veto-textbox--borderless .veto-textbox__input:hover:not(:disabled):not([readonly]),
+.veto-textbox--borderless .veto-textbox__input:focus-visible {
+    border-color: transparent;
 }
 
 /* State modifiers */

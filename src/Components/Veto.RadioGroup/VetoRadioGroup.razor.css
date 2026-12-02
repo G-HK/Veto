@@ -1,0 +1,85 @@
+/* VetoRadioGroup - the group's frame; the options draw themselves in VetoRadio.razor.css. */
+
+.veto-radio-group {
+    --veto-radio-accent: var(--veto-color-primary);
+    --veto-radio-ring: var(--veto-focus-ring);
+    --veto-radio-size: 1.125rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--veto-space-2);
+    font-family: var(--veto-font-sans);
+    font-size: var(--veto-font-size-md);
+    line-height: var(--veto-line-height);
+    color: var(--veto-color-text);
+}
+
+.veto-radio-group__label {
+    font-size: var(--veto-font-size-sm);
+    font-weight: 600;
+}
+
+.veto-radio-group__required {
+    margin-inline-start: var(--veto-space-1);
+    color: var(--veto-color-danger);
+}
+
+.veto-radio-group__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--veto-space-2);
+}
+
+.veto-radio-group--row .veto-radio-group__options {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--veto-space-2) var(--veto-space-5);
+}
+
+/* Colours */
+
+.veto-radio-group--secondary { --veto-radio-accent: var(--veto-color-secondary); }
+.veto-radio-group--neutral { --veto-radio-accent: var(--veto-color-border-strong); }
+.veto-radio-group--success { --veto-radio-accent: var(--veto-color-success); }
+.veto-radio-group--warning { --veto-radio-accent: var(--veto-color-warning); }
+
+.veto-radio-group--danger {
+    --veto-radio-accent: var(--veto-color-danger);
+    --veto-radio-ring: var(--veto-focus-ring-danger);
+}
+
+.veto-radio-group--invalid {
+    --veto-radio-border-state: var(--veto-color-danger);
+}
+
+/* Sizes */
+
+.veto-radio-group--xs { --veto-radio-size: 0.875rem; font-size: var(--veto-font-size-xs); }
+.veto-radio-group--sm { --veto-radio-size: 1rem; font-size: var(--veto-font-size-sm); }
+.veto-radio-group--lg { --veto-radio-size: 1.375rem; font-size: var(--veto-font-size-lg); }
+.veto-radio-group--xl { --veto-radio-size: 1.75rem; font-size: var(--veto-font-size-xl); }
+
+/* Variants reach the options through a custom property, so VetoRadio's stylesheet needs no
+   knowledge of the group's classes. */
+
+.veto-radio-group--filled { --veto-radio-fill: var(--veto-color-surface-disabled); --veto-radio-border: transparent; }
+.veto-radio-group--soft { --veto-radio-fill: color-mix(in srgb, var(--veto-radio-accent) 18%, var(--veto-color-surface)); --veto-radio-border: transparent; }
+.veto-radio-group--ghost,
+.veto-radio-group--text,
+.veto-radio-group--underlined { --veto-radio-fill: transparent; }
+
+.veto-radio-group--disabled .veto-radio-group__label {
+    color: var(--veto-color-text-disabled);
+}
+
+/* Messages */
+
+.veto-radio-group__message {
+    margin: 0;
+    font-size: var(--veto-font-size-sm);
+    color: var(--veto-color-text-muted);
+}
+
+.veto-radio-group__message--error {
+    color: var(--veto-color-danger);
+}

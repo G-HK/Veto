@@ -1,0 +1,250 @@
+/* VetoMultiSelect - VetoSelect's frame with chips in the field and a select-all row over the list.
+   The field and list are the shared VetoSelectField and VetoSelectPanel. */
+
+.veto-multi-select {
+    --veto-select-accent: var(--veto-color-primary);
+    --veto-select-ring: var(--veto-focus-ring);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--veto-space-1);
+    font-family: var(--veto-font-sans);
+    font-size: var(--veto-font-size-md);
+    line-height: var(--veto-line-height);
+    color: var(--veto-color-text);
+}
+
+.veto-multi-select--open {
+    z-index: 1300;
+}
+
+.veto-multi-select__label {
+    font-size: var(--veto-font-size-sm);
+    font-weight: 600;
+    cursor: default;
+}
+
+.veto-multi-select__required {
+    margin-inline-start: var(--veto-space-1);
+    color: var(--veto-color-danger);
+}
+
+.veto-multi-select__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+.veto-multi-select__anchor {
+    position: relative;
+    z-index: 1;
+}
+
+.veto-multi-select__trigger {
+    display: flex;
+    flex: 1 1 2ch;
+    align-items: center;
+    min-width: 2ch;
+    min-height: 1.5rem;
+    outline: none;
+}
+
+.veto-multi-select__placeholder {
+    color: var(--veto-color-text-muted);
+}
+
+.veto-multi-select__search {
+    flex: 1 1 6ch;
+    min-width: 6ch;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.veto-multi-select__search::placeholder {
+    color: var(--veto-color-text-muted);
+}
+
+/* Chips */
+
+.veto-multi-select__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    max-width: 100%;
+    padding: 0.0625rem var(--veto-space-1) 0.0625rem var(--veto-space-2);
+    font-size: var(--veto-font-size-sm);
+    line-height: 1.4;
+    background-color: color-mix(in srgb, var(--veto-select-accent) 14%, var(--veto-color-surface));
+    border-radius: var(--veto-radius-sm);
+}
+
+.veto-multi-select__chip--more {
+    padding-inline: var(--veto-space-2);
+    color: var(--veto-color-text-muted);
+}
+
+.veto-multi-select__chip-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.veto-multi-select__chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    padding: 0;
+    font-size: 0.75rem;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--veto-radius-sm);
+    cursor: pointer;
+}
+
+.veto-multi-select__chip-remove:hover {
+    background-color: color-mix(in srgb, var(--veto-select-accent) 24%, transparent);
+}
+
+.veto-multi-select__chip-remove:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-focus-ring);
+}
+
+/* The dropdown: the select-all row and the list share one surface. It is the popover in the top
+   layer, so no ancestor clips or covers it; veto-select.js keeps the custom properties on the
+   field's position. The first lines undo the browser's popover defaults. */
+
+.veto-multi-select__dropdown {
+    position: fixed;
+    inset: auto;
+    left: var(--veto-select-panel-left, 0);
+    top: calc(var(--veto-select-panel-top, 0) + var(--veto-space-1));
+    width: var(--veto-select-panel-width, auto);
+    margin: 0;
+    color: inherit;
+    box-sizing: border-box;
+    padding: var(--veto-space-1);
+    background: var(--veto-color-surface-raised);
+    border: 1px solid var(--veto-color-border);
+    border-radius: var(--veto-radius-md);
+    box-shadow: var(--veto-shadow-md);
+}
+
+/* The list inherits the dropdown's placement properties; inside it, it just flows. */
+.veto-multi-select__dropdown ::deep .veto-select-panel {
+    position: static;
+    width: auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    animation: none;
+}
+
+.veto-multi-select__all {
+    display: flex;
+    align-items: center;
+    gap: var(--veto-space-2);
+    width: 100%;
+    padding: var(--veto-space-2) var(--veto-space-3);
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--veto-color-border);
+    border-radius: var(--veto-radius-sm) var(--veto-radius-sm) 0 0;
+    cursor: pointer;
+}
+
+.veto-multi-select__all:hover {
+    background-color: color-mix(in srgb, var(--veto-select-accent) 10%, transparent);
+}
+
+.veto-multi-select__all:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-focus-ring);
+}
+
+.veto-multi-select__all-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    font-size: 0.8rem;
+    color: var(--veto-color-primary-contrast, #fff);
+    border: 1.5px solid var(--veto-color-border-strong);
+    border-radius: var(--veto-radius-sm);
+}
+
+.veto-multi-select__all-check--on,
+.veto-multi-select__all-check--mixed {
+    background-color: var(--veto-select-accent);
+    border-color: var(--veto-select-accent);
+}
+
+/* Colours */
+
+.veto-multi-select--secondary { --veto-select-accent: var(--veto-color-secondary); }
+.veto-multi-select--success { --veto-select-accent: var(--veto-color-success); }
+.veto-multi-select--warning { --veto-select-accent: var(--veto-color-warning); }
+
+.veto-multi-select--danger {
+    --veto-select-accent: var(--veto-color-danger);
+    --veto-select-ring: var(--veto-focus-ring-danger);
+}
+
+/* Sizes */
+
+.veto-multi-select--xs { --veto-select-height: 1.75rem; font-size: var(--veto-font-size-xs); }
+.veto-multi-select--sm { --veto-select-height: 2rem; font-size: var(--veto-font-size-sm); }
+.veto-multi-select--lg { --veto-select-height: 3rem; font-size: var(--veto-font-size-lg); }
+.veto-multi-select--xl { --veto-select-height: 3.5rem; font-size: var(--veto-font-size-xl); }
+
+/* Variants */
+
+.veto-multi-select--filled { --veto-select-fill: var(--veto-color-surface-raised); --veto-select-border: transparent; }
+.veto-multi-select--soft { --veto-select-fill: color-mix(in srgb, var(--veto-select-accent) 8%, var(--veto-color-surface)); --veto-select-border: transparent; }
+.veto-multi-select--text,
+.veto-multi-select--ghost { --veto-select-fill: transparent; --veto-select-border: transparent; }
+.veto-multi-select--elevated { --veto-select-border: transparent; --veto-select-shadow: var(--veto-shadow-sm), var(--veto-shadow-md); }
+
+/* States */
+
+.veto-multi-select--invalid {
+    --veto-select-border-state: var(--veto-color-danger);
+    --veto-select-accent: var(--veto-color-danger);
+    --veto-select-ring: var(--veto-focus-ring-danger);
+}
+
+.veto-multi-select--disabled {
+    --veto-select-fill: var(--veto-color-surface-disabled);
+    --veto-select-cursor: not-allowed;
+    color: var(--veto-color-text-disabled);
+}
+
+.veto-multi-select--readonly {
+    --veto-select-fill: var(--veto-color-surface-raised);
+    --veto-select-cursor: default;
+}
+
+.veto-multi-select__message {
+    margin: 0;
+    font-size: var(--veto-font-size-sm);
+    color: var(--veto-color-text-muted);
+}
+
+.veto-multi-select__message--error {
+    color: var(--veto-color-danger);
+}

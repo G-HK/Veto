@@ -69,9 +69,13 @@ foreach ($file in Get-SourceFiles $src '*.cs' | Sort-Object FullName) {
         if ($trim -match '^public\s+(?:(?:abstract|sealed|static|partial)\s+)*(class|interface)\s+(\w+(?:<[^>]+>)?)\s*(?::\s*([\w.]+(?:<[^>]+>)?))?') {
             $isInterface = $Matches[1] -eq 'interface'
             $current = $Matches[2]
+            $base = $Matches[3]
             if (-not $classes.Contains($current)) {
-                $classes[$current] = [pscustomobject]@{ Base = $Matches[3]; Summary = ''; Params = [ordered]@{}; File = $file.FullName }
+                $classes[$current] = [pscustomobject]@{ Base = $base; Summary = ''; Params = [ordered]@{}; File = $file.FullName; Abstract = $false }
             }
+            # A partial may name the base or the abstract modifier on any one of its parts.
+            if ($base -and -not $classes[$current].Base) { $classes[$current].Base = $base }
+            if ($trim -match '^public\s+(?:\w+\s+)*abstract\s') { $classes[$current].Abstract = $true }
             if ($summary) { $classes[$current].Summary = $summary }
         }
         # Interface members carry no modifier, so `public` is only required on a class.
@@ -87,6 +91,15 @@ foreach ($file in Get-SourceFiles $src '*.cs' | Sort-Object FullName) {
         }
 
         if ($trim -ne '') { $doc.Clear(); $isParam = $false; $required = $false }
+    }
+}
+
+# A component whose markup is a .razor file names its base there, with @inherits.
+foreach ($cls in $classes.Values | Where-Object { -not $_.Base }) {
+    $name = [IO.Path]::GetFileName($cls.File) -replace '\.razor\.cs$|\.cs$', ''
+    $razor = Join-Path ([IO.Path]::GetDirectoryName($cls.File)) "$name.razor"
+    if ((Test-Path $razor) -and ((Get-Content $razor -Raw) -match '(?m)^@inherits\s+([\w.]+(?:<[^>]+>)?)')) {
+        $cls.Base = $Matches[1] -replace '^.*\.(?=\w+(?:<|$))', ''
     }
 }
 
@@ -122,19 +135,46 @@ foreach ($pkg in $packages) {
 
     # Screenshots are noise to an agent.
     $body = [System.Collections.Generic.List[string]]($readme | Where-Object { $_ -notmatch '^\s*!\[' })
-    $components = $classes.GetEnumerator() |
-        Where-Object { $_.Value.File.StartsWith($pkg.DirectoryName + [IO.Path]::DirectorySeparatorChar) -and $_.Value.Params.Count } |
-        Sort-Object Key
+    # An abstract base inherited by a component of this package is not listed on its own: its
+    # parameters are listed on each such component (VetoSelect from VetoSingleSelectBase). A base
+    # nothing here inherits - Veto.Core's VetoInputBase - keeps its own table, which other
+    # packages link to.
+    $inPackage = { param($cls) $cls.File.StartsWith($pkg.DirectoryName + [IO.Path]::DirectorySeparatorChar) }
+    $own = @($classes.GetEnumerator() | Where-Object { & $inPackage $_.Value })
+    $inherited = @($own | Where-Object { -not $_.Value.Abstract } | ForEach-Object { $_.Value.Base -replace '<.*$', '' })
+    do {
+        $more = @($own | Where-Object { ($_.Key -replace '<.*$', '') -in $inherited -and $_.Value.Base } |
+            ForEach-Object { $_.Value.Base -replace '<.*$', '' } | Where-Object { $_ -notin $inherited })
+        $inherited += $more
+    } while ($more.Count)
+
+    $components = foreach ($c in $own | Where-Object { -not ($_.Value.Abstract -and ($_.Key -replace '<.*$', '') -in $inherited) } | Sort-Object Key) {
+        $params = [ordered]@{}
+        $chain = [System.Collections.Generic.List[object]]::new()
+        $base = $c.Value.Base
+        # A base that is still listed (Veto.Core's) keeps only its own rows, plus the "Inherits" link.
+        while ($base -and -not $c.Value.Abstract) {
+            $bare = $base -replace '<.*$', ''
+            $parent = $classes.GetEnumerator() | Where-Object { ($_.Key -replace '<.*$', '') -eq $bare } | Select-Object -First 1
+            if (-not $parent -or -not (& $inPackage $parent.Value)) { break }
+            $chain.Insert(0, $parent.Value)
+            $base = $parent.Value.Base
+        }
+        foreach ($cls in @($chain) + $c.Value) { foreach ($p in $cls.Params.GetEnumerator()) { $params[$p.Key] = $p.Value } }
+        if ($params.Count) {
+            [pscustomobject]@{ Key = $c.Key; Summary = $c.Value.Summary; Base = $base; Params = $params }
+        }
+    }
 
     if ($components) {
         $body.AddRange([string[]]('', '## API reference'))
         foreach ($c in $components) {
             $body.AddRange([string[]]('', "### $($c.Key)", ''))
-            if ($c.Value.Summary) { $body.AddRange([string[]]($c.Value.Summary, '')) }
-            if ($c.Value.Base -match '^Veto\w*Base') {
-                $body.AddRange([string[]]("Inherits ``$($c.Value.Base)``, so it also takes the shared parameters listed in $SiteUrl/llms/Veto.Core.md.", ''))
+            if ($c.Summary) { $body.AddRange([string[]]($c.Summary, '')) }
+            if ($c.Base -match '^Veto\w*Base') {
+                $body.AddRange([string[]]("Inherits ``$($c.Base)``, so it also takes the shared parameters listed in $SiteUrl/llms/Veto.Core.md.", ''))
             }
-            $body.AddRange([string[]](Format-ParamTable $c.Value))
+            $body.AddRange([string[]](Format-ParamTable $c))
         }
     }
 

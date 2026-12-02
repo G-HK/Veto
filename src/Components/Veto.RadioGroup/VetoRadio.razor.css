@@ -1,0 +1,71 @@
+/* VetoRadio - a native radio input restyled, so the browser keeps the keyboard model. Sizes,
+   colours and variants come from the group as custom properties. */
+
+.veto-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--veto-space-2);
+    cursor: pointer;
+}
+
+.veto-radio__input {
+    appearance: none;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--veto-radio-size, 1.125rem);
+    height: var(--veto-radio-size, 1.125rem);
+    margin: 0;
+    background-color: var(--veto-radio-fill, var(--veto-color-surface));
+    border-style: var(--veto-radio-border-style, solid);
+    border-width: var(--veto-radio-border-width, 1.5px);
+    border-color: var(--veto-radio-border-state, var(--veto-radio-border, var(--veto-color-border-strong)));
+    border-radius: 50%;
+    cursor: inherit;
+    transition: border-color var(--veto-transition), box-shadow var(--veto-transition);
+}
+
+/* The dot is an inset shadow, so it scales with the size and animates for free. */
+.veto-radio__input:checked {
+    border-color: var(--veto-radio-accent, var(--veto-color-primary));
+    box-shadow: inset 0 0 0 calc(var(--veto-radio-size, 1.125rem) * 0.22) var(--veto-color-surface),
+                inset 0 0 0 var(--veto-radio-size, 1.125rem) var(--veto-radio-accent, var(--veto-color-primary));
+}
+
+.veto-radio:hover .veto-radio__input:not(:disabled):not(:checked) {
+    border-color: var(--veto-radio-border-state, var(--veto-radio-border-hover, var(--veto-radio-accent, var(--veto-color-primary))));
+}
+
+.veto-radio__input:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-radio-ring, var(--veto-focus-ring));
+}
+
+.veto-radio__input:checked:focus-visible {
+    box-shadow: inset 0 0 0 calc(var(--veto-radio-size, 1.125rem) * 0.22) var(--veto-color-surface),
+                inset 0 0 0 var(--veto-radio-size, 1.125rem) var(--veto-radio-accent, var(--veto-color-primary)),
+                var(--veto-radio-ring, var(--veto-focus-ring));
+}
+
+/* A Multiple group's check boxes: the same box, square, filled with the accent and a tick when
+   chosen - square because a round mark would promise a single choice. */
+.veto-radio__input[type="checkbox"] {
+    border-radius: var(--veto-radius-sm);
+}
+
+.veto-radio__input[type="checkbox"]:checked {
+    background: var(--veto-radio-accent, var(--veto-color-primary)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+    box-shadow: none;
+}
+
+.veto-radio__input[type="checkbox"]:checked:focus-visible {
+    box-shadow: var(--veto-radio-ring, var(--veto-focus-ring));
+}
+
+.veto-radio--disabled {
+    color: var(--veto-color-text-disabled);
+    cursor: not-allowed;
+}
+
+.veto-radio--disabled .veto-radio__input {
+    opacity: 0.55;
+}

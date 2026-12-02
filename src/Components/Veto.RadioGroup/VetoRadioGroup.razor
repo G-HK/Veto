@@ -1,0 +1,52 @@
+@namespace Veto.Components.RadioGroup
+@typeparam TValue
+@inherits VetoInputBase<TValue>
+@attribute [CascadingTypeParameter(nameof(TValue))]
+
+@if (Visible)
+{
+    <div class="@RootCssClass" style="@RootCssStyle" data-testid="@TestId"
+         role="@(Multiple ? "group" : "radiogroup")"
+         aria-labelledby="@(HasLabel ? LabelId : null)"
+         aria-label="@(HasLabel ? null : AriaLabel)"
+         aria-describedby="@DescribedBy"
+         aria-required="@(Required && !Multiple ? "true" : null)"
+         aria-invalid="@(HasErrors ? "true" : null)"
+         aria-readonly="@(ReadOnly ? "true" : null)"
+         aria-disabled="@(Disabled ? "true" : null)">
+        @if (HasLabel)
+        {
+            <span class="veto-radio-group__label" id="@LabelId">
+                @Label
+                @if (Required)
+                {
+                    <span class="veto-radio-group__required" aria-hidden="true">*</span>
+                }
+            </span>
+        }
+
+        <div class="veto-radio-group__options">
+            <CascadingValue Value="this">
+                @if (Items is not null)
+                {
+                    foreach (var item in Items)
+                    {
+                        <VetoRadio TValue="TValue" Value="item" Label="@TextOf(item)" Disabled="@(ItemDisabled?.Invoke(item) ?? false)" />
+                    }
+                }
+                @ChildContent
+            </CascadingValue>
+        </div>
+
+        @if (HasErrors)
+        {
+            <p class="veto-radio-group__message veto-radio-group__message--error" id="@ErrorId" role="alert">
+                @ValidationMessages.First()
+            </p>
+        }
+        else if (!string.IsNullOrWhiteSpace(HelperText))
+        {
+            <p class="veto-radio-group__message" id="@HelperId">@HelperText</p>
+        }
+    </div>
+}

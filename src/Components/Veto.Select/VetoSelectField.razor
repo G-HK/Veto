@@ -1,0 +1,50 @@
+@namespace Veto.Components.Select
+
+@* The bordered box every select draws: whatever trigger the select puts inside, then the clear
+   button and the chevron. The click anywhere on the box opens the list. *@
+<div class="veto-select-field @(Open ? "veto-select-field--open" : null)" @onclick="OnBoxClick">
+    <div class="veto-select-field__content">
+        @ChildContent
+    </div>
+
+    @if (ShowClear)
+    {
+        <button type="button"
+                class="veto-select-field__clear"
+                aria-label="@ClearLabel"
+                title="@ClearLabel"
+                tabindex="-1"
+                data-testid="@(TestId is null ? null : $"{TestId}-clear")"
+                @onclick="OnClear"
+                @onclick:stopPropagation>
+            <VetoIcon Icon="@VetoIcons.Close" Size="VetoIconSize.Inherit" />
+        </button>
+    }
+
+    <span class="veto-select-field__chevron" aria-hidden="true">
+        <VetoIcon Icon="@VetoIcons.ChevronDown" Size="VetoIconSize.Inherit" />
+    </span>
+</div>
+
+@code {
+    /// <summary>The trigger: a select-only combobox or a search box, plus anything shown with it.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Whether the list is open; turns the chevron.</summary>
+    [Parameter] public bool Open { get; set; }
+
+    /// <summary>Whether to show the clear button.</summary>
+    [Parameter] public bool ShowClear { get; set; }
+
+    /// <summary>The clear button's accessible name.</summary>
+    [Parameter] public string ClearLabel { get; set; } = "Clear";
+
+    /// <summary>Raised by the clear button.</summary>
+    [Parameter] public EventCallback OnClear { get; set; }
+
+    /// <summary>Raised by a click on the box outside the trigger itself.</summary>
+    [Parameter] public EventCallback OnBoxClick { get; set; }
+
+    /// <summary>The owning select's test id, for the clear button's.</summary>
+    [Parameter] public string? TestId { get; set; }
+}
