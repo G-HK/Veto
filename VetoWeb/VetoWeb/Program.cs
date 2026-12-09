@@ -1,4 +1,5 @@
 using Veto;
+using VetoWeb;
 using VetoWeb.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,9 @@ builder.Services.AddRazorComponents()
 
 // Also registered here so Veto components resolve their services while prerendering.
 builder.Services.AddVeto();
+
+// AI agent discovery: MCP server, Markdown for Agents, /.well-known/* (AgentReadiness.cs).
+builder.Services.AddAgentReadiness();
 
 var app = builder.Build();
 
@@ -24,6 +28,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAntiforgery();
+
+app.UseAgentReadiness();
 
 // MapStaticAssets (not UseStaticFiles) is what serves the _framework/* payload the
 // WebAssembly runtime boots from, and it must run before the WebAssembly render mode

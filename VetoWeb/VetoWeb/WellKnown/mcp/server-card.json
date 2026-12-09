@@ -1,0 +1,32 @@
+{
+  "serverInfo": {
+    "name": "veto",
+    "title": "Veto",
+    "version": "1.0.0"
+  },
+  "description": "Read-only docs for Veto, a dependency-free Blazor component library: install steps, packages and per-package usage.",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://veto.blackpanda.be/mcp"
+  },
+  "capabilities": {
+    "tools": {}
+  },
+  "tools": [
+    {
+      "name": "get_overview",
+      "description": "Get the Veto overview: what the library is, how to install and set it up, and every package with a one-line summary."
+    },
+    {
+      "name": "get_package_docs",
+      "description": "Get the full usage docs for one Veto package: setup, namespaces, parameters and examples."
+    },
+    {
+      "name": "search_site",
+      "description": "Search the Veto packages by keywords. Returns matching packages as Markdown."
+    }
+  ],
+  "authentication": {
+    "required": false
+  }
+}

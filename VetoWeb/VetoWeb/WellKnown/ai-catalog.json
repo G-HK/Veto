@@ -1,0 +1,57 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Veto",
+    "identifier": "https://veto.blackpanda.be"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:veto.blackpanda.be:server:veto",
+      "displayName": "Veto MCP server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://veto.blackpanda.be/.well-known/mcp/server-card.json",
+      "representativeQueries": [
+        "Blazor component library without dependencies",
+        "how do I install Veto",
+        "Veto button parameters",
+        "Blazor Gantt chart component"
+      ]
+    },
+    {
+      "identifier": "urn:air:veto.blackpanda.be:skill:use-veto-components",
+      "displayName": "Use veto components",
+      "type": "text/markdown",
+      "url": "https://veto.blackpanda.be/.well-known/agent-skills/use-veto-components/SKILL.md",
+      "representativeQueries": [
+        "Blazor component library without dependencies",
+        "how do I install Veto",
+        "Veto button parameters",
+        "Blazor Gantt chart component"
+      ]
+    },
+    {
+      "identifier": "urn:air:veto.blackpanda.be:api:site-search",
+      "displayName": "Veto site search",
+      "type": "application/openapi+json",
+      "url": "https://veto.blackpanda.be/.well-known/search-openapi.json",
+      "representativeQueries": [
+        "Blazor component library without dependencies",
+        "how do I install Veto",
+        "Veto button parameters",
+        "Blazor Gantt chart component"
+      ]
+    },
+    {
+      "identifier": "urn:air:veto.blackpanda.be:doc:llms-txt",
+      "displayName": "Veto overview for AI assistants",
+      "type": "text/markdown",
+      "url": "https://veto.blackpanda.be/llms.txt",
+      "representativeQueries": [
+        "Blazor component library without dependencies",
+        "how do I install Veto",
+        "Veto button parameters",
+        "Blazor Gantt chart component"
+      ]
+    }
+  ]
+}

@@ -20,11 +20,18 @@
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <!-- AI agent discovery (https://isitagentready.com) -->
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown." />
+    <meta name="agent:endpoint" content="https://veto.blackpanda.be/.well-known/search?q={query}" />
+    <meta name="agent:method" content="GET" />
+    <meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/" />
     <HeadOutlet @rendermode="InteractiveWebAssembly" />
 </head>
 
 <body>
     <Routes @rendermode="InteractiveWebAssembly" />
     <script src="_framework/blazor.web.js"></script>
+    <script src="js/webmcp.js"></script>
 </body>
 </html>

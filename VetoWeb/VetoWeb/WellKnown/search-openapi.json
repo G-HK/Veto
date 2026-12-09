@@ -1,0 +1,48 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Veto site search for agents",
+    "version": "1.0.0",
+    "description": "Keyword search over the Veto site summary (llms.txt). Results are Markdown."
+  },
+  "servers": [
+    {
+      "url": "https://veto.blackpanda.be"
+    }
+  ],
+  "paths": {
+    "/.well-known/search": {
+      "get": {
+        "operationId": "searchSite",
+        "summary": "Search the site",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "Keywords or a natural-language query."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching entries",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or too long query"
+          }
+        }
+      }
+    }
+  }
+}

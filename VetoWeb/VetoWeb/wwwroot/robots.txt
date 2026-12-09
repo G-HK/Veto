@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# AI usage preferences (https://contentsignals.org): appear in search and AI
+# answers, but do not train models on this content.
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
+Sitemap: https://veto.blackpanda.be/sitemap.xml
