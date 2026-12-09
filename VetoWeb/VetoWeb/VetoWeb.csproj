@@ -11,6 +11,13 @@
     <ProjectReference Include="..\..\src\Veto\Veto.csproj" />
     <ProjectReference Include="..\VetoWeb.Client\VetoWeb.Client.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
+    <!-- Agent readiness: public read-only MCP server (/mcp) + Markdown for Agents -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+    <PackageReference Include="ReverseMarkdown" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="WellKnown\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

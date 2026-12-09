@@ -1,0 +1,19 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://veto.blackpanda.be/.well-known/search",
+      "service-desc": [
+        {
+          "href": "https://veto.blackpanda.be/.well-known/search-openapi.json",
+          "type": "application/openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/",
+          "type": "text/html"
+        }
+      ]
+    }
+  ]
+}
