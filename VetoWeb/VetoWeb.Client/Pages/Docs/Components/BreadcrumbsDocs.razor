@@ -172,6 +172,16 @@
         <VetoBreadcrumbs Items="Trail" SeparatorIcon="@VetoIcons.ChevronRight" />
         <VetoBreadcrumbs Items="Trail" Separator="›" />
         <VetoBreadcrumbs Items="Trail" Separator="•" />
+
+        @code {
+            private static readonly VetoBreadcrumbItem[] Trail =
+            [
+                new("Home", "/", VetoIcons.Home),
+                new("Docs", "/docs"),
+                new("Components", "/docs/components/button"),
+                new("Breadcrumbs")
+            ];
+        }
         """;
 
     private const string PlainCode = 
@@ -197,18 +207,52 @@
                          ItemsBeforeCollapse="1"
                          ItemsAfterCollapse="2"
                          SeparatorIcon="@VetoIcons.ChevronRight" />
+
+        @code {
+            // Six steps; with MaxItems="4" the middle collapses behind "…".
+            private static readonly VetoBreadcrumbItem[] DeepTrail =
+            [
+                new("Home", "/", VetoIcons.Home),
+                new("Docs", "/docs"),
+                new("Components", "/docs/components/button"),
+                new("Navigation", "/docs/components/link"),
+                new("Trails", "/docs/components/breadcrumbs"),
+                new("Breadcrumbs")
+            ];
+        }
         """;
 
     private const string SizesCode = """
         <VetoBreadcrumbs Items="Trail" Size="VetoSize.Small" />
         <VetoBreadcrumbs Items="Trail" Size="VetoSize.Large" />
+
+        @code {
+            private static readonly VetoBreadcrumbItem[] Trail =
+            [
+                new("Home", "/", VetoIcons.Home),
+                new("Docs", "/docs"),
+                new("Components", "/docs/components/button"),
+                new("Breadcrumbs")
+            ];
+        }
         """;
 
     private const string ClickCode = 
         """
         <VetoBreadcrumbs Items="Steps" OnItemClick="OnStepClicked" LinkCurrent="true" />
+        <span>@_clicked</span>
 
         @code {
+            private string? _clicked;
+
+            // No Href on any step: the click drives state, not the router.
+            private static readonly VetoBreadcrumbItem[] Steps =
+            [
+                new("Basket"),
+                new("Delivery"),
+                new("Payment")
+            ];
+
             private void OnStepClicked(VetoBreadcrumbItem item)
                 => _clicked = $"Clicked: {item.Label}";
         }

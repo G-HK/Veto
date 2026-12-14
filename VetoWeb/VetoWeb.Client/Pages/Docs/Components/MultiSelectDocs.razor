@@ -120,26 +120,51 @@
                          ShowSelectAll="true" Clearable="true" @bind-Value="_chosen" />
 
         @code {
+            private readonly string[] _tags = ["Bug", "Feature", "Docs", "Performance", "Security", "Design"];
+
             // IReadOnlyList<T>, so @bind-Value can assign it back.
-            IReadOnlyList<string> _chosen = [];
+            private IReadOnlyList<string> _chosen = ["Bug"];
         }
         """;
 
     private const string SearchCode = """
         <VetoMultiSelect TItem="string" Label="Languages (up to 3)" Searchable="true"
                          Items="_languages" MaxSelected="3" MaxChips="2" @bind-Value="_langs" />
+
+        @code {
+            private readonly string[] _languages = ["C#", "F#", "TypeScript", "JavaScript", "Python", "Rust", "Go", "Kotlin", "Swift"];
+            private IReadOnlyList<string> _langs = [];
+        }
         """;
 
     private const string ObjectsCode = """
         <VetoMultiSelect TItem="Person" Label="Reviewers" Items="_people" ItemText="p => p.Name" @bind-Value="_reviewers">
             <ItemTemplate Context="person"><strong>@person.Name</strong> @person.Team</ItemTemplate>
         </VetoMultiSelect>
+
+        @code {
+            private sealed record Person(string Name, string Team);
+
+            private readonly Person[] _people =
+            [
+                new("Ada Lovelace", "Core"),
+                new("Grace Hopper", "Tooling"),
+                new("Alan Turing", "Research")
+            ];
+
+            private IReadOnlyList<Person> _reviewers = [];
+        }
         """;
 
     private const string BorderCode = """
         <VetoMultiSelect TItem="string" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_tags" @bind-Value="_chosen" />
         <VetoMultiSelect TItem="string" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
                     BorderColor="var(--veto-color-primary)" Items="_tags" @bind-Value="_chosen" />
+
+        @code {
+            private readonly string[] _tags = ["Bug", "Feature", "Docs", "Performance", "Security", "Design"];
+            private IReadOnlyList<string> _chosen = ["Bug"];
+        }
         """;
 
     private const string FormCode = """
@@ -149,7 +174,15 @@
             <button type="submit">Save</button>
         </EditForm>
 
-        // [MinLength(1, ErrorMessage = "Pick at least one day.")]
-        // public IReadOnlyList<string> Days { get; set; } = [];
+        @code {
+            private readonly string[] _days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+            private readonly DaysModel _form = new();
+
+            private sealed class DaysModel
+            {
+                [MinLength(1, ErrorMessage = "Pick at least one day.")]
+                public IReadOnlyList<string> Days { get; set; } = [];
+            }
+        }
         """;
 }

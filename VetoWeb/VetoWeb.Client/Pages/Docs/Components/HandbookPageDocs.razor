@@ -191,6 +191,31 @@
                 <VetoHandbookPage Title="Configuration" Sections="Sections" />
             </ChildContent>
         </VetoDocsLayout>
+
+        @code {
+            // The site navigation in the layout's drawer.
+            private static readonly IReadOnlyList<VetoNavEntry> Nav =
+            [
+                new() { Label = "Overview", Href = "/", MatchExact = true },
+                new()
+                {
+                    Label = "Guides",
+                    Children =
+                    [
+                        new() { Label = "Getting started", Href = "/guides/getting-started" },
+                        new() { Label = "Configuration", Href = "/guides/configuration" }
+                    ]
+                }
+            ];
+
+            // One list feeds both the rail and the page, so they always agree.
+            private static readonly IReadOnlyList<VetoHandbookSection> Sections =
+            [
+                new() { Id = "install", Title = "Install", Body = "Add the package to any Blazor project." },
+                new() { Id = "register", Title = "Register the services", Body = "Call AddVeto() in Program.cs." },
+                new() { Id = "verify", Title = "Verify", Body = "Drop a component on a page and tab to it." }
+            ];
+        }
         """;
 
     private const string HighlightCode = """
@@ -204,12 +229,31 @@
                           HighlightPersists="false" />
 
         @code {
+            // One instance, shared by the rail and the page.
             private readonly VetoHandbookState _state = new();
+
+            private static readonly IReadOnlyList<VetoHandbookSection> Sections =
+            [
+                new() { Id = "install", Title = "Install", Body = "…" },
+                new() { Id = "register", Title = "Register the services", Body = "…" },
+                new() { Id = "verify", Title = "Verify", Body = "…" }
+            ];
         }
         """;
 
     private const string SpyCode = """
         <VetoHandbookToc Sections="_sections" ScrollSpy="true" ScrollSpyOffset="96" />
         <VetoHandbookPage Title="A longer page" Sections="_sections" />
+
+        @code {
+            // Content takes markup where Body takes plain text.
+            private static readonly IReadOnlyList<VetoHandbookSection> _sections =
+            [
+                new() { Id = "plan", Title = "Plan", Content = @<p>What to build, and why.</p> },
+                new() { Id = "build", Title = "Build", Content = @<p>The work itself.</p> },
+                new() { Id = "test", Title = "Test", Content = @<p>Proving it works.</p> },
+                new() { Id = "ship", Title = "Ship", Content = @<p>Getting it to users.</p> }
+            ];
+        }
         """;
 }

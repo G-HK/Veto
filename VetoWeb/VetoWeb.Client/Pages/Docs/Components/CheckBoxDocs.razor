@@ -209,6 +209,14 @@
             <button type="submit">Continue</button>
         </EditForm>
 
-        // [Range(typeof(bool), "true", "true", ErrorMessage = "Please accept the terms.")]
+        @code {
+            private readonly TermsModel _form = new();
+
+            private sealed class TermsModel
+            {
+                [Range(typeof(bool), "true", "true", ErrorMessage = "Please accept the terms.")]
+                public bool Terms { get; set; }
+            }
+        }
         """;
 }

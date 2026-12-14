@@ -462,6 +462,18 @@
         <p>Chosen: @(_selectedOrder.FirstOrDefault()?.Number ?? "none")</p>
 
         @code {
+            // Data.Get() is this site's demo data; put your own list or service there.
+            private readonly Car[] _cars = [.. Data.Get().Cars.Take(20)];
+
+            private sealed record Order ( string Number, string Customer, decimal Total );
+
+            private readonly Order[] _orders =
+            [
+                new("#1001", "Ada Lovelace", 42.50m),
+                new("#1002", "Alan Turing", 120.00m),
+                new("#1003", "Grace Hopper", 18.75m)
+            ];
+
             private IReadOnlyCollection<Car> _selectedCars = [];
             private IReadOnlyCollection<Order> _selectedOrder = [];
         }

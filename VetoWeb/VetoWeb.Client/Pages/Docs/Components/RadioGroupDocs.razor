@@ -191,6 +191,11 @@
         <VetoRadioGroup Label="Size" Orientation="VetoOrientation.Horizontal"
                         Items="_sizes" ItemText="s => s.ToUpperInvariant()"
                         ItemDisabled='s => s == "xxl"' @bind-Value="_size" />
+
+        @code {
+            private readonly string[] _sizes = ["s", "m", "l", "xl", "xxl"];
+            private string? _size = "m";
+        }
         """;
 
     private const string RichCode = """
@@ -198,17 +203,31 @@
             <VetoRadio Value="1"><strong>Standard</strong> 3-5 days · free</VetoRadio>
             <VetoRadio Value="2"><strong>Express</strong> Next day · €9</VetoRadio>
         </VetoRadioGroup>
+
+        @code {
+            private int _shipping = 1;
+        }
         """;
 
     private const string BorderCode = """
         <VetoRadioGroup Label="No border" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_yesNo" @bind-Value="_answer" />
         <VetoRadioGroup Label="Dashed" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
                         BorderColor="var(--veto-color-primary)" Items="_yesNo" @bind-Value="_answer" />
+
+        @code {
+            private readonly string[] _yesNo = ["Yes", "No"];
+            private string? _answer;
+        }
         """;
 
     private const string StatesCode = """
         <VetoRadioGroup Label="Large" Size="VetoSize.Large" Items="_yesNo" @bind-Value="_answer" />
         <VetoRadioGroup Label="Read-only" ReadOnly="true" Items="_yesNo" @bind-Value="_answer" />
+
+        @code {
+            private readonly string[] _yesNo = ["Yes", "No"];
+            private string? _answer = "Yes";
+        }
         """;
 
     private const string MultipleCode = """
@@ -253,5 +272,15 @@
             </VetoRadioGroup>
             <button type="submit">Continue</button>
         </EditForm>
+
+        @code {
+            private readonly ContactModel _form = new();
+
+            private sealed class ContactModel
+            {
+                [Required(ErrorMessage = "Pick one.")]
+                public string? Contact { get; set; }
+            }
+        }
         """;
 }

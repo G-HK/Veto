@@ -180,10 +180,20 @@
         <VetoSelect TValue="string" Label="Country" Placeholder="Choose a country"
                     Items="_countries" ItemDisabled='c => c == "Denmark"' Clearable="true"
                     @bind-Value="_country" />
+
+        @code {
+            private readonly string[] _countries = ["Belgium", "Bulgaria", "Croatia", "Denmark", "Estonia", "Finland", "France", "Germany"];
+            private string? _country = "Belgium";
+        }
         """;
 
     private const string SearchCode = """
         <VetoSelect TValue="string" Label="Time zone" Searchable="true" Items="_zones" @bind-Value="_zone" />
+
+        @code {
+            private readonly string[] _zones = ["Europe/Amsterdam", "Europe/Brussels", "Europe/London", "America/New_York", "Asia/Tokyo", "Australia/Sydney"];
+            private string? _zone;
+        }
         """;
 
     private const string ObjectsCode = """
@@ -193,6 +203,19 @@
             </ItemTemplate>
             <ValueTemplate Context="person">@person.Name · @person.Role</ValueTemplate>
         </VetoSelect>
+
+        @code {
+            private sealed record Person(string Name, string Role);
+
+            private readonly Person[] _people =
+            [
+                new("Ada Lovelace", "Engineering"),
+                new("Grace Hopper", "Compilers"),
+                new("Linus Torvalds", "Kernel")
+            ];
+
+            private Person? _assignee;
+        }
         """;
 
     private const string KeyedCode = """
@@ -230,11 +253,21 @@
         <VetoSelect TValue="string" Bordered="false" Background="var(--veto-color-surface-raised)" Items="_sizes" @bind-Value="_size" />
         <VetoSelect TValue="string" BorderStyle="VetoBorderStyle.Dashed" BorderWidth="2px"
                     BorderColor="var(--veto-color-primary)" Items="_sizes" @bind-Value="_size" />
+
+        @code {
+            private readonly string[] _sizes = ["Small", "Medium", "Large"];
+            private string? _size = "Medium";
+        }
         """;
 
     private const string StylesCode = """
         <VetoSelect TValue="string" Size="VetoSize.Large" Variant="VetoVariant.Soft" Items="_sizes" @bind-Value="_size" />
         <VetoSelect TValue="string" Disabled="true" Items="_sizes" @bind-Value="_size" />
+
+        @code {
+            private readonly string[] _sizes = ["Small", "Medium", "Large"];
+            private string? _size = "Medium";
+        }
         """;
 
     private const string FormCode = """
@@ -243,5 +276,16 @@
             <VetoSelect TValue="string" Label="Priority" Required="true" Items="_priorities" @bind-Value="_form.Priority" />
             <button type="submit">Save</button>
         </EditForm>
+
+        @code {
+            private readonly string[] _priorities = ["Low", "Normal", "High", "Urgent"];
+            private readonly TaskModel _form = new();
+
+            private sealed class TaskModel
+            {
+                [Required(ErrorMessage = "Choose a priority.")]
+                public string? Priority { get; set; }
+            }
+        }
         """;
 }

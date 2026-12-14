@@ -328,6 +328,13 @@
             double _speed, _rpm = Idle, _shifting, _holding;
             int _gear = 1;
 
+            // Coloured stretches of the dial; FollowBands gives the reading the colour of the band it is in.
+            static readonly VetoGaugeBand[] RpmBands =
+            [
+                new(6500, 7200, "var(--veto-color-warning)", "Approaching the line"),
+                new(7200, 8000, "var(--veto-color-danger)", "Red line"),
+            ];
+
             void Advance(double seconds)
             {
                 if (_holding > 0)

@@ -333,6 +333,8 @@
         </EditForm>
 
         @code {
+            private readonly FormModel _form = new();
+
             private sealed class FormModel
             {
                 [Range(3, 10, ErrorMessage = "Effort must be at least 3.")]

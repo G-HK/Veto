@@ -177,5 +177,16 @@
             <VetoTextArea Label="Feedback" Required="true" @bind-Value="_form.Feedback" />
             <VetoButton Type="submit">Send</VetoButton>
         </EditForm>
+
+        @code {
+            private readonly FeedbackModel _form = new();
+
+            private sealed class FeedbackModel
+            {
+                [Required(ErrorMessage = "Please write something.")]
+                [MinLength(10, ErrorMessage = "At least 10 characters.")]
+                public string? Feedback { get; set; }
+            }
+        }
         """;
 }

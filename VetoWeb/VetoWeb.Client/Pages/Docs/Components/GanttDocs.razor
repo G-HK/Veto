@@ -974,6 +974,9 @@
             // The schedule under "A schedule", with every top-level row - a project - at 48px.
             private static readonly IReadOnlyList<VetoGanttItem> Sized =
                 Tasks.Select(task => task.ParentId is null ? task with { RowHeight = 48 } : task).ToList();
+
+            // Tasks: the list written out under "A schedule";
+            // Runs and ServerOf: under "Today's runs, by server".
         }
         """;
 
@@ -1626,6 +1629,8 @@
         <VetoGantt Items="Tasks" View="VetoGanttView.Schedule" OnExport="OnExport" ExportFileName="schedule" />
 
         @code {
+            // Tasks: the list written out under "A schedule".
+
             private async Task OnExport(VetoGanttExportRequest request)
             {
                 // request.Items holds the rows as currently filtered.

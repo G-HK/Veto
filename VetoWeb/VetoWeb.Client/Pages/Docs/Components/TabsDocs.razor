@@ -256,7 +256,25 @@
         </EditForm>
 
         @code {
+            private readonly Signup _signup = new();
             private string? _accountErrors, _addressErrors;
+
+            // Two tabs' worth of fields in one model.
+            private sealed class Signup
+            {
+                [Required(ErrorMessage = "Enter your name.")]
+                public string? Name { get; set; }
+
+                [Required(ErrorMessage = "Enter your email address.")]
+                [EmailAddress(ErrorMessage = "That is not an email address.")]
+                public string? Email { get; set; }
+
+                [Required(ErrorMessage = "Enter a street.")]
+                public string? Street { get; set; }
+
+                [Required(ErrorMessage = "Enter a city.")]
+                public string? City { get; set; }
+            }
 
             // The whole model is validated, so a tab never opened is counted too.
             private void CountErrors ( EditContext form )

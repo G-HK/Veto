@@ -342,6 +342,21 @@
 
         <VetoProgress Label="Experience" Value="@_xp" Color="VetoColor.Warning"
                       Size="VetoSize.Small" ShowValue="true" ValueFormat="0.0" />
+
+        <VetoButton OnClick="TakeDamage">Take a hit</VetoButton>
+
+        @code {
+            private double _health = 100, _healthTrail = 100, _xp = 40;
+
+            // Drop the health at once and let the trail catch up: the gap between them is the hit.
+            private async Task TakeDamage()
+            {
+                _healthTrail = _health;
+                _health = Math.Max(0, _health - 18);
+                await Task.Delay(900);
+                _healthTrail = _health;
+            }
+        }
         """;
 
     private const string DownloadCode = """

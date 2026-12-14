@@ -103,5 +103,16 @@
                 <VetoDashboard Columns="1" ColumnsLarge="4">…</VetoDashboard>
             </VetoMainContent>
         </VetoLayout>
+
+        @code {
+            private bool _open = true;
+
+            private static readonly IReadOnlyList<VetoNavEntry> Nav =
+            [
+                new() { Label = "Overview", Href = "/", Icon = VetoIcons.Home, MatchExact = true },
+                new() { Label = "Incidents", Href = "/incidents", Icon = VetoIcons.Terminal, Badge = "3" },
+                new() { Label = "Settings", Href = "/settings", Icon = VetoIcons.Settings }
+            ];
+        }
         """;
 }

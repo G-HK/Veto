@@ -104,6 +104,25 @@
                 @Body
             </VetoMainContent>
         </VetoLayout>
+
+        @code {
+            private bool _open = true;
+
+            private static readonly IReadOnlyList<VetoNavEntry> Nav =
+            [
+                new() { Label = "Overview", Href = "/", Icon = VetoIcons.Home, MatchExact = true },
+                new()
+                {
+                    Label = "Components",
+                    Icon = VetoIcons.Grid,
+                    Children =
+                    [
+                        new() { Label = "Text box", Href = "/docs/components/text-box" },
+                        new() { Label = "Card", Href = "/docs/components/card" }
+                    ]
+                }
+            ];
+        }
         """;
 
     private const string DrawerCode = 

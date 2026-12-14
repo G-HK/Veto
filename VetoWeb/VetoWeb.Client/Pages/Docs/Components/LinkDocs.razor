@@ -190,5 +190,14 @@
 
     private const string NavCode = """
         <VetoNavMenu Items="NavItems" Underline="VetoUnderline.Reveal" Label="Example" />
+
+        @code {
+            private static readonly IReadOnlyList<VetoNavEntry> NavItems =
+            [
+                new() { Label = "Overview", Href = "/", Icon = VetoIcons.Home, MatchExact = true },
+                new() { Label = "Installation", Href = "/docs/installation", Icon = VetoIcons.Document },
+                new() { Label = "Usage", Href = "/docs/usage", Icon = VetoIcons.Terminal }
+            ];
+        }
         """;
 }

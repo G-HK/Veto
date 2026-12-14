@@ -184,5 +184,27 @@
 
             <VetoFooter>…</VetoFooter>
         </VetoLayout>
+
+        @code {
+            private bool _open = true;
+
+            private static readonly IReadOnlyList<VetoNavEntry> Nav =
+            [
+                new() { Label = "Overview", Href = "/layouts/shell", Icon = VetoIcons.Home, MatchExact = true },
+                new() { Label = "Projects", Href = "/layouts/shell/projects", Icon = VetoIcons.Folder },
+                new() { Label = "Activity", Href = "/layouts/shell/activity", Icon = VetoIcons.Terminal, Badge = "9" },
+                new()
+                {
+                    Label = "Team",
+                    Icon = VetoIcons.User,
+                    Children =
+                    [
+                        new() { Label = "Members", Href = "/layouts/shell/members" },
+                        new() { Label = "Roles", Href = "/layouts/shell/roles" }
+                    ]
+                },
+                new() { Label = "Settings", Href = "/layouts/shell/settings", Icon = VetoIcons.Settings }
+            ];
+        }
         """;
 }

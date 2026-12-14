@@ -279,6 +279,8 @@
         </EditForm>
 
         @code {
+            private readonly FormModel _form = new();
+
             private sealed class FormModel
             {
                 [Range(typeof(bool), "true", "true",

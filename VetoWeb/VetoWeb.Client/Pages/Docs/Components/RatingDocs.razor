@@ -240,6 +240,8 @@
         </EditForm>
 
         @code {
+            private readonly FormModel _form = new();
+
             private sealed class FormModel
             {
                 [Range(1, 6, ErrorMessage = "Pick at least one star.")]

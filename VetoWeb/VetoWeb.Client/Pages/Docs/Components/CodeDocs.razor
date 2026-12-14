@@ -81,21 +81,50 @@
         new("MaxHeight", "string?", "null", "Caps the height and scrolls, e.g. 20rem.")
     ];
 
-    private const string BasicCode = """
+    // Four quotes, so the snippets can show the three-quote raw strings they hold.
+    private const string BasicCode = """"
         <VetoCode Language="razor" Code="@_snippet" />
-        """;
 
-    private const string LinesCode = """
+        @code {
+            private const string _snippet = """
+                <VetoButton Variant="VetoVariant.Filled" OnClick="Save">
+                    Save
+                </VetoButton>
+                """;
+        }
+        """";
+
+    private const string LinesCode = """"
         <VetoCode Language="csharp" Code="@_service"
                   ShowLineNumbers="true" HighlightLines="3, 5-6" />
 
         <VetoCode Language="csharp" Code="@_service"
                   ShowLineNumbers="true" FirstLineNumber="41" HighlightLines="43" />
-        """;
+
+        @code {
+            private const string _service = """
+                public sealed class GreetingService
+                {
+                    public string Greet(string name)
+                    {
+                        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+                        return $"Hello, {name}!";
+                    }
+                }
+                """;
+        }
+        """";
 
     private const string WrapCode = """
         <VetoCode Language="text" Code="@_long" Wrap="true" />
         <VetoCode Language="csharp" Code="@_file" MaxHeight="20rem" />
+
+        @code {
+            private const string _long = "var message = \"This line is long enough that it runs past the edge of the listing on any normal screen.\";";
+
+            // Anything long enough to need a cap: here, two hundred lines.
+            private readonly string _file = string.Join('\n', Enumerable.Range(1, 200).Select(i => $"// line {i}"));
+        }
         """;
 
     private const string ContentCode = """
