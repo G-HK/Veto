@@ -7,6 +7,9 @@ Works in any Blazor project - WebAssembly, Server, or a Blazor Web App.
 
 Docs and live demos of every component: **<https://veto.blackpanda.be/>**
 
+Built to be used by AI coding agents too: the docs site serves `llms.txt`, a read-only MCP server
+and an agent skill (see [Using Veto with AI agents](#using-veto-with-ai-agents)).
+
 ## The Meaning of the Name
 
 A **veto** is an official power or right to reject, block, or forbid a decision, law, or
@@ -86,6 +89,33 @@ Focus rings are built from the palette - a gap in the surface colour, then a sol
 accent - so they follow your theme and stay at 3:1 or better. Set `BorderStrong` for the edges
 of text fields and switches, and keep it at 3:1 against the surface too.
 
+## Using Veto with AI agents
+
+Agents get Veto's API wrong when they guess at it, so the docs site serves it in forms an agent
+can read:
+
+| What | Where |
+| ---- | ----- |
+| Index: setup facts and one line per package | <https://veto.blackpanda.be/llms.txt> |
+| One package: its readme plus every parameter | `https://veto.blackpanda.be/llms/<PackageId>.md` |
+| Everything in one file | <https://veto.blackpanda.be/llms-full.txt> |
+| MCP server (read-only): `get_overview`, `get_package_docs`, `search_site` | `https://veto.blackpanda.be/mcp` |
+| Agent skill `use-veto-components`: install, stylesheet, namespaces and the `Root*` rule | <https://veto.blackpanda.be/.well-known/agent-skills/index.json> |
+
+To add the MCP server to Claude Code:
+
+```powershell
+claude mcp add --transport http veto https://veto.blackpanda.be/mcp
+```
+
+The `llms` files are generated from each package's README and its `[Parameter]` summaries by
+`tools/GenerateLlmsTxt.ps1`, and CI fails when the committed copy is stale.
+
+Contributors using Claude Code get a second skill, `add-veto-component` in
+[`.claude/skills/`](https://github.com/G-HK/Veto/blob/main/.claude/skills/add-veto-component/SKILL.md).
+It lists every file a new component touches, the API conventions and how to run its specs.
+Other agents (Codex, Copilot and the like) are pointed to it by `AGENTS.md`.
+
 ## Packages
 
 Each package has its own README - follow the name for what it does, how to install it
@@ -155,6 +185,8 @@ src/
 VetoWeb/                    the docs and demo site, live at https://veto.blackpanda.be/
 tests/Veto.Tests.E2E/       Playwright specs
 docs/                       concept, contributing, roadmap
+tools/                      package checks and the llms.txt generator
+.claude/skills/             the contributor skill for Claude Code
 ```
 
 One project per package - that is the only way NuGet packs, so the folder name and the package
@@ -173,7 +205,7 @@ Every package carries its own `<Version>` in its `.csproj` and is released on it
 Only the packages named are built and packed. The workflow stops before building if a name is
 wrong or a version is already on nuget.org, and before publishing if a package depends on a Veto
 package version that is neither on nuget.org nor in the same release. It then pushes to
-nuget.org via Trusted Publishing and tags each package, e.g. `Veto.Gantt-v2.0.0`.
+nuget.org via Trusted Publishing and tags each package, e.g. `Veto.Gantt-v2.0.2`.
 
 A package's dependencies on other Veto packages are "this version or newer", so one package can
 move ahead of the rest. Release `Veto` as well when everyone installing the whole library

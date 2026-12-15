@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <PackageId>Veto.Kbd</PackageId>
-    <Version>2.0.1</Version>
+    <Version>2.0.2</Version>
     <Description>Keyboard key, shortcut and shortcut list components for Veto.</Description>
     <RootNamespace>Veto.Components.Kbd</RootNamespace>
   </PropertyGroup>

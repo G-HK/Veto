@@ -91,7 +91,7 @@ public class VetoTextAreaTests ( BlazorAppFixture app ) : VetoPageTest(app)
 
         await Expect(copy).ToHaveAccessibleNameAsync("Copied");
         var clipboard = await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()");
-        Assert.StartsWith("Veto 2.0.1", clipboard);
+        Assert.StartsWith("Veto 2.0.2", clipboard);
         // Windows' clipboard stores line breaks as CRLF; the text is otherwise the field's own.
         Assert.Equal(await Area("snippet").InputValueAsync(), clipboard.Replace("\r\n", "\n"));
 
