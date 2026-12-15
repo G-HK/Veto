@@ -4,6 +4,8 @@
 
 Section links such as `/#services` are marked while their section is on screen: `aria-current="true"`, from a shared scroll-spy. A link to the page being shown gets `aria-current="page"`. Following one scrolls there smoothly by default - `ScrollDuration` (ms) slows it down - and `ScrollBehavior` switches that to `Instant` or `Auto` (the page's CSS decides).
 
+`VetoNavBar` takes `Variant` (how the current page is marked: `Text`, `Underlined`, `Filled`, `Soft`, `Outlined`), `Color`, `Size` and `Gap`; past those, set `--veto-nav-bar-color`, `-gap`, `-padding`, `-font-size` or `-radius` yourself.
+
 `ItemTemplate` replaces what each entry shows - icon, label, badge - in both `VetoNavMenu` and `VetoNavBar`; the link around it, and its active state, stay the component's.
 
 Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
@@ -134,6 +136,10 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Label` | `string` | `"Main"` | The bar's accessible name, which distinguishes it from other nav landmarks. |
 | `CollapseBelow` | `VetoBreakpoint` | `VetoBreakpoint.Medium` | Below this screen width the links fold into a menu. `ExtraSmall` never folds them. |
 | `MenuLabel` | `string` | `"Menu"` | The accessible name of the menu button shown below the breakpoint. |
+| `Variant` | `VetoVariant` | `VetoVariant.Text` | How the current page or section is marked: `Text` colours it (the default), `Underlined` adds a line under it, `Filled` and `Soft` put it on a solid or tinted pill, `Outlined` rings it. `Ghost` and `Elevated` draw as `Text`. |
+| `Color` | `VetoColor` | `VetoColor.Primary` | The colour of that mark, and of the badges. |
+| `Size` | `VetoSize` | `VetoSize.Medium` | The links' padding and text size. |
+| `Gap` | `string?` |  | The space between the links: any CSS length. Defaults to the theme's smallest step. |
 | `Underline` | `VetoUnderline` | `VetoUnderline.Reveal` | The underline on each inline link: a thin line growing out from the middle of the label as it is hovered or focused, by default. |
 | `UnderlineColor` | `string?` |  | The underline's colour. Defaults to the theme's accent. |
 | `ScrollSpyOffset` | `int` | `96` | How far below the top of the viewport, in pixels, a section's top has to pass before the link to it counts as current - the height of a fixed app bar, plus a little. |

@@ -8,6 +8,13 @@
     border-bottom: 1px solid var(--veto-color-border);
 }
 
+/* A dark app bar, for the demo of light links. */
+.nav-bar-demo__bar--dark {
+    background-color: #111827;
+    border-bottom-color: transparent;
+    border-radius: var(--veto-radius-md);
+}
+
 .nav-bar-demo__body {
     display: grid;
     grid-template-columns: 11rem minmax(0, 1fr);

@@ -25,6 +25,7 @@
                                   Variant="VetoVariant.Text"
                                   Class="@($"veto-nav-bar__group {(entry.Children.Any(IsCurrent) ? "veto-nav-bar__group--active" : null)}")"
                                   TriggerContent="@(ItemTemplate is null ? null : RenderTrigger(entry))"
+                                  Style="@ItemStyle(entry)"
                                   TestId="@EntryTestId(entry)">
                             @foreach (var child in entry.Children)
                             {
@@ -35,6 +36,7 @@
                     else if (entry.Disabled)
                     {
                         <span class="veto-nav-bar__link veto-nav-bar__link--disabled"
+                              style="@ItemStyle(entry)"
                               data-testid="@EntryTestId(entry)"
                               aria-disabled="true">
                             @RenderContents(entry)
@@ -44,6 +46,7 @@
                     {
                         <a class="veto-nav-bar__link @(IsCurrent(entry) ? "veto-nav-bar__link--active" : null) @UnderlineHostClass"
                            href="@entry.Href"
+                           style="@ItemStyle(entry)"
                            data-testid="@EntryTestId(entry)"
                            aria-current="@AriaCurrent(entry)">
                             @RenderContents(entry)
@@ -115,6 +118,7 @@
                        ChildContent="@(ItemTemplate?.Invoke(entry))"
                        Disabled="@entry.Disabled"
                        Selected="@IsCurrent(entry)"
+                       Style="@MenuItemStyle(entry)"
                        aria-current="@AriaCurrent(entry)"
                        TestId="@testId" />;
 }

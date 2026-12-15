@@ -131,6 +131,54 @@ public class VetoNavBarTests(BlazorAppFixture app) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task Variant_color_and_size_restyle_the_bar()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        var current = Component("looks-overview");
+        await Expect(current).ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
+
+        // Filled: the current page sits on a solid pill.
+        await Component("look-variant").GetByText("Filled", new() { Exact = true }).ClickAsync();
+        await Expect(current).Not.ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
+
+        // Color changes the pill's colour.
+        var primary = await current.EvaluateAsync<string>("el => getComputedStyle(el).backgroundColor");
+        await Component("look-color").GetByText("Danger", new() { Exact = true }).ClickAsync();
+        await Expect(current).Not.ToHaveCSSAsync("background-color", primary);
+
+        // Size changes the text.
+        var medium = await current.EvaluateAsync<string>("el => getComputedStyle(el).fontSize");
+        await Component("look-size").GetByText("ExtraLarge", new() { Exact = true }).ClickAsync();
+        await Expect(current).Not.ToHaveCSSAsync("font-size", medium);
+    }
+
+    [Fact]
+    public async Task Colour_and_border_can_be_set_for_the_bar_and_per_item()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        // The bar's TextColor reaches every link; MarkColor marks the current page.
+        await Expect(Component("branded-pricing")).ToHaveCSSAsync("color", "rgb(209, 213, 219)");
+        await Expect(Component("branded-overview")).ToHaveCSSAsync("color", "rgb(250, 204, 21)");
+        await Expect(Component("branded-pricing")).ToHaveCSSAsync("border-top-width", "0px");
+
+        // An entry's own colour wins for that entry alone.
+        await Expect(Component("branded-status")).Not.ToHaveCSSAsync("color", "rgb(209, 213, 219)");
+
+        // A border colour on its own gives a 1px border, with the entry's radius.
+        await Expect(Component("branded-sign-up")).ToHaveCSSAsync("border-top-width", "1px");
+        await Expect(Component("branded-sign-up")).ToHaveCSSAsync("border-top-color", "rgb(250, 204, 21)");
+        await Expect(Component("branded-sign-up")).ToHaveCSSAsync("border-top-left-radius", "999px");
+
+        // A width on its own draws it in the text colour, in the entry's style.
+        await Expect(Component("branded-old-docs")).ToHaveCSSAsync("border-top-style", "dashed");
+        await Expect(Component("branded-old-docs")).ToHaveCSSAsync("border-top-color", "rgb(209, 213, 219)");
+    }
+
+    [Fact]
     public async Task An_item_template_replaces_the_contents_and_keeps_the_link()
     {
         await Page.SetViewportSizeAsync(1400, 1000);

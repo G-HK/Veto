@@ -1,47 +1,68 @@
-/* VetoNavBar - inline links on wide screens, a menu below the breakpoint. */
+/* VetoNavBar - inline links on wide screens, a menu below the breakpoint.
+
+   Every look reads the variables on the root. The parameters set them through modifier classes
+   and an inline style, and an app can set them itself the same way - Style="--veto-nav-bar-
+   radius: 999px". An entry's own colour and border are the same variables, declared on its own
+   link, so they win there alone. Variant only decides how the current link's mark is drawn. */
 
 .veto-nav-bar {
+    --veto-nav-bar-color: var(--veto-color-primary);
+    --veto-nav-bar-gap: var(--veto-space-1);
+    --veto-nav-bar-padding: var(--veto-space-2) var(--veto-space-3);
+    --veto-nav-bar-font-size: var(--veto-font-size-md);
+    --veto-nav-bar-radius: var(--veto-radius-md);
+    --veto-nav-bar-text: var(--veto-color-text-muted);
+    --veto-nav-bar-text-hover: var(--veto-color-text);
+    --veto-nav-bar-border-width: 0px;
+    --veto-nav-bar-border-style: solid;
+    --veto-nav-bar-border-color: currentColor;
     display: flex;
     align-items: center;
     min-width: 0;
     font-family: var(--veto-font-sans);
 }
 
+.veto-nav-bar--secondary { --veto-nav-bar-color: var(--veto-color-secondary); }
+.veto-nav-bar--success { --veto-nav-bar-color: var(--veto-color-success); }
+.veto-nav-bar--warning { --veto-nav-bar-color: var(--veto-color-warning); }
+.veto-nav-bar--danger { --veto-nav-bar-color: var(--veto-color-danger); }
+.veto-nav-bar--neutral { --veto-nav-bar-color: var(--veto-color-text); }
+
+.veto-nav-bar--xs { --veto-nav-bar-padding: var(--veto-space-1) var(--veto-space-2); --veto-nav-bar-font-size: var(--veto-font-size-xs); }
+.veto-nav-bar--sm { --veto-nav-bar-padding: var(--veto-space-1) var(--veto-space-2); --veto-nav-bar-font-size: var(--veto-font-size-sm); }
+.veto-nav-bar--lg { --veto-nav-bar-padding: var(--veto-space-2) var(--veto-space-4); --veto-nav-bar-font-size: var(--veto-font-size-lg); }
+.veto-nav-bar--xl { --veto-nav-bar-padding: var(--veto-space-3) var(--veto-space-5); --veto-nav-bar-font-size: var(--veto-font-size-xl); }
+
 .veto-nav-bar__list {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--veto-space-1);
+    gap: var(--veto-nav-bar-gap);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.veto-nav-bar__link {
+/* A link, and a group's dropdown button beside it, drawn alike. The button belongs to VetoMenu,
+   so it is reached through ::deep; this outranks the menu's own size rules. */
+.veto-nav-bar__link,
+.veto-nav-bar ::deep .veto-nav-bar__group > .veto-menu__trigger {
     display: inline-flex;
     align-items: center;
     gap: var(--veto-space-2);
-    padding: var(--veto-space-2) var(--veto-space-3);
-    font-size: var(--veto-font-size-md);
+    min-height: 0;
+    padding: var(--veto-nav-bar-padding);
+    font-size: var(--veto-nav-bar-font-size);
     text-decoration: none;
     white-space: nowrap;
-    color: var(--veto-color-text-muted);
-    border-radius: var(--veto-radius-md);
-    transition: color var(--veto-transition), background-color var(--veto-transition);
+    color: var(--veto-nav-bar-text);
+    border: var(--veto-nav-bar-border-width) var(--veto-nav-bar-border-style) var(--veto-nav-bar-border-color);
+    border-radius: var(--veto-nav-bar-radius);
+    transition: color var(--veto-transition), background-color var(--veto-transition), box-shadow var(--veto-transition);
 }
 
-.veto-nav-bar__link:hover {
-    color: var(--veto-color-text);
-}
-
-.veto-nav-bar__link:focus-visible {
-    outline: none;
-    box-shadow: var(--veto-focus-ring);
-}
-
-.veto-nav-bar__link--active {
-    color: var(--veto-color-primary);
-    font-weight: 600;
+.veto-nav-bar__link:not(.veto-nav-bar__link--active):not(.veto-nav-bar__link--disabled):hover {
+    color: var(--veto-nav-bar-text-hover);
 }
 
 .veto-nav-bar__link--disabled {
@@ -59,15 +80,59 @@
     font-weight: 600;
     line-height: 1.4rem;
     color: var(--veto-color-primary-contrast);
-    background-color: var(--veto-color-primary);
+    background-color: var(--veto-nav-bar-color);
     border-radius: var(--veto-radius-full);
 }
 
-/* A group holding the current page or section says so on its trigger. The trigger belongs to
-   VetoMenu, so it is reached through ::deep. */
+/* The current link - and a group holding it - in the bar's colour. Text stops there. */
+.veto-nav-bar__link--active,
 .veto-nav-bar ::deep .veto-nav-bar__group--active > .veto-menu__trigger {
-    color: var(--veto-color-primary);
+    color: var(--veto-nav-bar-color);
     font-weight: 600;
+}
+
+/* Underlined: a line along its bottom edge too - an inset shadow, so the link keeps its size. */
+.veto-nav-bar--underlined .veto-nav-bar__link--active,
+.veto-nav-bar--underlined ::deep .veto-nav-bar__group--active > .veto-menu__trigger {
+    border-radius: 0;
+    box-shadow: inset 0 -2px 0 var(--veto-nav-bar-color);
+}
+
+/* Filled and Soft: a pill, solid or tinted. On a group's button the selector outranks
+   VetoMenu's hover and open background, which would otherwise wipe the pill. */
+.veto-nav-bar--filled .veto-nav-bar__link--active,
+.veto-nav-bar--filled ::deep .veto-nav-bar__group--active.veto-menu > .veto-menu__trigger:not(:disabled) {
+    color: var(--veto-color-primary-contrast);
+    background-color: var(--veto-nav-bar-color);
+}
+
+.veto-nav-bar--filled .veto-nav-bar__link--active .veto-nav-bar__badge {
+    color: var(--veto-nav-bar-color);
+    background-color: var(--veto-color-primary-contrast);
+}
+
+.veto-nav-bar--soft .veto-nav-bar__link--active,
+.veto-nav-bar--soft ::deep .veto-nav-bar__group--active.veto-menu > .veto-menu__trigger:not(:disabled) {
+    background-color: color-mix(in srgb, var(--veto-nav-bar-color) 14%, transparent);
+}
+
+/* Outlined: a ring. */
+.veto-nav-bar--outlined .veto-nav-bar__link--active,
+.veto-nav-bar--outlined ::deep .veto-nav-bar__group--active > .veto-menu__trigger {
+    box-shadow: inset 0 0 0 1px var(--veto-nav-bar-color);
+}
+
+/* The pill looks lift a hovered link onto the raised surface. */
+.veto-nav-bar--filled .veto-nav-bar__link:not(.veto-nav-bar__link--active):not(.veto-nav-bar__link--disabled):hover,
+.veto-nav-bar--soft .veto-nav-bar__link:not(.veto-nav-bar__link--active):not(.veto-nav-bar__link--disabled):hover,
+.veto-nav-bar--outlined .veto-nav-bar__link:not(.veto-nav-bar__link--active):not(.veto-nav-bar__link--disabled):hover {
+    background-color: var(--veto-color-surface-raised);
+}
+
+/* Last, so the ring wins over every variant's mark while the keyboard is on a link. */
+.veto-nav-bar__link:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-focus-ring);
 }
 
 /* The menu button exists from the first paint and is shown only below the breakpoint. */

@@ -41,6 +41,30 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-looks"
+               Title="Looks"
+               Description="Variant decides how the current page is marked - coloured text, a line under it, a solid or tinted pill, or a ring - Color what colour that mark is, and Size the links' padding and text. A group holding the current page is marked the same way."
+               Code="@LooksCode">
+        <VetoStack Gap="VetoSpacing.Medium">
+            <VetoRadioGroup TValue="VetoVariant" Label="Variant" Orientation="VetoOrientation.Horizontal" TestId="look-variant" Items="LookVariants" @bind-Value="_variant" />
+            <VetoRadioGroup TValue="VetoColor" Label="Color" Orientation="VetoOrientation.Horizontal" TestId="look-color" Items="LookColors" @bind-Value="_color" />
+            <VetoRadioGroup TValue="VetoSize" Label="Size" Orientation="VetoOrientation.Horizontal" TestId="look-size" Items="LookSizes" @bind-Value="_size" />
+            <div class="nav-bar-demo__bar">
+                <VetoNavBar Items="Looks" Label="Looks" Variant="_variant" Color="_color" Size="_size" TestId="looks" />
+            </div>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-per-item"
+               Title="Colours and borders, for the bar and per item"
+               Description="TextColor, MarkColor and the border parameters style every link - here light links on a dark bar, the current page underlined in yellow. An entry's own Color, BorderColor, BorderWidth, BorderStyle and Radius win for that entry alone: Status in green, Old docs dashed, Sign up a yellow ringed pill."
+               Code="@PerItemCode">
+        <div class="nav-bar-demo__bar nav-bar-demo__bar--dark">
+            <VetoNavBar Items="Branded" Label="Branded" Variant="VetoVariant.Underlined"
+                        TextColor="#d1d5db" MarkColor="#facc15" TestId="branded" />
+        </div>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-item-template"
                Title="Your own items"
                Description="ItemTemplate replaces what each entry shows - here an icon over its label, tab-bar style, with the badge as a count. The link around it stays the bar's, so the href, the current-page mark and the fold into the menu all still work. VetoNavMenu takes the same template."
@@ -97,6 +121,29 @@
         </p>
     </VetoStack>
 
+    <VetoStack Gap="VetoSpacing.Medium">
+        <h2 class="docs-heading">Styling</h2>
+        <p class="docs-prose">
+            <code>Variant</code>, <code>Color</code>, <code>Size</code> and <code>Gap</code> all
+            work by setting CSS variables on the bar, and every look reads them. Set them
+            yourself through <code>Style</code> or a stylesheet for anything the parameters do not
+            reach: <code>--veto-nav-bar-color</code> (the mark and the badges),
+            <code>--veto-nav-bar-gap</code>, <code>--veto-nav-bar-padding</code>,
+            <code>--veto-nav-bar-font-size</code>, <code>--veto-nav-bar-radius</code>,
+            <code>--veto-nav-bar-text</code>, <code>--veto-nav-bar-text-hover</code> and
+            <code>--veto-nav-bar-border-width</code>, <code>-style</code> and <code>-color</code>.
+        </p>
+        <p class="docs-prose">
+            One entry can differ from the rest. A <code>VetoNavEntry</code> takes its own
+            <code>Color</code> (its text, and its mark while current - any CSS colour, a token such
+            as <code>var(--veto-color-danger)</code> included), <code>BorderColor</code>,
+            <code>BorderWidth</code>, <code>BorderStyle</code> and <code>Radius</code>. They are
+            the same variables, declared on that entry's link, so they win there alone. A border
+            colour on its own gives a 1px border; a width on its own draws it in the text colour.
+            In the folded menu an entry keeps its colour; the menu's rows keep their own shape.
+        </p>
+    </VetoStack>
+
     <ParameterTable TestId="parameters" Rows="Parameters" />
 
 </DocsPage>
@@ -104,6 +151,43 @@
 @code {
     private VetoScrollBehavior _scroll = VetoScrollBehavior.Smooth;
     private int _duration;
+    private VetoVariant _variant = VetoVariant.Text;
+    private VetoColor _color = VetoColor.Primary;
+    private VetoSize _size = VetoSize.Medium;
+
+    private static readonly VetoVariant[] LookVariants =
+        [VetoVariant.Text, VetoVariant.Underlined, VetoVariant.Filled, VetoVariant.Soft, VetoVariant.Outlined];
+
+    private static readonly VetoColor[] LookColors =
+        [VetoColor.Primary, VetoColor.Secondary, VetoColor.Success, VetoColor.Warning, VetoColor.Danger, VetoColor.Neutral];
+
+    private static readonly VetoSize[] LookSizes =
+        [VetoSize.ExtraSmall, VetoSize.Small, VetoSize.Medium, VetoSize.Large, VetoSize.ExtraLarge];
+
+    private static readonly IReadOnlyList<VetoNavEntry> Branded =
+    [
+        new VetoNavEntry { Label = "Overview", Href = "/docs/components/nav-bar", MatchExact = true },
+        new VetoNavEntry { Label = "Pricing", Href = "/docs/components/card" },
+        new VetoNavEntry { Label = "Status", Href = "/docs/components/gauge", Color = "var(--veto-color-success)" },
+        new VetoNavEntry { Label = "Old docs", Href = "/docs/components/link", BorderWidth = "1px", BorderStyle = VetoBorderStyle.Dashed },
+        new VetoNavEntry { Label = "Sign up", Href = "/docs/components/button", Color = "#facc15", BorderColor = "#facc15", Radius = "999px" }
+    ];
+
+    private static readonly IReadOnlyList<VetoNavEntry> Looks =
+    [
+        new VetoNavEntry { Label = "Overview", Href = "/docs/components/nav-bar", MatchExact = true },
+        new VetoNavEntry { Label = "Link", Href = "/docs/components/link" },
+        new VetoNavEntry { Label = "Breadcrumbs", Href = "/docs/components/breadcrumbs", Badge = "2" },
+        new VetoNavEntry
+        {
+            Label = "More",
+            Children =
+            [
+                new VetoNavEntry { Label = "Tabs", Href = "/docs/components/tabs" },
+                new VetoNavEntry { Label = "Menu", Href = "/docs/components/menu" }
+            ]
+        }
+    ];
 
     private static readonly IReadOnlyList<VetoNavEntry> Site =
     [
@@ -148,6 +232,16 @@
         new("ScrollSpyOffset", "int", "96", "Pixels below the top of the viewport at which a section counts as reached. A section's own scroll-margin-top counts too."),
         new("ScrollBehavior", "VetoScrollBehavior", "Smooth", "How a section link gets to its section: Smooth, Instant or Auto (the page's CSS decides)."),
         new("ScrollDuration", "int", "0", "With Smooth: milliseconds the scroll takes - raise it to slow it down. 0 is the browser's own speed."),
+        new("Variant", "VetoVariant", "Text", "How the current page is marked: Text, Underlined, Filled, Soft or Outlined. Ghost and Elevated draw as Text."),
+        new("Color", "VetoColor", "Primary", "The colour of that mark and of the badges."),
+        new("Size", "VetoSize", "Medium", "The links' padding and text size, ExtraSmall to ExtraLarge."),
+        new("Gap", "string?", "null", "Space between the links: any CSS length. Defaults to the theme's smallest step."),
+        new("MarkColor", "string?", "null", "The mark's colour as any CSS colour. Wins over Color."),
+        new("TextColor", "string?", "null", "The links' text colour as any CSS colour. Defaults to muted text, darkening on hover."),
+        new("BorderColor", "string?", "null", "Every link's border colour. On its own it gives a 1px border."),
+        new("BorderWidth", "string?", "null", "Every link's border width. On its own it draws the border in the text colour."),
+        new("BorderStyle", "VetoBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
+        new("Radius", "string?", "null", "Every link's corner radius - 999px for pills. Defaults to the theme's."),
         new("ItemTemplate", "RenderFragment<VetoNavEntry>?", "null", "Replaces each entry's icon, label and badge. The link, its href and aria-current stay the bar's.")
     ];
 
@@ -178,6 +272,53 @@
                         new() { Label = "Blog", Href = "/blog" }
                     ]
                 }
+            ];
+        }
+        """;
+
+    private const string LooksCode = """
+        <VetoNavBar Items="Nav" Variant="VetoVariant.Filled" Color="VetoColor.Secondary"
+                    Size="VetoSize.Small" Gap="0.5rem" />
+
+        @* Anything the parameters do not reach, through the variables every look reads: *@
+        <VetoNavBar Items="Nav" Variant="VetoVariant.Soft"
+                    Style="--veto-nav-bar-radius: 999px; --veto-nav-bar-padding: 0.25rem 1rem" />
+
+        @code {
+            private static readonly IReadOnlyList<VetoNavEntry> Nav =
+            [
+                new() { Label = "Overview", Href = "/", MatchExact = true },
+                new() { Label = "Link", Href = "/link" },
+                new() { Label = "Breadcrumbs", Href = "/breadcrumbs", Badge = "2" },
+                new()
+                {
+                    Label = "More",
+                    Children =
+                    [
+                        new() { Label = "Tabs", Href = "/tabs" },
+                        new() { Label = "Menu", Href = "/menu" }
+                    ]
+                }
+            ];
+        }
+        """;
+
+    private const string PerItemCode = """
+        @* Light links on a dark app bar, the current page underlined in yellow. *@
+        <VetoNavBar Items="Branded" Variant="VetoVariant.Underlined"
+                    TextColor="#d1d5db" MarkColor="#facc15" />
+
+        @* Every link bordered alike: *@
+        <VetoNavBar Items="Branded" BorderColor="#d1d5db" BorderStyle="VetoBorderStyle.Dotted" Radius="999px" />
+
+        @code {
+            private static readonly IReadOnlyList<VetoNavEntry> Branded =
+            [
+                new() { Label = "Overview", Href = "/", MatchExact = true },
+                new() { Label = "Pricing", Href = "/pricing" },
+                new() { Label = "Status", Href = "/status", Color = "var(--veto-color-success)" },
+                new() { Label = "Old docs", Href = "/v1", BorderWidth = "1px", BorderStyle = VetoBorderStyle.Dashed },
+                new() { Label = "Sign up", Href = "/sign-up", Color = "#facc15", BorderColor = "#facc15", Radius = "999px" }
             ];
         }
         """;
