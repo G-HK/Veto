@@ -139,7 +139,7 @@ and how to use it.
 | [`Veto.Kbd`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Kbd/README.md) | `VetoKbd`, `VetoShortcut`, `VetoShortcutList` |
 | [`Veto.MagicTextBox`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.MagicTextBox/README.md) | `VetoMagicTextBox` - collapses when the text outruns its space |
 | [`Veto.Menu`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Menu/README.md) | `VetoMenu`, `VetoMenuItem`, `VetoMenuLabel`, `VetoMenuDivider`, `VetoAppBarMenu`, `VetoAppBarMenuSpacer`, `VetoContextMenu` |
-| [`Veto.Navigation`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Navigation/README.md) | `VetoLink`, `VetoNavMenu`, `VetoBreadcrumbs`, `VetoBreadcrumb` |
+| [`Veto.Navigation`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Navigation/README.md) | `VetoLink`, `VetoNavMenu`, `VetoNavBar`, `VetoBreadcrumbs`, `VetoBreadcrumb` |
 | [`Veto.RadioGroup`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.RadioGroup/README.md) | `VetoRadioGroup`, `VetoRadio` |
 | [`Veto.NumberInput`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.NumberInput/README.md) | `VetoNumberInput` |
 | [`Veto.Rating`](https://github.com/G-HK/Veto/blob/main/src/Components/Veto.Rating/README.md) | `VetoRating` |

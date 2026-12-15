@@ -84,11 +84,12 @@
 
     <DemoBlock TestId="demo-current"
                Title="Knowing where it is"
-               Description="The first of these points at the page you are reading. It carries aria-current and sets itself in a heavier weight, without anything on this page telling it to."
+               Description="The first of these points at the page you are reading. It carries aria-current and sets itself in a heavier weight, without anything on this page telling it to. The last points at a section of this page, and a section is not a page, so it stays unmarked."
                Code="@CurrentCode">
         <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.ExtraLarge" Wrap="true">
             <VetoLink Href="/docs/components/link" TestId="current-self">This page</VetoLink>
             <VetoLink Href="/docs/usage" TestId="current-other">Some other page</VetoLink>
+            <VetoLink Href="/docs/components/link#KnowingWhereItIs" TestId="current-section">A section of this page</VetoLink>
         </VetoStack>
     </DemoBlock>
 
@@ -186,6 +187,7 @@
     private const string CurrentCode = """
         <VetoLink Href="/docs/components/link">This page</VetoLink>
         <VetoLink Href="/docs/usage">Some other page</VetoLink>
+        <VetoLink Href="/docs/components/link#KnowingWhereItIs">A section of this page</VetoLink>
         """;
 
     private const string NavCode = """

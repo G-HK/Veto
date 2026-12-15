@@ -1,0 +1,120 @@
+@namespace Veto.Components.Navigation
+@inherits Veto.Core.VetoComponentBase
+@implements IAsyncDisposable
+
+@if (Visible)
+{
+    <nav @ref="RootElement"
+         @attributes="InnerAttributes"
+         id="@ElementId"
+         class="@CssClass"
+         style="@CssStyle"
+         data-testid="@TestId"
+         aria-label="@Label">
+        @* Inline links. Below the breakpoint the CSS hides these and shows the menu instead -
+           both are always rendered, so the switch needs no JavaScript and no breakpoint
+           provider, and is right on the first, prerendered paint. *@
+        <ul class="veto-nav-bar__list">
+            @foreach (var entry in Items)
+            {
+                <li class="veto-nav-bar__item">
+                    @if (entry.IsGroup)
+                    {
+                        <VetoMenu Label="@entry.Label"
+                                  Icon="@entry.Icon"
+                                  Variant="VetoVariant.Text"
+                                  Class="@($"veto-nav-bar__group {(entry.Children.Any(IsCurrent) ? "veto-nav-bar__group--active" : null)}")"
+                                  TriggerContent="@(ItemTemplate is null ? null : RenderTrigger(entry))"
+                                  TestId="@EntryTestId(entry)">
+                            @foreach (var child in entry.Children)
+                            {
+                                @RenderMenuItem(child, EntryTestId(child))
+                            }
+                        </VetoMenu>
+                    }
+                    else if (entry.Disabled)
+                    {
+                        <span class="veto-nav-bar__link veto-nav-bar__link--disabled"
+                              data-testid="@EntryTestId(entry)"
+                              aria-disabled="true">
+                            @RenderContents(entry)
+                        </span>
+                    }
+                    else
+                    {
+                        <a class="veto-nav-bar__link @(IsCurrent(entry) ? "veto-nav-bar__link--active" : null) @UnderlineHostClass"
+                           href="@entry.Href"
+                           data-testid="@EntryTestId(entry)"
+                           aria-current="@AriaCurrent(entry)">
+                            @RenderContents(entry)
+                        </a>
+                    }
+                </li>
+            }
+        </ul>
+
+        <VetoMenu Label="@MenuLabel"
+                  Icon="@VetoIcons.Menu"
+                  Appearance="VetoMenuAppearance.IconOnly"
+                  Placement="VetoMenuPlacement.BottomEnd"
+                  Variant="VetoVariant.Text"
+                  Class="veto-nav-bar__menu"
+                  TestId="@(TestId is null ? null : $"{TestId}-menu")">
+            @foreach (var entry in Items)
+            {
+                @if (entry.IsGroup)
+                {
+                    <VetoMenuLabel Text="@entry.Label" />
+
+                    @foreach (var child in entry.Children)
+                    {
+                        @RenderMenuItem(child, MenuItemTestId(child))
+                    }
+                }
+                else
+                {
+                    @RenderMenuItem(entry, MenuItemTestId(entry))
+                }
+            }
+        </VetoMenu>
+    </nav>
+}
+
+@code {
+    private RenderFragment RenderContents ( VetoNavEntry entry ) =>
+        @<text>
+            @if (ItemTemplate is not null)
+            {
+                @ItemTemplate(entry)
+            }
+            else
+            {
+                @if (entry.Icon is not null)
+                {
+                    <VetoIcon Icon="@entry.Icon" Class="veto-nav-bar__icon" />
+                }
+                <span class="veto-nav-bar__label @UnderlineClass">@entry.Label</span>
+                @if (entry.Badge is not null)
+                {
+                    <span class="veto-nav-bar__badge">@entry.Badge</span>
+                }
+            }
+        </text>;
+
+    // A templated group trigger keeps its chevron: VetoMenu drops its own with custom content.
+    private RenderFragment RenderTrigger ( VetoNavEntry entry ) =>
+        @<text>
+            @ItemTemplate!(entry)
+            <VetoIcon Icon="@VetoIcons.ChevronDown" />
+        </text>;
+
+    private RenderFragment RenderMenuItem ( VetoNavEntry entry, string? testId ) =>
+        @<VetoMenuItem Text="@(entry.Badge is null ? entry.Label : $"{entry.Label} ({entry.Badge})")"
+                       Href="@entry.Href"
+                       Icon="@(ItemTemplate is null ? entry.Icon : null)"
+                       ChildContent="@(ItemTemplate?.Invoke(entry))"
+                       Disabled="@entry.Disabled"
+                       Selected="@IsCurrent(entry)"
+                       aria-current="@AriaCurrent(entry)"
+                       TestId="@testId" />;
+}

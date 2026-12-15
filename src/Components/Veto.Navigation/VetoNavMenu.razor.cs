@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.JSInterop;
 using Veto.Core;
 
 namespace Veto.Components.Navigation;
@@ -12,15 +12,23 @@ namespace Veto.Components.Navigation;
 /// <remarks>
 /// Active entries are matched against the current URL and marked with <c>aria-current="page"</c>,
 /// and any group containing the active entry starts expanded - so a deep link opens with the
-/// user's place in the tree already visible.
+/// user's place in the tree already visible. An entry linking to a section of the current page
+/// (<c>/#services</c>) is marked <c>aria-current="true"</c> while that section is the one on
+/// screen.
 /// </remarks>
-public partial class VetoNavMenu : VetoComponentBase, IDisposable
+public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
 {
     // Groups the reader has opened or closed, by tree position. Absent means "as the entry
     // says" (VetoNavEntry.Collapsed). Keyed by label before, so two groups sharing a label -
     // the docs site has two called Feedback - opened and closed together.
     private readonly Dictionary<string, bool> _expanded = [];
-    private string _currentPath = string.Empty;
+    private VetoNavTracker _tracker = default!;
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
 
     /// <inheritdoc />
     protected override string RootClass => "veto-nav-menu";
@@ -28,6 +36,15 @@ public partial class VetoNavMenu : VetoComponentBase, IDisposable
     /// <summary>The entries to render.</summary>
     [Parameter]
     public IReadOnlyList<VetoNavEntry> Items { get; set; } = [];
+
+    /// <summary>
+    /// Replaces each entry's contents - icon, label and badge; a group keeps its chevron. The
+    /// link or button around it, its href, its active state and <c>aria-current</c> stay the
+    /// component's. <see cref="Underline"/> and <see cref="IconsOnly"/> apply only to the
+    /// default contents.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<VetoNavEntry>? ItemTemplate { get; set; }
 
     /// <summary>Extra content rendered after the list.</summary>
     [Parameter]
@@ -68,25 +85,47 @@ public partial class VetoNavMenu : VetoComponentBase, IDisposable
     [Parameter]
     public bool Accordion { get; set; }
 
+    /// <summary>
+    /// How far below the top of the viewport, in pixels, a section's top has to pass before an
+    /// entry linking to it counts as current - the height of a fixed app bar, plus a little.
+    /// </summary>
+    [Parameter]
+    public int ScrollSpyOffset { get; set; } = 96;
+
+    /// <summary>How following a section link moves the page to that section.</summary>
+    [Parameter]
+    public VetoScrollBehavior ScrollBehavior { get; set; } = VetoScrollBehavior.Smooth;
+
+    /// <summary>
+    /// With <see cref="VetoScrollBehavior.Smooth"/>: how long the scroll to a section takes, in
+    /// milliseconds - raise it for a slower scroll. 0, the default, uses the browser's own
+    /// smooth scroll, whose speed cannot be set.
+    /// </summary>
+    [Parameter]
+    public int ScrollDuration { get; set; }
+
     private string? UnderlineClass => Underline.ToUnderlineClass();
 
     /// <summary>
     /// Marks the whole row as what the underline answers to. The line belongs to the label but
     /// the pointer target is the row, padding included.
     /// </summary>
-    private string? UnderlineHostClass
-        => Underline == VetoUnderline.None ? null : "veto-underline-host";
+    private string? UnderlineHostClass =>
+        Underline == VetoUnderline.None
+            ? null
+            : "veto-underline-host";
 
     /// <inheritdoc />
-    protected override void OnInitialized ()
-    {
-        _currentPath = VetoRouteMatch.CurrentPath(Navigation);
-        Navigation.LocationChanged += OnLocationChanged;
-    }
+    protected override void OnInitialized () =>
+        _tracker = new VetoNavTracker(Navigation, JS, () => InvokeAsync(StateHasChanged));
 
     /// <inheritdoc />
-    protected override CssBuilder StartCssClass ()
-        => base.StartCssClass()
+    protected override Task OnAfterRenderAsync ( bool firstRender ) =>
+        _tracker.WatchAsync(RootElement, Visible ? Items : [], ScrollSpyOffset, ScrollBehavior, Math.Max(0, ScrollDuration));
+
+    /// <inheritdoc />
+    protected override CssBuilder StartCssClass () =>
+        base.StartCssClass()
             .AddClass(Modifier("icons-only"), IconsOnly)
             .AddClass(Modifier("dense"), Dense);
 
@@ -95,15 +134,9 @@ public partial class VetoNavMenu : VetoComponentBase, IDisposable
         => base.StartStyle()
             .AddStyle("--veto-underline-color", VetoEffects.SafeColor(UnderlineColor));
 
-    private bool IsActive ( VetoNavEntry entry )
-    {
-        if (entry.Href is null)
-        {
-            return false;
-        }
+    private bool IsActive ( VetoNavEntry entry ) => _tracker.IsCurrent(entry);
 
-        return VetoRouteMatch.IsActive(_currentPath, entry.Href, entry.MatchExact);
-    }
+    private string? AriaCurrent ( VetoNavEntry entry ) => _tracker.AriaCurrent(entry);
 
     /// <summary>
     /// Groups are expanded unless explicitly collapsed, and a group holding the active entry
@@ -142,12 +175,6 @@ public partial class VetoNavMenu : VetoComponentBase, IDisposable
     private string? EntryTestId ( VetoNavEntry entry )
         => TestId is null ? null : $"{TestId}-{entry.Label.ToLowerInvariant().Replace(' ', '-')}";
 
-    private void OnLocationChanged ( object? sender, LocationChangedEventArgs args )
-    {
-        _currentPath = VetoRouteMatch.CurrentPath(Navigation);
-        InvokeAsync(StateHasChanged);
-    }
-
     /// <inheritdoc />
-    public void Dispose () => Navigation.LocationChanged -= OnLocationChanged;
+    public ValueTask DisposeAsync () => _tracker.DisposeAsync();
 }

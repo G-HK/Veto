@@ -146,7 +146,7 @@ public partial class VetoHandbookToc : VetoComponentBase, IAsyncDisposable
 
         try
         {
-            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Handbook/veto-handbook.js");
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Navigation/veto-scroll-spy.js");
 
             if (key is null)
             {

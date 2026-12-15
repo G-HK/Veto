@@ -1,0 +1,216 @@
+@page "/docs/components/nav-bar"
+@rendermode InteractiveWebAssembly
+
+<PageTitle>Nav bar — Veto</PageTitle>
+
+<DocsPage Eyebrow="Components"
+          Title="Nav bar"
+          Lead="Horizontal navigation for an app bar: links to pages and to sections of the page, inline on wide screens and folded into a menu on phones, from the same list a drawer takes.">
+
+    <DemoBlock TestId="demo-one-page"
+               Title="A one-page site header"
+               Description="Scroll through the three sections below the bar. The bar and the drawer beside them mark the section on screen, because they are fed one list and share one scroll-spy. Overview links to this page, so it is marked as the current page. Narrow the window below 960px and the bar folds into a menu button. Switch how a section link gets there: a smooth scroll, a jump, or whatever the page's CSS says. Give the smooth scroll a duration to slow it down; 0 is the browser's own speed."
+               Code="@OnePageCode">
+        <VetoRadioGroup Label="Scroll behavior" Orientation="VetoOrientation.Horizontal" TestId="scroll" @bind-Value="_scroll">
+            <VetoRadio TestId="scroll-smooth" Value="VetoScrollBehavior.Smooth" Label="Smooth" />
+            <VetoRadio TestId="scroll-instant" Value="VetoScrollBehavior.Instant" Label="Instant" />
+            <VetoRadio TestId="scroll-auto" Value="VetoScrollBehavior.Auto" Label="Auto" />
+        </VetoRadioGroup>
+        <VetoSlider TValue="int" Label="Scroll duration" Min="0" Max="3000" Step="100"
+                    ShowValue="true" Suffix=" ms" TestId="scroll-duration"
+                    Disabled="@(_scroll != VetoScrollBehavior.Smooth)"
+                    @bind-Value="_duration" />
+        <div class="nav-bar-demo">
+            <div class="nav-bar-demo__bar">
+                <VetoNavBar Items="Site" Label="Site" ScrollBehavior="_scroll" ScrollDuration="_duration" TestId="bar" />
+            </div>
+            <div class="nav-bar-demo__body">
+                <aside class="nav-bar-demo__drawer">
+                    <VetoNavMenu Items="Site" Label="Site drawer" Dense="true" ScrollBehavior="_scroll" ScrollDuration="_duration" TestId="drawer" />
+                </aside>
+                <div>
+                    @foreach (var (id, title, text) in Sections)
+                    {
+                        <section id="@id" class="nav-bar-demo__section" data-testid="@($"section-{id}")">
+                            <h3>@title</h3>
+                            <p>@text</p>
+                        </section>
+                    }
+                </div>
+            </div>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-item-template"
+               Title="Your own items"
+               Description="ItemTemplate replaces what each entry shows - here an icon over its label, tab-bar style, with the badge as a count. The link around it stays the bar's, so the href, the current-page mark and the fold into the menu all still work. VetoNavMenu takes the same template."
+               Code="@ItemTemplateCode">
+        <div class="nav-bar-demo__bar">
+            <VetoNavBar Items="Shop" Label="Shop" Underline="VetoUnderline.None" TestId="shop">
+                <ItemTemplate Context="entry">
+                    <span class="shop-item">
+                        @if (entry.Icon is not null)
+                        {
+                            <VetoIcon Icon="@entry.Icon" />
+                        }
+                        <span class="shop-item__label">@entry.Label</span>
+                        @if (entry.Badge is not null)
+                        {
+                            <span class="shop-item__count" data-testid="@($"shop-count-{entry.Label.ToLowerInvariant()}")">@entry.Badge</span>
+                        }
+                    </span>
+                </ItemTemplate>
+            </VetoNavBar>
+        </div>
+    </DemoBlock>
+
+    <VetoStack Gap="VetoSpacing.Medium">
+        <h2 class="docs-heading">Section links</h2>
+        <p class="docs-prose">
+            An entry whose <code>Href</code> carries a fragment - <code>/#services</code> - points
+            at a section, not a page. It is never marked from its path alone, which is what used to
+            light up every section link on the home page at once. It is marked
+            <code>aria-current="true"</code> only on its own page, and only while its section is the
+            one on screen; a link to the page being shown gets <code>aria-current="page"</code>.
+            Before the scroll-spy has run, during prerendering, the URL's fragment stands in.
+        </p>
+        <p class="docs-prose">
+            Write the full href. An app with a language prefix passes <code>/nl#services</code>;
+            the prefix is the app's business, and the match is on the whole path.
+            <code>VetoNavMenu</code> follows the same rules, and so does <code>VetoLink</code>,
+            except that a lone link has no list of sections to spy on and is never marked as one.
+        </p>
+        <p class="docs-prose">
+            The switch to the menu is a CSS media query on <code>CollapseBelow</code>. Both forms are
+            rendered from the first paint, so nothing jumps when WebAssembly starts. A group entry
+            becomes a dropdown inline and a labelled run of items in the menu.
+        </p>
+        <p class="docs-prose">
+            <code>ScrollBehavior</code> decides how a section link gets to its section.
+            <code>Smooth</code>, the default, scrolls there, and jumps for readers whose system asks
+            for reduced motion. <code>Instant</code> jumps, even on a page that sets
+            <code>scroll-behavior: smooth</code>. <code>Auto</code> leaves the click to the browser
+            and Blazor, so the page's own CSS decides. With <code>Smooth</code>,
+            <code>ScrollDuration</code> sets how long the scroll takes in milliseconds, eased in
+            and out, and a wheel, touch or key press hands the page back to the reader. Left at
+            0, it is the browser's own smooth scroll, whose speed cannot be set.
+        </p>
+    </VetoStack>
+
+    <ParameterTable TestId="parameters" Rows="Parameters" />
+
+</DocsPage>
+
+@code {
+    private VetoScrollBehavior _scroll = VetoScrollBehavior.Smooth;
+    private int _duration;
+
+    private static readonly IReadOnlyList<VetoNavEntry> Site =
+    [
+        new VetoNavEntry { Label = "Overview", Href = "/docs/components/nav-bar", MatchExact = true },
+        new VetoNavEntry { Label = "Services", Href = "/docs/components/nav-bar#services" },
+        new VetoNavEntry { Label = "About", Href = "/docs/components/nav-bar#about" },
+        new VetoNavEntry { Label = "Contact", Href = "/docs/components/nav-bar#contact", Badge = "new" },
+        new VetoNavEntry
+        {
+            Label = "More",
+            Children =
+            [
+                new VetoNavEntry { Label = "Link", Href = "/docs/components/link" },
+                new VetoNavEntry { Label = "Breadcrumbs", Href = "/docs/components/breadcrumbs" }
+            ]
+        }
+    ];
+
+    private static readonly IReadOnlyList<VetoNavEntry> Shop =
+    [
+        new VetoNavEntry { Label = "Home", Href = "/docs/components/nav-bar", Icon = VetoIcons.Home, MatchExact = true },
+        new VetoNavEntry { Label = "Search", Href = "/docs/components/text-box", Icon = VetoIcons.Search },
+        new VetoNavEntry { Label = "Saved", Href = "/docs/components/rating", Icon = VetoIcons.Heart },
+        new VetoNavEntry { Label = "Cart", Href = "/docs/components/card", Icon = VetoIcons.Cart, Badge = "3" }
+    ];
+
+    private static readonly (string Id, string Title, string Text)[] Sections =
+    [
+        ("services", "Services", "Each of these sections is tall enough to scroll through. The link to the one under the bar is marked in the bar and in the drawer."),
+        ("about", "About", "A section counts as current once its top has passed just below the bar. Jumping to it with a link lands it in the same place, so a click and a scroll agree."),
+        ("contact", "Contact", "Scroll back up and the mark follows. Above the first section, none is marked: the reader is not in one yet.")
+    ];
+
+    private static readonly ParameterTable.Row[] Parameters =
+    [
+        new("Items", "IReadOnlyList<VetoNavEntry>", "[]", "The entries - the same list VetoNavMenu takes."),
+        new("Label", "string", "Main", "The nav landmark's accessible name."),
+        new("CollapseBelow", "VetoBreakpoint", "Medium", "Below this width the links fold into a menu. ExtraSmall never folds."),
+        new("MenuLabel", "string", "Menu", "The accessible name of the menu button."),
+        new("Underline", "VetoUnderline", "Reveal", "None, Reveal or Always, on the inline links."),
+        new("UnderlineColor", "string?", "null", "Any CSS colour. Defaults to the theme accent."),
+        new("ScrollSpyOffset", "int", "96", "Pixels below the top of the viewport at which a section counts as reached. A section's own scroll-margin-top counts too."),
+        new("ScrollBehavior", "VetoScrollBehavior", "Smooth", "How a section link gets to its section: Smooth, Instant or Auto (the page's CSS decides)."),
+        new("ScrollDuration", "int", "0", "With Smooth: milliseconds the scroll takes - raise it to slow it down. 0 is the browser's own speed."),
+        new("ItemTemplate", "RenderFragment<VetoNavEntry>?", "null", "Replaces each entry's icon, label and badge. The link, its href and aria-current stay the bar's.")
+    ];
+
+    private const string OnePageCode = """
+        @* A slow, eased scroll of 1.2 seconds; leave ScrollDuration out for the browser's own. *@
+        <VetoNavBar Items="Site" Label="Site" ScrollBehavior="VetoScrollBehavior.Smooth" ScrollDuration="1200" />
+
+        @* Elsewhere - the drawer - from the same list: *@
+        <VetoNavMenu Items="Site" Label="Site drawer" ScrollBehavior="VetoScrollBehavior.Smooth" ScrollDuration="1200" />
+
+        <section id="services">…</section>
+        <section id="about">…</section>
+        <section id="contact">…</section>
+
+        @code {
+            private static readonly IReadOnlyList<VetoNavEntry> Site =
+            [
+                new() { Label = "Home", Href = "/", MatchExact = true },
+                new() { Label = "Services", Href = "/#services" },
+                new() { Label = "About", Href = "/#about" },
+                new() { Label = "Contact", Href = "/#contact", Badge = "new" },
+                new()
+                {
+                    Label = "More",
+                    Children =
+                    [
+                        new() { Label = "Tools", Href = "/tools" },
+                        new() { Label = "Blog", Href = "/blog" }
+                    ]
+                }
+            ];
+        }
+        """;
+
+    private const string ItemTemplateCode = """
+        <VetoNavBar Items="Shop" Label="Shop" Underline="VetoUnderline.None">
+            <ItemTemplate Context="entry">
+                <span class="shop-item">
+                    @if (entry.Icon is not null)
+                    {
+                        <VetoIcon Icon="@entry.Icon" />
+                    }
+                    <span class="shop-item__label">@entry.Label</span>
+                    @if (entry.Badge is not null)
+                    {
+                        <span class="shop-item__count">@entry.Badge</span>
+                    }
+                </span>
+            </ItemTemplate>
+        </VetoNavBar>
+
+        @code {
+            private static readonly IReadOnlyList<VetoNavEntry> Shop =
+            [
+                new() { Label = "Home", Href = "/", Icon = VetoIcons.Home, MatchExact = true },
+                new() { Label = "Search", Href = "/search", Icon = VetoIcons.Search },
+                new() { Label = "Saved", Href = "/saved", Icon = VetoIcons.Heart },
+                new() { Label = "Cart", Href = "/cart", Icon = VetoIcons.Cart, Badge = "3" }
+            ];
+        }
+
+        /* The link around the item carries aria-current, so the current one can be styled. */
+        .shop-item { display: inline-flex; flex-direction: column; align-items: center; position: relative; }
+        a[aria-current] .shop-item { color: var(--veto-color-primary); }
+        """;
+}

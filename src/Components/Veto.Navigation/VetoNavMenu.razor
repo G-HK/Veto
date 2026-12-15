@@ -1,8 +1,7 @@
 @namespace Veto.Components.Navigation
 @inherits Veto.Core.VetoComponentBase
-@implements IDisposable
+@implements IAsyncDisposable
 @using Veto.Components.Icon
-@inject NavigationManager Navigation
 
 @if (Visible)
 {
@@ -35,11 +34,18 @@
                         aria-expanded="@(IsExpanded(entry, key) ? "true" : "false")"
                         data-testid="@EntryTestId(entry)"
                         @onclick="() => ToggleGroup(entry, key, siblings)">
-                    @if (entry.Icon is not null)
+                    @if (ItemTemplate is not null)
                     {
-                        <VetoIcon Icon="@entry.Icon" Size="VetoIconSize.Large" Class="veto-nav-menu__icon" />
+                        @ItemTemplate(entry)
                     }
-                    <span class="veto-nav-menu__label">@entry.Label</span>
+                    else
+                    {
+                        @if (entry.Icon is not null)
+                        {
+                            <VetoIcon Icon="@entry.Icon" Size="VetoIconSize.Large" Class="veto-nav-menu__icon" />
+                        }
+                        <span class="veto-nav-menu__label">@entry.Label</span>
+                    }
                     <VetoIcon Icon="@VetoIcons.ChevronDown"
                               Class="veto-nav-menu__chevron"
                               Rotation="@(IsExpanded(entry, key) ? 180 : 0)" />
@@ -60,11 +66,18 @@
                 <span class="veto-nav-menu__link veto-nav-menu__link--disabled"
                       data-testid="@EntryTestId(entry)"
                       aria-disabled="true">
-                    @if (entry.Icon is not null)
+                    @if (ItemTemplate is not null)
                     {
-                        <VetoIcon Icon="@entry.Icon" Size="VetoIconSize.Large" Class="veto-nav-menu__icon" />
+                        @ItemTemplate(entry)
                     }
-                    <span class="veto-nav-menu__label">@entry.Label</span>
+                    else
+                    {
+                        @if (entry.Icon is not null)
+                        {
+                            <VetoIcon Icon="@entry.Icon" Size="VetoIconSize.Large" Class="veto-nav-menu__icon" />
+                        }
+                        <span class="veto-nav-menu__label">@entry.Label</span>
+                    }
                 </span>
             }
             else
@@ -73,15 +86,22 @@
                    href="@entry.Href"
                    title="@entry.Label"
                    data-testid="@EntryTestId(entry)"
-                   aria-current="@(IsActive(entry) ? "page" : null)">
-                    @if (entry.Icon is not null)
+                   aria-current="@AriaCurrent(entry)">
+                    @if (ItemTemplate is not null)
                     {
-                        <VetoIcon Icon="@entry.Icon" Size="VetoIconSize.Large" Class="veto-nav-menu__icon" />
+                        @ItemTemplate(entry)
                     }
-                    <span class="veto-nav-menu__label @UnderlineClass">@entry.Label</span>
-                    @if (entry.Badge is not null)
+                    else
                     {
-                        <span class="veto-nav-menu__badge">@entry.Badge</span>
+                        @if (entry.Icon is not null)
+                        {
+                            <VetoIcon Icon="@entry.Icon" Size="VetoIconSize.Large" Class="veto-nav-menu__icon" />
+                        }
+                        <span class="veto-nav-menu__label @UnderlineClass">@entry.Label</span>
+                        @if (entry.Badge is not null)
+                        {
+                            <span class="veto-nav-menu__badge">@entry.Badge</span>
+                        }
                     }
                 </a>
             }

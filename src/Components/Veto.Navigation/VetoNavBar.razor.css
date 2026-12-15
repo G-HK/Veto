@@ -1,0 +1,91 @@
+/* VetoNavBar - inline links on wide screens, a menu below the breakpoint. */
+
+.veto-nav-bar {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    font-family: var(--veto-font-sans);
+}
+
+.veto-nav-bar__list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--veto-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.veto-nav-bar__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--veto-space-2);
+    padding: var(--veto-space-2) var(--veto-space-3);
+    font-size: var(--veto-font-size-md);
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--veto-color-text-muted);
+    border-radius: var(--veto-radius-md);
+    transition: color var(--veto-transition), background-color var(--veto-transition);
+}
+
+.veto-nav-bar__link:hover {
+    color: var(--veto-color-text);
+}
+
+.veto-nav-bar__link:focus-visible {
+    outline: none;
+    box-shadow: var(--veto-focus-ring);
+}
+
+.veto-nav-bar__link--active {
+    color: var(--veto-color-primary);
+    font-weight: 600;
+}
+
+.veto-nav-bar__link--disabled {
+    color: var(--veto-color-text-disabled);
+    cursor: not-allowed;
+}
+
+.veto-nav-bar__icon {
+    flex: 0 0 auto;
+}
+
+.veto-nav-bar__badge {
+    padding: 0 var(--veto-space-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.4rem;
+    color: var(--veto-color-primary-contrast);
+    background-color: var(--veto-color-primary);
+    border-radius: var(--veto-radius-full);
+}
+
+/* A group holding the current page or section says so on its trigger. The trigger belongs to
+   VetoMenu, so it is reached through ::deep. */
+.veto-nav-bar ::deep .veto-nav-bar__group--active > .veto-menu__trigger {
+    color: var(--veto-color-primary);
+    font-weight: 600;
+}
+
+/* The menu button exists from the first paint and is shown only below the breakpoint. */
+.veto-nav-bar ::deep .veto-nav-bar__menu {
+    display: none;
+}
+
+@media (max-width: 639.98px) {
+    .veto-nav-bar--collapse-sm .veto-nav-bar__list { display: none; }
+    .veto-nav-bar--collapse-sm ::deep .veto-nav-bar__menu { display: inline-flex; }
+}
+
+@media (max-width: 959.98px) {
+    .veto-nav-bar--collapse-md .veto-nav-bar__list { display: none; }
+    .veto-nav-bar--collapse-md ::deep .veto-nav-bar__menu { display: inline-flex; }
+}
+
+@media (max-width: 1279.98px) {
+    .veto-nav-bar--collapse-lg .veto-nav-bar__list { display: none; }
+    .veto-nav-bar--collapse-lg ::deep .veto-nav-bar__menu { display: inline-flex; }
+}

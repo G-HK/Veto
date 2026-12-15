@@ -1,0 +1,144 @@
+using Veto.Tests.E2E.Infrastructure;
+using Xunit;
+
+namespace Veto.Tests.E2E;
+
+/// <summary>
+/// End-to-end specs for VetoNavBar and section links, driven against /docs/components/nav-bar.
+/// The demo feeds one list to a VetoNavBar (<c>bar</c>) and a VetoNavMenu (<c>drawer</c>).
+/// </summary>
+public class VetoNavBarTests(BlazorAppFixture app) : VetoPageTest(app)
+{
+    private const string Route = "docs/components/nav-bar";
+
+    private Task ScrollToAsync(string section)
+        => Component($"section-{section}").EvaluateAsync("el => el.scrollIntoView({ block: 'start' })");
+
+    [Fact]
+    public async Task Only_the_section_on_screen_is_marked_and_scrolling_moves_the_mark()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        // Above the sections, none is current - they used to all be, matched as "this page".
+        foreach (var section in new[] { "services", "about", "contact" })
+        {
+            await Expect(Component($"bar-{section}")).Not.ToHaveAttributeAsync("aria-current", new System.Text.RegularExpressions.Regex(".+"));
+        }
+
+        await Expect(Component("bar-overview")).ToHaveAttributeAsync("aria-current", "page");
+
+        await ScrollToAsync("about");
+        await Expect(Component("bar-about")).ToHaveAttributeAsync("aria-current", "true");
+        await Expect(Component("drawer-about")).ToHaveAttributeAsync("aria-current", "true");
+        await Expect(Component("bar-services")).Not.ToHaveAttributeAsync("aria-current", "true");
+
+        await ScrollToAsync("services");
+        await Expect(Component("bar-services")).ToHaveAttributeAsync("aria-current", "true");
+        await Expect(Component("drawer-services")).ToHaveAttributeAsync("aria-current", "true");
+        await Expect(Component("bar-about")).Not.ToHaveAttributeAsync("aria-current", "true");
+        await Expect(Component("drawer-about")).Not.ToHaveAttributeAsync("aria-current", "true");
+    }
+
+    [Fact]
+    public async Task Following_a_section_link_lands_on_it_and_marks_it()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        await Component("bar-contact").ClickAsync();
+
+        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("#contact$"));
+        await Expect(Component("bar-contact")).ToHaveAttributeAsync("aria-current", "true");
+        await Expect(Component("bar-contact")).ToHaveClassAsync(new System.Text.RegularExpressions.Regex(@"\bveto-nav-bar__link--active\b"));
+    }
+
+    [Fact]
+    public async Task Below_the_breakpoint_the_links_fold_into_a_menu()
+    {
+        await Page.SetViewportSizeAsync(700, 900);
+        await GotoComponentAsync(Route);
+
+        await Expect(Component("bar-services")).Not.ToBeVisibleAsync();
+        await Expect(Component("bar-menu-trigger")).ToBeVisibleAsync();
+        await Expect(Component("bar-menu-trigger")).ToHaveAccessibleNameAsync("Menu");
+
+        await Component("bar-menu-trigger").ClickAsync();
+
+        // The same list: pages, sections and the group's children, current page marked.
+        await Expect(Component("bar-menu-services")).ToHaveAttributeAsync("href", "/docs/components/nav-bar#services");
+        await Expect(Component("bar-menu-overview")).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(Component("bar-menu-link")).ToHaveAttributeAsync("href", "/docs/components/link");
+
+        await Page.SetViewportSizeAsync(1400, 900);
+        await Expect(Component("bar-menu-trigger")).Not.ToBeVisibleAsync();
+        await Expect(Component("bar-services")).ToBeVisibleAsync();
+    }
+
+    [Fact]
+    public async Task A_group_opens_as_a_dropdown()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        await Component("bar-more-trigger").ClickAsync();
+
+        await Expect(Component("bar-breadcrumbs")).ToBeVisibleAsync();
+        await Expect(Component("bar-breadcrumbs")).ToHaveAttributeAsync("href", "/docs/components/breadcrumbs");
+    }
+
+    [Fact]
+    public async Task Smooth_scrolls_to_a_section_and_instant_jumps()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        // Smooth, the default: just after the click the section is still on its way up. Had
+        // Blazor's own link handling run as well, it would already be there.
+        await Component("bar-contact").ClickAsync();
+        var top = await Component("section-contact").EvaluateAsync<double>("el => el.getBoundingClientRect().top");
+        Assert.True(top > 400, $"Expected the smooth scroll to be under way, but the section's top was already at {top}px.");
+        await Expect(Component("bar-contact")).ToHaveAttributeAsync("aria-current", "true");
+
+        // Instant: there by the time the click returns.
+        await Component("scroll-instant").ClickAsync();
+        await Component("bar-services").ClickAsync();
+        top = await Component("section-services").EvaluateAsync<double>("el => el.getBoundingClientRect().top");
+        Assert.True(top < 300, $"Expected an instant jump, but the section's top was at {top}px.");
+        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("#services$"));
+    }
+
+    [Fact]
+    public async Task A_scroll_duration_slows_the_scroll_down()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        await Component("scroll-duration").Locator("input[type=range]").First.FillAsync("2000");
+        await Expect(Component("scroll-duration-value")).ToContainTextAsync("2000");
+
+        // Eased in and out over two seconds, it has covered about a quarter of the way after
+        // 0.8s - well short of where the browser's own smooth scroll would be by then.
+        await Component("bar-contact").ClickAsync();
+        await Page.WaitForTimeoutAsync(800);
+        var top = await Component("section-contact").EvaluateAsync<double>("el => el.getBoundingClientRect().top");
+        Assert.True(top > 400, $"Expected the scroll to be still under way, but the section's top was at {top}px.");
+
+        // And it still lands on the section.
+        await Expect(Component("bar-contact")).ToHaveAttributeAsync("aria-current", "true");
+        top = await Component("section-contact").EvaluateAsync<double>("el => el.getBoundingClientRect().top");
+        Assert.True(top < 300, $"Expected the scroll to land on the section, but its top was at {top}px.");
+    }
+
+    [Fact]
+    public async Task An_item_template_replaces_the_contents_and_keeps_the_link()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        await Expect(Component("shop-count-cart")).ToHaveTextAsync("3");
+        await Expect(Component("shop-cart").Locator(".veto-nav-bar__badge")).ToHaveCountAsync(0);
+        await Expect(Component("shop-cart")).ToHaveAttributeAsync("href", "/docs/components/card");
+        await Expect(Component("shop-home")).ToHaveAttributeAsync("aria-current", "page");
+    }
+}

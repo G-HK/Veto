@@ -31,16 +31,16 @@ internal static class VetoRouteMatch
             return false;
         }
 
-        // An absolute URL leaves the app, and a bare "#section" jumps within the page rather
-        // than naming one - stripped of its fragment it would read as "/" and light up on the
-        // home page. Neither is the page being shown.
-        if (href.StartsWith('#') || href.Contains("://", StringComparison.Ordinal))
+        // An absolute URL leaves the app, and a link with a fragment names a section, not a page:
+        // stripped of it, "/#services", "/#about" and "/#contact" all read as "/" and lit up
+        // together on the home page. A section link is current only while its section is the
+        // one on screen - see SectionOn.
+        if (href.Contains('#') || href.Contains("://", StringComparison.Ordinal))
         {
             return false;
         }
 
-        // The query and fragment say nothing about which page it is.
-        var path = "/" + href.Split('?')[0].Split('#')[0].TrimStart('/').TrimEnd('/');
+        var path = PathOf(href);
 
         if (exact || path == "/")
         {
@@ -52,4 +52,31 @@ internal static class VetoRouteMatch
         return string.Equals(currentPath, path, StringComparison.OrdinalIgnoreCase)
             || currentPath.StartsWith(path + "/", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>
+    /// The section <paramref name="href"/> points at when it is a section of the current page -
+    /// <c>services</c> for <c>/#services</c> on <c>/</c> - and null otherwise. The path has to
+    /// match exactly: <c>/#services</c> is not a section of <c>/tools</c>.
+    /// </summary>
+    /// <remarks>
+    /// A bare <c>#services</c> is not one: it resolves against the document's base URL, not the
+    /// page it is written on, so which page it names is not this one's to say.
+    /// </remarks>
+    public static string? SectionOn ( string currentPath, string? href )
+    {
+        var hash = href?.IndexOf('#') ?? -1;
+
+        if (hash <= 0 || hash == href!.Length - 1 || href.Contains("://", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return string.Equals(currentPath, PathOf(href), StringComparison.OrdinalIgnoreCase)
+            ? href[(hash + 1)..]
+            : null;
+    }
+
+    // The query and fragment say nothing about which page it is.
+    private static string PathOf ( string href )
+        => "/" + href.Split('?')[0].Split('#')[0].TrimStart('/').TrimEnd('/');
 }

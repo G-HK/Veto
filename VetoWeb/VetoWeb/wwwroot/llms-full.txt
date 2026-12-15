@@ -2731,11 +2731,15 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 # Veto.Navigation
 
-`VetoLink` (active-route aware), `VetoNavMenu` (driven by a list of `VetoNavEntry`, with groups and badges) and `VetoBreadcrumbs`.
+`VetoLink` (active-route aware), `VetoNavMenu` (driven by a list of `VetoNavEntry`, with groups and badges), `VetoNavBar` (the same list as horizontal links that fold into a menu on small screens) and `VetoBreadcrumbs`.
+
+Section links such as `/#services` are marked while their section is on screen: `aria-current="true"`, from a shared scroll-spy. A link to the page being shown gets `aria-current="page"`. Following one scrolls there smoothly by default - `ScrollDuration` (ms) slows it down - and `ScrollBehavior` switches that to `Instant` or `Auto` (the page's CSS decides).
+
+`ItemTemplate` replaces what each entry shows - icon, label, badge - in both `VetoNavMenu` and `VetoNavBar`; the link around it, and its active state, stay the component's.
 
 Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
 
-Try them live in the docs site: [Link](https://veto.blackpanda.be/docs/components/link) · [Breadcrumbs](https://veto.blackpanda.be/docs/components/breadcrumbs)
+Try them live in the docs site: [Link](https://veto.blackpanda.be/docs/components/link) · [Nav bar](https://veto.blackpanda.be/docs/components/nav-bar) · [Breadcrumbs](https://veto.blackpanda.be/docs/components/breadcrumbs)
 
 ## Install
 
@@ -2764,12 +2768,20 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 ```razor
 <VetoNavMenu Items="Nav" />
 
+@* The same list in an app bar: inline links, a menu below 960px. *@
+<VetoNavBar Items="Nav" ScrollBehavior="VetoScrollBehavior.Smooth" ScrollDuration="1200">
+    <ItemTemplate Context="entry">
+        <strong>@entry.Label</strong>
+    </ItemTemplate>
+</VetoNavBar>
+
 <VetoBreadcrumbs Items="Trail" />
 
 @code {
     private static readonly IReadOnlyList<VetoNavEntry> Nav =
     [
-        new() { Label = "Home", Href = "/", Icon = VetoIcons.Home },
+        new() { Label = "Home", Href = "/", Icon = VetoIcons.Home, MatchExact = true },
+        new() { Label = "Services", Href = "/#services" },   // a section of the home page
         new() { Label = "Docs", Href = "/docs" }
     ];
 
@@ -2784,7 +2796,7 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 
 ## Documentation
 
-Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/link`. Source and issues: https://github.com/G-HK/Veto
+Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/link` and `/docs/components/nav-bar`. Source and issues: https://github.com/G-HK/Veto
 
 ## API reference
 
@@ -2840,6 +2852,25 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Rel` | `string?` |  | The link's `rel`. Left alone a link opening in a new tab is given `noopener noreferrer`, because the page it opens can otherwise reach back through `window.opener`. |
 | `MatchExact` | `bool` |  | Matches the current URL exactly rather than as a prefix. Needed on a link to "/", which every other path would otherwise start with. |
 
+### VetoNavBar
+
+A horizontal navigation bar for an app bar: inline links on wide screens, folded into a menu below a breakpoint. Takes the same `VetoNavEntry` list as `VetoNavMenu`, so one list feeds the drawer, the bar and the footer.
+
+Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Items` | `IReadOnlyList<VetoNavEntry>` | `[]` | The entries to render. |
+| `ItemTemplate` | `RenderFragment<VetoNavEntry>?` |  | Replaces each entry's contents - icon, label and badge - inline, in the dropdowns and in the collapsed menu. The link around it, its href, its active state and `aria-current` stay the component's. `Underline` applies only to the default contents. |
+| `Label` | `string` | `"Main"` | The bar's accessible name, which distinguishes it from other nav landmarks. |
+| `CollapseBelow` | `VetoBreakpoint` | `VetoBreakpoint.Medium` | Below this screen width the links fold into a menu. `ExtraSmall` never folds them. |
+| `MenuLabel` | `string` | `"Menu"` | The accessible name of the menu button shown below the breakpoint. |
+| `Underline` | `VetoUnderline` | `VetoUnderline.Reveal` | The underline on each inline link: a thin line growing out from the middle of the label as it is hovered or focused, by default. |
+| `UnderlineColor` | `string?` |  | The underline's colour. Defaults to the theme's accent. |
+| `ScrollSpyOffset` | `int` | `96` | How far below the top of the viewport, in pixels, a section's top has to pass before the link to it counts as current - the height of a fixed app bar, plus a little. |
+| `ScrollBehavior` | `VetoScrollBehavior` | `VetoScrollBehavior.Smooth` | How following a section link moves the page to that section. |
+| `ScrollDuration` | `int` |  | With `Smooth`: how long the scroll to a section takes, in milliseconds - raise it for a slower scroll. 0, the default, uses the browser's own smooth scroll, whose speed cannot be set. |
+
 ### VetoNavMenu
 
 A vertical navigation list, normally the contents of a `VetoDrawer`. Takes its entries as data rather than markup, so the same navigation can feed a drawer, a dock and a footer without being written out three times.
@@ -2849,6 +2880,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `Items` | `IReadOnlyList<VetoNavEntry>` | `[]` | The entries to render. |
+| `ItemTemplate` | `RenderFragment<VetoNavEntry>?` |  | Replaces each entry's contents - icon, label and badge; a group keeps its chevron. The link or button around it, its href, its active state and `aria-current` stay the component's. `Underline` and `IconsOnly` apply only to the default contents. |
 | `ChildContent` | `RenderFragment?` |  | Extra content rendered after the list. |
 | `Label` | `string` | `"Main"` | The menu's accessible name, which distinguishes it from other nav landmarks. |
 | `IconsOnly` | `bool` |  | Hides the labels and shows icons only, for when the drawer is collapsed to a rail. Labels remain in the markup as accessible names. |
@@ -2856,6 +2888,9 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Underline` | `VetoUnderline` | `VetoUnderline.None` | Gives each link the underline reveal - a thin neon line growing out from the middle of the label as the row is hovered or focused. Off by default, because a drawer already marks the current page and a menu full of moving lines is busy. |
 | `UnderlineColor` | `string?` |  | The underline's colour. Defaults to the theme's accent. |
 | `Accordion` | `bool` |  | The effect class for the label, or null when the underline is off. |
+| `ScrollSpyOffset` | `int` | `96` | How far below the top of the viewport, in pixels, a section's top has to pass before an entry linking to it counts as current - the height of a fixed app bar, plus a little. |
+| `ScrollBehavior` | `VetoScrollBehavior` | `VetoScrollBehavior.Smooth` | How following a section link moves the page to that section. |
+| `ScrollDuration` | `int` |  | With `Smooth`: how long the scroll to a section takes, in milliseconds - raise it for a slower scroll. 0, the default, uses the browser's own smooth scroll, whose speed cannot be set. |
 
 ---
 

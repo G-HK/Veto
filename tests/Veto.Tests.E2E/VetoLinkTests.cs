@@ -169,6 +169,17 @@ public class VetoLinkTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task A_link_to_a_section_of_this_page_is_not_the_page ()
+    {
+        await GotoComponentAsync(Route);
+
+        // "/docs/components/link#KnowingWhereItIs" stripped of its fragment is this very page.
+        await Expect(Component("current-section")).Not.ToHaveAttributeAsync("aria-current", "page");
+        await Expect(Component("current-section")).Not.ToHaveClassAsync(new Regex(@"\bveto-link--active\b"));
+        await Expect(Component("current-self")).ToHaveAttributeAsync("aria-current", "page");
+    }
+
+    [Fact]
     public async Task An_in_page_anchor_is_never_the_current_page ()
     {
         // On "/" a bare "#components" stripped of its fragment used to read as "/" itself.

@@ -3,13 +3,19 @@
   <PropertyGroup>
     <PackageId>Veto.Navigation</PackageId>
     <Version>2.0.2</Version>
-    <Description>Link, NavMenu and Breadcrumbs components for Veto.</Description>
+    <Description>Link, NavMenu, NavBar and Breadcrumbs components for Veto, with scroll-spy for section links.</Description>
     <RootNamespace>Veto.Components.Navigation</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Veto.Core\Veto.Core.csproj" />
     <ProjectReference Include="..\Veto.Icon\Veto.Icon.csproj" />
+    <ProjectReference Include="..\Veto.Menu\Veto.Menu.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The route-matching rules are unit-tested directly, without a browser. -->
+    <InternalsVisibleTo Include="Veto.Tests.E2E" />
   </ItemGroup>
 
 </Project>

@@ -61,6 +61,7 @@ public static class DocsNav
                     Children =
                     [
                         new VetoNavEntry { Label = "Link", Href = "/docs/components/link" },
+                        new VetoNavEntry { Label = "Nav bar", Href = "/docs/components/nav-bar" },
                         new VetoNavEntry { Label = "Breadcrumbs", Href = "/docs/components/breadcrumbs" },
                         new VetoNavEntry { Label = "Menu", Href = "/docs/components/menu" },
                         new VetoNavEntry { Label = "Tabs", Href = "/docs/components/tabs" },
