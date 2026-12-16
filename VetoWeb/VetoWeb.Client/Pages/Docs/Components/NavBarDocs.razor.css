@@ -10,9 +10,15 @@
 
 /* A dark app bar, for the demo of light links. */
 .nav-bar-demo__bar--dark {
+    /* Not sticky: it would slide over the drawer beneath it. */
+    position: static;
     background-color: #111827;
     border-bottom-color: transparent;
     border-radius: var(--veto-radius-md);
+}
+
+.nav-bar-demo__dark-drawer {
+    max-width: 14rem;
 }
 
 .nav-bar-demo__body {

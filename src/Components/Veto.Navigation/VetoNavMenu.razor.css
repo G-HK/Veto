@@ -33,10 +33,11 @@
     font-size: var(--veto-font-size-md);
     text-align: start;
     text-decoration: none;
-    color: var(--veto-color-text-muted);
+    /* The --veto-nav-menu-* variables are unset by default; an entry's own look sets them on its row. */
+    color: var(--veto-nav-menu-text, var(--veto-color-text-muted));
     background: none;
-    border: none;
-    border-radius: var(--veto-radius-md);
+    border: var(--veto-nav-menu-border-width, 0px) var(--veto-nav-menu-border-style, solid) var(--veto-nav-menu-border-color, currentColor);
+    border-radius: var(--veto-nav-menu-radius, var(--veto-radius-md));
     cursor: pointer;
     transition: color var(--veto-transition), background-color var(--veto-transition);
 }
@@ -45,8 +46,8 @@
     padding-block: var(--veto-space-1);
 }
 
-.veto-nav-menu__link:hover {
-    color: var(--veto-color-text);
+.veto-nav-menu__link:not(.veto-nav-menu__link--disabled):hover {
+    color: var(--veto-nav-menu-text-hover, var(--veto-color-text));
     background-color: var(--veto-color-surface-raised);
 }
 
@@ -56,8 +57,8 @@
 }
 
 .veto-nav-menu__link--active {
-    color: var(--veto-color-primary);
-    background-color: color-mix(in srgb, var(--veto-color-primary) 12%, transparent);
+    color: var(--veto-nav-menu-color, var(--veto-color-primary));
+    background-color: color-mix(in srgb, var(--veto-nav-menu-color, var(--veto-color-primary)) 12%, transparent);
     font-weight: 600;
 }
 
@@ -97,7 +98,7 @@
     font-weight: 600;
     line-height: 1.4rem;
     color: var(--veto-color-primary-contrast);
-    background-color: var(--veto-color-primary);
+    background-color: var(--veto-nav-menu-color, var(--veto-color-primary));
     border-radius: var(--veto-radius-full);
 }
 

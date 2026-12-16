@@ -4,7 +4,7 @@
 
 Section links such as `/#services` are marked while their section is on screen: `aria-current="true"`, from a shared scroll-spy. A link to the page being shown gets `aria-current="page"`. Following one scrolls there smoothly by default - `ScrollDuration` (ms) slows it down - and `ScrollBehavior` switches that to `Instant` or `Auto` (the page's CSS decides).
 
-`VetoNavBar` takes `Variant` (how the current page is marked: `Text`, `Underlined`, `Filled`, `Soft`, `Outlined`), `Color`, `Size`, `Gap`, `MarkColor`, `TextColor`, `BorderColor`, `BorderWidth`, `BorderStyle` and `Radius`; past those, set the `--veto-nav-bar-*` variables yourself. A `VetoNavEntry` can take its own `Color`, `BorderColor`, `BorderWidth`, `BorderStyle` and `Radius`, which win for that entry alone.
+`VetoNavBar` takes `Variant` (how the current page is marked: `Text`, `Underlined`, `Filled`, `Soft`, `Outlined`), `Color`, `Size`, `Gap`, `MarkColor`, `TextColor`, `BorderColor`, `BorderWidth`, `BorderStyle` and `Radius`; past those, set the `--veto-nav-bar-*` variables yourself. A `VetoNavEntry` can take its own `Color`, `BorderColor`, `BorderWidth`, `BorderStyle` and `Radius`, which win for that entry alone - in `VetoNavMenu` too, whose rows read them as the `--veto-nav-menu-*` variables.
 
 `ItemTemplate` replaces what each entry shows - icon, label, badge - in both `VetoNavMenu` and `VetoNavBar`; the link around it, and its active state, stay the component's.
 

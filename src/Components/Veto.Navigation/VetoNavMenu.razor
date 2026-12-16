@@ -32,6 +32,7 @@
                 <button type="button"
                         class="veto-nav-menu__link veto-nav-menu__link--group"
                         aria-expanded="@(IsExpanded(entry, key) ? "true" : "false")"
+                        style="@ItemStyle(entry)"
                         data-testid="@EntryTestId(entry)"
                         @onclick="() => ToggleGroup(entry, key, siblings)">
                     @if (ItemTemplate is not null)
@@ -64,6 +65,7 @@
             else if (entry.Disabled)
             {
                 <span class="veto-nav-menu__link veto-nav-menu__link--disabled"
+                      style="@ItemStyle(entry)"
                       data-testid="@EntryTestId(entry)"
                       aria-disabled="true">
                     @if (ItemTemplate is not null)
@@ -85,6 +87,7 @@
                 <a class="veto-nav-menu__link @(IsActive(entry) ? "veto-nav-menu__link--active" : null) @UnderlineHostClass"
                    href="@entry.Href"
                    title="@entry.Label"
+                   style="@ItemStyle(entry)"
                    data-testid="@EntryTestId(entry)"
                    aria-current="@AriaCurrent(entry)">
                     @if (ItemTemplate is not null)

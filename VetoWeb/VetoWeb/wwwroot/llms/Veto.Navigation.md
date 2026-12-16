@@ -4,7 +4,7 @@
 
 Section links such as `/#services` are marked while their section is on screen: `aria-current="true"`, from a shared scroll-spy. A link to the page being shown gets `aria-current="page"`. Following one scrolls there smoothly by default - `ScrollDuration` (ms) slows it down - and `ScrollBehavior` switches that to `Instant` or `Auto` (the page's CSS decides).
 
-`VetoNavBar` takes `Variant` (how the current page is marked: `Text`, `Underlined`, `Filled`, `Soft`, `Outlined`), `Color`, `Size` and `Gap`; past those, set `--veto-nav-bar-color`, `-gap`, `-padding`, `-font-size` or `-radius` yourself.
+`VetoNavBar` takes `Variant` (how the current page is marked: `Text`, `Underlined`, `Filled`, `Soft`, `Outlined`), `Color`, `Size`, `Gap`, `MarkColor`, `TextColor`, `BorderColor`, `BorderWidth`, `BorderStyle` and `Radius`; past those, set the `--veto-nav-bar-*` variables yourself. A `VetoNavEntry` can take its own `Color`, `BorderColor`, `BorderWidth`, `BorderStyle` and `Radius`, which win for that entry alone - in `VetoNavMenu` too, whose rows read them as the `--veto-nav-menu-*` variables.
 
 `ItemTemplate` replaces what each entry shows - icon, label, badge - in both `VetoNavMenu` and `VetoNavBar`; the link around it, and its active state, stay the component's.
 
@@ -140,6 +140,12 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Color` | `VetoColor` | `VetoColor.Primary` | The colour of that mark, and of the badges. |
 | `Size` | `VetoSize` | `VetoSize.Medium` | The links' padding and text size. |
 | `Gap` | `string?` |  | The space between the links: any CSS length. Defaults to the theme's smallest step. |
+| `MarkColor` | `string?` |  | The mark's colour as any CSS colour, for a colour the theme does not have. Wins over `Color`. |
+| `TextColor` | `string?` |  | The links' text colour, as any CSS colour - light text for a bar on a dark app bar, say. Defaults to the theme's muted text, darkening on hover. |
+| `BorderColor` | `string?` |  | Every link's border colour, as any CSS colour. On its own it gives a 1px border. |
+| `BorderWidth` | `string?` |  | Every link's border width, as any CSS length. On its own it draws the border in the text colour. No border by default. |
+| `BorderStyle` | `VetoBorderStyle` | `VetoBorderStyle.Solid` | Every link's border style. |
+| `Radius` | `string?` |  | Every link's corner radius, as any CSS length - `999px` for pills. Defaults to the theme's. |
 | `Underline` | `VetoUnderline` | `VetoUnderline.Reveal` | The underline on each inline link: a thin line growing out from the middle of the label as it is hovered or focused, by default. |
 | `UnderlineColor` | `string?` |  | The underline's colour. Defaults to the theme's accent. |
 | `ScrollSpyOffset` | `int` | `96` | How far below the top of the viewport, in pixels, a section's top has to pass before the link to it counts as current - the height of a fixed app bar, plus a little. |

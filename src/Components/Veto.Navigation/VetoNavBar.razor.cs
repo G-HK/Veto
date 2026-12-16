@@ -189,16 +189,14 @@ public partial class VetoNavBar : VetoComponentBase, IAsyncDisposable
         base.StartStyle()
             .AddStyle("--veto-underline-color", VetoEffects.SafeColor(UnderlineColor))
             .AddStyle("--veto-nav-bar-gap", VetoEffects.SafeColor(Gap), Gap is not null)
-            .AddLook(MarkColor, TextColor, BorderColor, BorderWidth, BorderStyle == VetoBorderStyle.Solid ? null : BorderStyle, Radius);
+            .AddLook("--veto-nav-bar", MarkColor, TextColor, BorderColor, BorderWidth, BorderStyle == VetoBorderStyle.Solid ? null : BorderStyle, Radius);
 
     /// <summary>
     /// An entry's own colour and border, as the same variables the bar sets - declared on the
     /// entry's link, they win over the bar's for that link alone.
     /// </summary>
     private static string? ItemStyle ( VetoNavEntry entry )
-        => StyleBuilder.Empty()
-            .AddLook(entry.Color, entry.Color, entry.BorderColor, entry.BorderWidth, entry.BorderStyle, entry.Radius)
-            .Build();
+        => StyleBuilder.Empty().AddLook("--veto-nav-bar", entry).Build();
 
     /// <summary>An entry's own colour in the collapsed menu, whose rows have their own look.</summary>
     private static string? MenuItemStyle ( VetoNavEntry entry )
@@ -218,19 +216,4 @@ public partial class VetoNavBar : VetoComponentBase, IAsyncDisposable
 
     /// <inheritdoc />
     public ValueTask DisposeAsync () => _tracker.DisposeAsync();
-}
-
-/// <summary>The bar's and each entry's colour and border, as the variables its stylesheet reads.</summary>
-file static class VetoNavBarLook
-{
-    public static StyleBuilder AddLook ( this StyleBuilder style, string? mark, string? text, string? borderColor,
-        string? borderWidth, VetoBorderStyle? borderStyle, string? radius )
-        => style
-            .AddStyle("--veto-nav-bar-color", VetoEffects.SafeColor(mark))
-            .AddStyle("--veto-nav-bar-text", VetoEffects.SafeColor(text))
-            .AddStyle("--veto-nav-bar-text-hover", VetoEffects.SafeColor(text))
-            .AddStyle("--veto-nav-bar-border-color", VetoEffects.SafeColor(borderColor))
-            .AddStyle("--veto-nav-bar-border-width", VetoEffects.SafeColor(borderWidth ?? "1px"), borderWidth is not null || borderColor is not null)
-            .AddStyle("--veto-nav-bar-border-style", borderStyle?.ToString().ToLowerInvariant())
-            .AddStyle("--veto-nav-bar-radius", VetoEffects.SafeColor(radius));
 }

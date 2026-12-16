@@ -179,6 +179,26 @@ public class VetoNavBarTests(BlazorAppFixture app) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task Colour_and_border_per_item_reach_the_nav_menu_too()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        // The menu's own variables, set through Style, reach every row.
+        await Expect(Component("branded-drawer-pricing")).ToHaveCSSAsync("color", "rgb(209, 213, 219)");
+        await Expect(Component("branded-drawer-overview")).ToHaveCSSAsync("color", "rgb(250, 204, 21)");
+        await Expect(Component("branded-drawer-pricing")).ToHaveCSSAsync("border-top-width", "0px");
+
+        // An entry's own colour and border win for that row alone.
+        await Expect(Component("branded-drawer-status")).Not.ToHaveCSSAsync("color", "rgb(209, 213, 219)");
+        await Expect(Component("branded-drawer-sign-up")).ToHaveCSSAsync("border-top-width", "1px");
+        await Expect(Component("branded-drawer-sign-up")).ToHaveCSSAsync("border-top-color", "rgb(250, 204, 21)");
+        await Expect(Component("branded-drawer-sign-up")).ToHaveCSSAsync("border-top-left-radius", "999px");
+        await Expect(Component("branded-drawer-old-docs")).ToHaveCSSAsync("border-top-style", "dashed");
+        await Expect(Component("branded-drawer-old-docs")).ToHaveCSSAsync("border-top-color", "rgb(209, 213, 219)");
+    }
+
+    [Fact]
     public async Task An_item_template_replaces_the_contents_and_keeps_the_link()
     {
         await Page.SetViewportSizeAsync(1400, 1000);

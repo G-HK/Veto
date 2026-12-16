@@ -44,28 +44,28 @@ public sealed record VetoNavEntry
     /// <summary>
     /// This entry's colour, as any CSS colour - including a token such as
     /// <c>var(--veto-color-danger)</c>: its text, and its mark while it is current. Falls back
-    /// to the bar's. Read by <see cref="VetoNavBar"/>.
+    /// to the bar's or menu's. Read by <see cref="VetoNavBar"/> and <see cref="VetoNavMenu"/>.
     /// </summary>
     public string? Color { get; init; }
 
     /// <summary>
     /// This entry's border colour, as any CSS colour. On its own it gives a 1px border. Read by
-    /// <see cref="VetoNavBar"/>.
+    /// <see cref="VetoNavBar"/> and <see cref="VetoNavMenu"/>.
     /// </summary>
     public string? BorderColor { get; init; }
 
     /// <summary>
     /// This entry's border width, as any CSS length. On its own it draws the border in the
-    /// entry's text colour. Read by <see cref="VetoNavBar"/>.
+    /// entry's text colour. Read by <see cref="VetoNavBar"/> and <see cref="VetoNavMenu"/>.
     /// </summary>
     public string? BorderWidth { get; init; }
 
-    /// <summary>This entry's border style. Read by <see cref="VetoNavBar"/>.</summary>
+    /// <summary>This entry's border style. Read by <see cref="VetoNavBar"/> and <see cref="VetoNavMenu"/>.</summary>
     public VetoBorderStyle? BorderStyle { get; init; }
 
     /// <summary>
     /// This entry's corner radius, as any CSS length - <c>999px</c> for a pill. Read by
-    /// <see cref="VetoNavBar"/>.
+    /// <see cref="VetoNavBar"/> and <see cref="VetoNavMenu"/>.
     /// </summary>
     public string? Radius { get; init; }
 

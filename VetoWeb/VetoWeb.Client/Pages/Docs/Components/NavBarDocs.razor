@@ -57,12 +57,19 @@
 
     <DemoBlock TestId="demo-per-item"
                Title="Colours and borders, for the bar and per item"
-               Description="TextColor, MarkColor and the border parameters style every link - here light links on a dark bar, the current page underlined in yellow. An entry's own Color, BorderColor, BorderWidth, BorderStyle and Radius win for that entry alone: Status in green, Old docs dashed, Sign up a yellow ringed pill."
+               Description="TextColor, MarkColor and the border parameters style every link - here light links on a dark bar, the current page underlined in yellow. An entry's own Color, BorderColor, BorderWidth, BorderStyle and Radius win for that entry alone: Status in green, Old docs dashed, Sign up a yellow ringed pill. VetoNavMenu reads the same entry properties: the drawer below takes the same list."
                Code="@PerItemCode">
-        <div class="nav-bar-demo__bar nav-bar-demo__bar--dark">
-            <VetoNavBar Items="Branded" Label="Branded" Variant="VetoVariant.Underlined"
-                        TextColor="#d1d5db" MarkColor="#facc15" TestId="branded" />
-        </div>
+        <VetoStack Gap="VetoSpacing.Medium">
+            <div class="nav-bar-demo__bar nav-bar-demo__bar--dark">
+                <VetoNavBar Items="Branded" Label="Branded" Variant="VetoVariant.Underlined"
+                            TextColor="#d1d5db" MarkColor="#facc15" TestId="branded" />
+            </div>
+            <div class="nav-bar-demo__bar--dark nav-bar-demo__dark-drawer">
+                <VetoNavMenu Items="Branded" Label="Branded drawer" Dense="true"
+                             Style="--veto-nav-menu-text: #d1d5db; --veto-nav-menu-color: #facc15"
+                             TestId="branded-drawer" />
+            </div>
+        </VetoStack>
     </DemoBlock>
 
     <DemoBlock TestId="demo-item-template"
@@ -141,6 +148,13 @@
             the same variables, declared on that entry's link, so they win there alone. A border
             colour on its own gives a 1px border; a width on its own draws it in the text colour.
             In the folded menu an entry keeps its colour; the menu's rows keep their own shape.
+        </p>
+        <p class="docs-prose">
+            <code>VetoNavMenu</code> reads the same entry properties, as
+            <code>--veto-nav-menu-color</code>, <code>-text</code>, <code>-text-hover</code>,
+            <code>-border-width</code>, <code>-border-style</code>, <code>-border-color</code> and
+            <code>-radius</code> on that entry's row. Set them on the menu through
+            <code>Style</code> to change every row.
         </p>
     </VetoStack>
 
@@ -310,6 +324,9 @@
 
         @* Every link bordered alike: *@
         <VetoNavBar Items="Branded" BorderColor="#d1d5db" BorderStyle="VetoBorderStyle.Dotted" Radius="999px" />
+
+        @* The drawer reads each entry's look too; set the menu's own through its variables: *@
+        <VetoNavMenu Items="Branded" Style="--veto-nav-menu-text: #d1d5db; --veto-nav-menu-color: #facc15" />
 
         @code {
             private static readonly IReadOnlyList<VetoNavEntry> Branded =

@@ -134,6 +134,13 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
         => base.StartStyle()
             .AddStyle("--veto-underline-color", VetoEffects.SafeColor(UnderlineColor));
 
+    /// <summary>
+    /// An entry's own colour and border, as the <c>--veto-nav-menu-*</c> variables declared on
+    /// its row, so they win there alone.
+    /// </summary>
+    private static string? ItemStyle ( VetoNavEntry entry )
+        => StyleBuilder.Empty().AddLook("--veto-nav-menu", entry).Build();
+
     private bool IsActive ( VetoNavEntry entry ) => _tracker.IsCurrent(entry);
 
     private string? AriaCurrent ( VetoNavEntry entry ) => _tracker.AriaCurrent(entry);
