@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using Veto.Core;
 
 namespace Veto.Components.Handbook;
 
 /// <summary>
-/// A documentation article: an eyebrow, a title, a lead paragraph, and a list of anchored
-/// sections. Pairs with <see cref="VetoHandbookToc"/>, which builds its table of contents from
-/// the same list.
+/// A documentation article: an eyebrow, a title, a lead paragraph, and anchored sections -
+/// from a list (<see cref="Sections"/>), from <see cref="VetoHandbookChapter"/> children, or
+/// both. Pairs with <see cref="VetoHandbookToc"/>, which lists the same sections.
 /// </summary>
 /// <remarks>
 /// Usable on its own, inside any layout - it renders an <c>&lt;article&gt;</c> and nothing else.
@@ -26,6 +27,9 @@ namespace Veto.Components.Handbook;
 /// </example>
 public partial class VetoHandbookPage : VetoComponentBase, IDisposable
 {
+    // Every section on the page, data and markup alike, in page order once sorted.
+    private readonly List<VetoHandbookChapter> _chapters = [];
+    private bool _unsorted;
     private CancellationTokenSource? _fadeHighlight;
     private string? _highlighted;
     // The instance actually subscribed to, which is not necessarily the current State: when
@@ -35,7 +39,10 @@ public partial class VetoHandbookPage : VetoComponentBase, IDisposable
     /// <inheritdoc />
     protected override string RootClass => "veto-handbook-page";
 
-    /// <summary>The page's sections, in the order they should appear.</summary>
+    /// <summary>
+    /// The page's sections, in the order they should appear. They come before any
+    /// <see cref="VetoHandbookChapter"/> in <see cref="ChildContent"/>.
+    /// </summary>
     [Parameter]
     public IReadOnlyList<VetoHandbookSection> Sections { get; set; } = [];
 
@@ -55,13 +62,17 @@ public partial class VetoHandbookPage : VetoComponentBase, IDisposable
     [Parameter]
     public RenderFragment? Header { get; set; }
 
-    /// <summary>Content rendered after the last section.</summary>
+    /// <summary>
+    /// <see cref="VetoHandbookChapter"/> sections, and any other content, after the
+    /// <see cref="Sections"/>.
+    /// </summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// State shared with this page's <see cref="VetoHandbookToc"/>. Supply the same instance to
-    /// both for choosing a section in the rail to highlight it here.
+    /// both for choosing a section in the rail to highlight it here. The page publishes its
+    /// sections on it, so a rail without <c>Sections</c> lists them.
     /// </summary>
     [Parameter]
     public VetoHandbookState? State { get; set; }
@@ -105,11 +116,82 @@ public partial class VetoHandbookPage : VetoComponentBase, IDisposable
             }
 
             _subscribed = State;
+            Publish();
         }
     }
 
-    private string? HighlightClass ( VetoHandbookSection section )
-        => _highlighted == section.Id ? "veto-handbook-page__section--highlighted" : null;
+    /// <summary>Adds a chapter, or takes in a change to its title or rail options.</summary>
+    internal void Update ( VetoHandbookChapter chapter )
+    {
+        if (!_chapters.Contains(chapter))
+        {
+            _chapters.Add(chapter);
+            _unsorted = true;
+        }
+
+        Publish();
+    }
+
+    internal void Remove ( VetoHandbookChapter chapter )
+    {
+        if (_chapters.Remove(chapter))
+        {
+            Publish();
+        }
+    }
+
+    /// <summary>
+    /// Puts the chapters in page order. They register in render order, which is page order only
+    /// on the first render and only for the page's own markup: a chapter an <c>@if</c> adds later,
+    /// or one rendered by another component, registers after its neighbours.
+    /// </summary>
+    /// <remarks>
+    /// Needs the DOM, so a prerendered rail keeps render order until the page is interactive.
+    /// </remarks>
+    internal async Task SortAsync ()
+    {
+        // Sections alone are always in order: only chapters in ChildContent can be out of it.
+        if (!_unsorted || _chapters.Count < 2 || ChildContent is null)
+        {
+            return;
+        }
+
+        _unsorted = false;
+
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Navigation/veto-scroll-spy.js");
+            var ids = await module.InvokeAsync<string[]>("idsInOrder", RootElement, ".veto-handbook-page__section");
+
+            var sorted = _chapters.OrderBy(c => Array.IndexOf(ids, c.Id) is var i and >= 0 ? i : int.MaxValue).ToList();
+
+            if (!sorted.SequenceEqual(_chapters))
+            {
+                _chapters.Clear();
+                _chapters.AddRange(sorted);
+                Publish();
+            }
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
+        {
+            // The page has gone. The rail keeps render order.
+        }
+    }
+
+    private void Publish () => State?.Publish([.. _chapters.Select(c => c.Section)]);
+
+    internal bool IsHighlighted ( string sectionId ) => _highlighted == sectionId;
+
+    internal string? SectionTestId ( string sectionId ) => TestId is null ? null : $"{TestId}-{sectionId}";
+
+    // A chapter redraws itself, so the highlight reaches chapters rendered by other components too.
+    private void RefreshChapters ()
+    {
+        foreach (var chapter in _chapters.ToArray())
+        {
+            chapter.Refresh();
+        }
+    }
 
     private async void OnSectionSelected ( string sectionId )
     {
@@ -119,7 +201,7 @@ public partial class VetoHandbookPage : VetoComponentBase, IDisposable
         }
 
         _highlighted = sectionId;
-        await InvokeAsync(StateHasChanged);
+        await InvokeAsync(RefreshChapters);
 
         if (HighlightPersists)
         {
@@ -137,7 +219,7 @@ public partial class VetoHandbookPage : VetoComponentBase, IDisposable
             await Task.Delay(HighlightDuration, _fadeHighlight.Token);
 
             _highlighted = null;
-            await InvokeAsync(StateHasChanged);
+            await InvokeAsync(RefreshChapters);
         }
         catch (OperationCanceledException)
         {
@@ -156,16 +238,4 @@ public partial class VetoHandbookPage : VetoComponentBase, IDisposable
         _fadeHighlight?.Cancel();
         _fadeHighlight?.Dispose();
     }
-
-    /// <summary>The path a section's anchor points at.</summary>
-    /// <remarks>
-    /// Built as a full path plus fragment rather than a bare <c>#id</c>. An app with
-    /// <c>&lt;base href="/"&gt;</c> resolves a fragment-only link against that base rather than
-    /// against the current URL, so <c>#install</c> would navigate to the home page.
-    /// </remarks>
-    private string AnchorHref ( VetoHandbookSection section )
-        => VetoHandbookNavigation.AnchorHref(Nav, section.Id);
-
-    private string? SectionTestId ( VetoHandbookSection section )
-        => TestId is null ? null : $"{TestId}-{section.Id}";
 }

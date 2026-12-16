@@ -61,7 +61,7 @@
     transition: color var(--veto-transition), background-color var(--veto-transition), box-shadow var(--veto-transition);
 }
 
-.veto-nav-bar__link:not(.veto-nav-bar__link--active):not(.veto-nav-bar__link--disabled):hover {
+.veto-nav-bar__link:not(.veto-nav-bar__link--active, .veto-nav-bar__link--disabled):hover {
     color: var(--veto-nav-bar-text-hover);
 }
 
@@ -123,9 +123,7 @@
 }
 
 /* The pill looks lift a hovered link onto the raised surface. */
-.veto-nav-bar--filled .veto-nav-bar__link:not(.veto-nav-bar__link--active):not(.veto-nav-bar__link--disabled):hover,
-.veto-nav-bar--soft .veto-nav-bar__link:not(.veto-nav-bar__link--active):not(.veto-nav-bar__link--disabled):hover,
-.veto-nav-bar--outlined .veto-nav-bar__link:not(.veto-nav-bar__link--active):not(.veto-nav-bar__link--disabled):hover {
+:is(.veto-nav-bar--filled, .veto-nav-bar--soft, .veto-nav-bar--outlined) .veto-nav-bar__link:not(.veto-nav-bar__link--active, .veto-nav-bar__link--disabled):hover {
     background-color: var(--veto-color-surface-raised);
 }
 
@@ -133,24 +131,4 @@
 .veto-nav-bar__link:focus-visible {
     outline: none;
     box-shadow: var(--veto-focus-ring);
-}
-
-/* The menu button exists from the first paint and is shown only below the breakpoint. */
-.veto-nav-bar ::deep .veto-nav-bar__menu {
-    display: none;
-}
-
-@media (max-width: 639.98px) {
-    .veto-nav-bar--collapse-sm .veto-nav-bar__list { display: none; }
-    .veto-nav-bar--collapse-sm ::deep .veto-nav-bar__menu { display: inline-flex; }
-}
-
-@media (max-width: 959.98px) {
-    .veto-nav-bar--collapse-md .veto-nav-bar__list { display: none; }
-    .veto-nav-bar--collapse-md ::deep .veto-nav-bar__menu { display: inline-flex; }
-}
-
-@media (max-width: 1279.98px) {
-    .veto-nav-bar--collapse-lg .veto-nav-bar__list { display: none; }
-    .veto-nav-bar--collapse-lg ::deep .veto-nav-bar__menu { display: inline-flex; }
 }

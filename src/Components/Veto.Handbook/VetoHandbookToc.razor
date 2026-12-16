@@ -3,7 +3,9 @@
 @inject NavigationManager Nav
 @implements IAsyncDisposable
 
-@if (Visible && Sections.Count > 0)
+@{ var items = Items; }
+
+@if (Visible && items.Count > 0)
 {
     <nav @ref="RootElement"
          @attributes="InnerAttributes"
@@ -12,22 +14,37 @@
          style="@CssStyle"
          data-testid="@TestId"
          aria-label="@Label">
-        @if (!string.IsNullOrWhiteSpace(Title))
+        @if (TitleContent is not null)
+        {
+            <span class="veto-handbook-toc__title">@TitleContent</span>
+        }
+        else if (!string.IsNullOrWhiteSpace(Title))
         {
             <span class="veto-handbook-toc__title">@Title</span>
         }
 
         <ol class="veto-handbook-toc__list">
-            @foreach (var section in Sections)
+            @for (var index = 0; index < items.Count; index++)
             {
+                var section = items[index];
+                var current = IsCurrent(section);
+                var label = section.TocTitle ?? section.Title;
+
                 <li>
-                    <a class="veto-handbook-toc__link @(IsCurrent(section) ? "veto-handbook-toc__link--current" : null)"
+                    <a class="veto-handbook-toc__link @(current ? "veto-handbook-toc__link--current" : null)"
                        href="@AnchorHref(section)"
                        data-testid="@LinkTestId(section)"
-                       aria-current="@(IsCurrent(section) ? "true" : null)"
+                       aria-current="@(current ? "true" : null)"
                        @onclick="() => Select(section)"
                        @onclick:preventDefault="false">
-                        @section.Title
+                        @if (ItemTemplate is not null)
+                        {
+                            @ItemTemplate(new VetoHandbookTocItem(section.Id, label, index, current))
+                        }
+                        else
+                        {
+                            @label
+                        }
                     </a>
                 </li>
             }

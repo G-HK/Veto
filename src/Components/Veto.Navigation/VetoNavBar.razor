@@ -14,7 +14,7 @@
         @* Inline links. Below the breakpoint the CSS hides these and shows the menu instead -
            both are always rendered, so the switch needs no JavaScript and no breakpoint
            provider, and is right on the first, prerendered paint. *@
-        <ul class="veto-nav-bar__list">
+        <ul class="veto-nav-bar__list @ListClass">
             @foreach (var entry in Items)
             {
                 <li class="veto-nav-bar__item">
@@ -61,7 +61,7 @@
                   Appearance="VetoMenuAppearance.IconOnly"
                   Placement="VetoMenuPlacement.BottomEnd"
                   Variant="VetoVariant.Text"
-                  Class="veto-nav-bar__menu"
+                  Class="@($"veto-nav-bar__menu {MenuClass}")"
                   TestId="@(TestId is null ? null : $"{TestId}-menu")">
             @foreach (var entry in Items)
             {

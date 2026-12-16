@@ -6,21 +6,37 @@ using Veto.Core;
 namespace Veto.Components.Handbook;
 
 /// <summary>
-/// A table of contents for a <see cref="VetoHandbookPage"/>, built from the same section list so
-/// the two cannot drift apart.
+/// A table of contents for a <see cref="VetoHandbookPage"/>: the same section list, or the
+/// sections the page publishes on a shared <see cref="VetoHandbookState"/>, so the two cannot
+/// drift apart.
 /// </summary>
 public partial class VetoHandbookToc : VetoComponentBase, IAsyncDisposable
 {
     /// <inheritdoc />
     protected override string RootClass => "veto-handbook-toc";
 
-    /// <summary>The sections to list, in page order.</summary>
+    /// <summary>
+    /// The sections to list, in page order. Leave unset to list the page's own, published on
+    /// <see cref="State"/> - including its <see cref="VetoHandbookChapter"/> children.
+    /// </summary>
     [Parameter]
-    public IReadOnlyList<VetoHandbookSection> Sections { get; set; } = [];
+    public IReadOnlyList<VetoHandbookSection>? Sections { get; set; }
 
     /// <summary>The heading above the list. Set to null to render none.</summary>
     [Parameter]
     public string? Title { get; set; } = "On this page";
+
+    /// <summary>Markup for the heading above the list - an icon, a link. Replaces <see cref="Title"/>.</summary>
+    [Parameter]
+    public RenderFragment? TitleContent { get; set; }
+
+    /// <summary>
+    /// What each entry shows, instead of its label. The rail keeps the link around it - the
+    /// <c>href</c>, <c>aria-current</c>, the click and the scroll-spy - so a template cannot
+    /// break navigation.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<VetoHandbookTocItem>? ItemTemplate { get; set; }
 
     /// <summary>The navigation landmark's accessible name.</summary>
     [Parameter]
@@ -38,6 +54,8 @@ public partial class VetoHandbookToc : VetoComponentBase, IAsyncDisposable
     private IJSObjectReference? _module;
     private DotNetObjectReference<VetoHandbookToc>? _self;
     private string? _observedKey;
+    // The instance actually subscribed to, which is not necessarily the current State.
+    private VetoHandbookState? _subscribed;
 
     [Inject]
     private IJSRuntime JS { get; set; } = default!;
@@ -65,10 +83,39 @@ public partial class VetoHandbookToc : VetoComponentBase, IAsyncDisposable
     {
         base.OnParametersSet();
 
+        if (!ReferenceEquals(State, _subscribed))
+        {
+            if (_subscribed is not null)
+            {
+                _subscribed.SectionsChanged -= OnSectionsChanged;
+            }
+
+            if (State is not null)
+            {
+                State.SectionsChanged += OnSectionsChanged;
+            }
+
+            _subscribed = State;
+        }
+
         // Moving to another page clears a selection that no longer refers to anything here.
-        if (_selected is not null && !Sections.Any(s => s.Id == _selected))
+        if (_selected is not null && !Items.Any(s => s.Id == _selected))
         {
             _selected = null;
+        }
+    }
+
+    /// <summary>The entries the rail shows: the given or published sections, less the hidden ones.</summary>
+    private IReadOnlyList<VetoHandbookSection> Items
+        => [.. (Sections ?? State?.Sections ?? []).Where(s => !s.HideFromToc)];
+
+    // The page's sections changed - a chapter came, went or was renamed. Matters only when the
+    // rail lists the published sections rather than its own.
+    private void OnSectionsChanged ()
+    {
+        if (Sections is null)
+        {
+            _ = InvokeAsync(StateHasChanged);
         }
     }
 
@@ -130,8 +177,9 @@ public partial class VetoHandbookToc : VetoComponentBase, IAsyncDisposable
     {
         // Observed again only when the sections themselves change - navigating to another
         // page, say - rather than on every render.
-        var key = ScrollSpy && Visible && Sections.Count > 0
-            ? $"{ScrollSpyOffset}|{string.Join('|', Sections.Select(s => s.Id))}"
+        var ids = Items.Select(s => s.Id).ToArray();
+        var key = ScrollSpy && Visible && ids.Length > 0
+            ? $"{ScrollSpyOffset}|{string.Join('|', ids)}"
             : null;
 
         if (key == _observedKey)
@@ -156,7 +204,7 @@ public partial class VetoHandbookToc : VetoComponentBase, IAsyncDisposable
             else
             {
                 _self ??= DotNetObjectReference.Create(this);
-                await _module.InvokeVoidAsync("observe", RootElement, _self, Sections.Select(s => s.Id).ToArray(), ScrollSpyOffset);
+                await _module.InvokeVoidAsync("observe", RootElement, _self, ids, ScrollSpyOffset);
             }
         }
         catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
@@ -170,6 +218,11 @@ public partial class VetoHandbookToc : VetoComponentBase, IAsyncDisposable
     public async ValueTask DisposeAsync ()
     {
         Nav.LocationChanged -= OnLocationChanged;
+
+        if (_subscribed is not null)
+        {
+            _subscribed.SectionsChanged -= OnSectionsChanged;
+        }
 
         if (_module is not null)
         {

@@ -25,4 +25,10 @@ public sealed record VetoHandbookSection
 
     /// <summary>The section's body as markup - code blocks, lists, components.</summary>
     public RenderFragment? Content { get; init; }
+
+    /// <summary>A shorter label for the contents rail. Defaults to <see cref="Title"/>.</summary>
+    public string? TocTitle { get; init; }
+
+    /// <summary>Keeps the section on the page but out of the contents rail.</summary>
+    public bool HideFromToc { get; init; }
 }

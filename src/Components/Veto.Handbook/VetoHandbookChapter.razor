@@ -1,0 +1,13 @@
+@namespace Veto.Components.Handbook
+@inject NavigationManager Nav
+
+<section class="veto-handbook-page__section @(Page!.IsHighlighted(Id) ? "veto-handbook-page__section--highlighted" : null)"
+         id="@Id"
+         data-testid="@Page.SectionTestId(Id)">
+    <h2 class="veto-handbook-page__heading">
+        <a class="veto-handbook-page__anchor" href="@VetoHandbookNavigation.AnchorHref(Nav, Id)" aria-label="@($"Link to {Title}")">#</a>
+        @Title
+    </h2>
+
+    @ChildContent
+</section>

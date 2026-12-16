@@ -38,16 +38,16 @@ internal sealed class VetoNavTracker : IAsyncDisposable
     }
 
     /// <summary>The entry points at the page being shown.</summary>
-    public bool IsPage ( VetoNavEntry entry ) =>
+    private bool IsPage ( VetoNavEntry entry ) =>
         VetoRouteMatch.IsActive(_path, entry.Href, entry.MatchExact);
 
     /// <summary>The entry points at the section of this page being read.</summary>
-    public bool IsSection ( VetoNavEntry entry ) =>
+    private bool IsSection ( VetoNavEntry entry ) =>
         VetoRouteMatch.SectionOn(_path, entry.Href) is { } section
             && string.Equals(section, CurrentSection, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Either of the above.</summary>
-    public bool IsCurrent ( VetoNavEntry entry ) => IsPage(entry) || IsSection(entry);
+    /// <summary>The entry is the page being shown or the section being read.</summary>
+    public bool IsCurrent ( VetoNavEntry entry ) => AriaCurrent(entry) is not null;
 
     /// <summary><c>page</c> for the current page, <c>true</c> for the current section.</summary>
     public string? AriaCurrent ( VetoNavEntry entry )
@@ -81,6 +81,7 @@ internal sealed class VetoNavTracker : IAsyncDisposable
             .ToArray();
 
         var behavior = scroll.ToString().ToLowerInvariant();
+        duration = Math.Max(0, duration);
         var key = ids.Length == 0 ? null : $"{offset}|{behavior}|{duration}|{string.Join('|', ids)}";
 
         if (key == _key)

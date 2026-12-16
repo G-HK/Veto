@@ -26,7 +26,7 @@
     display: block;
     padding: var(--veto-space-1) var(--veto-space-3);
     line-height: 1.5;
-    color: var(--veto-color-text-muted);
+    color: var(--veto-handbook-toc-color, var(--veto-color-text-muted));
     text-decoration: none;
     border-left: 2px solid var(--veto-border-color, var(--veto-color-border));
     transition: color var(--veto-transition), border-color var(--veto-transition);
@@ -42,8 +42,9 @@
     box-shadow: var(--veto-focus-ring);
 }
 
+/* The indicator follows the current colour unless set on its own. */
 .veto-handbook-toc__link--current {
-    color: var(--veto-color-primary);
+    color: var(--veto-handbook-toc-current-color, var(--veto-color-primary));
     font-weight: 600;
-    border-left-color: var(--veto-color-primary);
+    border-left-color: var(--veto-handbook-toc-indicator-color, var(--veto-handbook-toc-current-color, var(--veto-color-primary)));
 }

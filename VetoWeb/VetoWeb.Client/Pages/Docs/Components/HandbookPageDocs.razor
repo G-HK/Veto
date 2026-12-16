@@ -6,11 +6,11 @@
 
 <DocsPage Eyebrow="Components"
           Title="Handbook page"
-          Lead="A documentation article and its contents rail, built from one list of sections so the two can never disagree about what is on the page.">
+          Lead="A documentation article and its contents rail, fed from the same sections so the two can never disagree about what is on the page.">
 
     <DemoBlock TestId="demo-basic"
                Title="On its own"
-               Description="VetoHandbookPage renders an article and nothing else, so it drops into any layout. Sections come from a list rather than markup, which is what lets the contents rail be generated from the same source."
+               Description="VetoHandbookPage renders an article and nothing else, so it drops into any layout. Here the sections come from a list; further down they are declared in markup instead."
                Code="@BasicCode">
         <VetoHandbookPage TestId="basic"
                           Eyebrow="Guides"
@@ -72,6 +72,63 @@
         </VetoStack>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-chapters"
+               Title="Sections in markup"
+               Description="Declare sections as VetoHandbookChapter children instead of a list. They can use the page's own fields and handlers, sit in a loop or behind an if, or come from another component. The page publishes them on the shared VetoHandbookState, so a VetoHandbookToc without Sections lists them in page order. TocTitle gives the rail a shorter label; HideFromToc keeps a section out of it."
+               Code="@ChapterCode">
+        <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.ExtraLarge" Align="VetoAlign.Start" Wrap="true">
+            <VetoHandbookToc State="_chapterState" TestId="ch-rail" />
+            <VetoHandbookPage TestId="ch-page" Title="Tools" State="_chapterState" Class="docs-demo__narrow">
+                <VetoHandbookChapter Id="ch-overview" Title="Overview">
+                    <p class="docs-prose">Every tool on one page. The button below is the page's own handler, used inside a chapter.</p>
+                    <button class="chip chip--start @(_advanced ? "chip--on" : null)" type="button"
+                            data-testid="opt-advanced" @onclick="() => _advanced = !_advanced">
+                        Advanced chapter @(_advanced ? "shown" : "hidden")
+                    </button>
+                </VetoHandbookChapter>
+
+                @if (_advanced)
+                {
+                    <VetoHandbookChapter Id="ch-advanced" Title="Advanced options" TocTitle="Advanced">
+                        <p class="docs-prose">Added by an @@if, and listed in the rail where it sits on the page.</p>
+                    </VetoHandbookChapter>
+                }
+
+                <HandbookFaqChapters />
+
+                @foreach (var tool in _tools)
+                {
+                    <VetoHandbookChapter Id="@($"ch-{tool.ToLowerInvariant()}")" Title="@tool">
+                        <p class="docs-prose">One chapter per tool, from a loop.</p>
+                    </VetoHandbookChapter>
+                }
+
+                <VetoHandbookChapter Id="ch-notes" Title="Release notes" HideFromToc="true">
+                    <p class="docs-prose">On the page, but not in the rail.</p>
+                </VetoHandbookChapter>
+            </VetoHandbookPage>
+        </VetoStack>
+    </DemoBlock>
+
+    <DemoBlock TestId="demo-toc-custom"
+               Title="Customising the rail"
+               Description="TitleContent replaces the heading and ItemTemplate each entry. The rail keeps the link around the template - the href, aria-current, the click and the scroll-spy - so a custom entry cannot break navigation. Three variables recolour it: --veto-handbook-toc-color, --veto-handbook-toc-current-color and --veto-handbook-toc-indicator-color."
+               Code="@CustomCode">
+        <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.ExtraLarge" Align="VetoAlign.Start" Wrap="true">
+            <VetoHandbookToc Sections="Custom" ScrollSpy="true" TestId="custom-rail"
+                             Style="--veto-handbook-toc-color: #64748b; --veto-handbook-toc-current-color: #0d9488; --veto-handbook-toc-indicator-color: #f59e0b">
+                <TitleContent>
+                    <span class="toc-heading"><VetoIcon Icon="@VetoIcons.ListBullet" Size="VetoIconSize.Small" /> Contents</span>
+                </TitleContent>
+                <ItemTemplate Context="item">
+                    <span class="toc-number">@((item.Index + 1).ToString("00"))</span>
+                    @item.Title
+                </ItemTemplate>
+            </VetoHandbookToc>
+            <VetoHandbookPage TestId="custom-page" Title="A customised rail" Sections="Custom" Class="docs-demo__narrow" />
+        </VetoStack>
+    </DemoBlock>
+
     <VetoStack Gap="VetoSpacing.Medium">
         <h2 class="docs-heading">Why the anchors are path-qualified</h2>
         <p class="docs-prose">
@@ -89,12 +146,16 @@
 
     <ParameterTable Title="VetoHandbookPage" TestId="parameters" Rows="PageRows" />
     <ParameterTable Title="VetoHandbookToc" TestId="toc-parameters" Rows="TocRows" />
+    <ParameterTable Title="VetoHandbookChapter" TestId="chapter-parameters" Rows="ChapterRows" />
     <ParameterTable Title="VetoHandbookSection" TestId="section-parameters" Rows="SectionRows" />
 
 </DocsPage>
 
 @code {
     private readonly VetoHandbookState _state = new();
+    private readonly VetoHandbookState _chapterState = new();
+    private readonly string[] _tools = ["Converters", "Formatters"];
+    private bool _advanced;
     private bool _highlight = true;
     private bool _persist;
     private int _duration = 5000;
@@ -138,6 +199,14 @@
         })
     ];
 
+    private static readonly IReadOnlyList<VetoHandbookSection> Custom =
+    [
+        new() { Id = "c-install", Title = "Install", Body = "Add the package to any Blazor project." },
+        new() { Id = "c-register", Title = "Register the services", TocTitle = "Services", Body = "Call AddVeto() in Program.cs. The rail calls this one Services, through TocTitle." },
+        new() { Id = "c-internal", Title = "Internal notes", HideFromToc = true, Body = "On the page, but HideFromToc leaves it out of the rail." },
+        new() { Id = "c-verify", Title = "Verify", Body = "Drop a component on a page and tab to it." }
+    ];
+
     private static readonly ParameterTable.Row[] PageRows =
     [
         new("Sections", "IReadOnlyList<VetoHandbookSection>", "[]", "The page's sections, in order."),
@@ -145,7 +214,8 @@
         new("Eyebrow", "string?", "null", "A short label above the title."),
         new("Lead", "string?", "null", "One sentence saying what the page covers."),
         new("Header", "RenderFragment?", "null", "Extra content in the header, below the lead."),
-        new("State", "VetoHandbookState?", "null", "Share one instance with the contents rail to enable the landing highlight."),
+        new("ChildContent", "RenderFragment?", "null", "VetoHandbookChapter sections, and any other content, after the Sections."),
+        new("State", "VetoHandbookState?", "null", "Share one instance with the contents rail for the landing highlight. The page publishes its sections on it."),
         new("HighlightOnNavigate", "bool", "true", "Highlights the section the reader jumps to."),
         new("HighlightDuration", "int", "5000", "How long the highlight lasts, in milliseconds."),
         new("HighlightPersists", "bool", "false", "Keeps the highlight until another section is chosen.")
@@ -153,8 +223,10 @@
 
     private static readonly ParameterTable.Row[] TocRows =
     [
-        new("Sections", "IReadOnlyList<VetoHandbookSection>", "[]", "The same list the page was given."),
+        new("Sections", "IReadOnlyList<VetoHandbookSection>?", "null", "The same list the page was given. Leave unset to list the sections the page publishes on State."),
         new("Title", "string?", "\"On this page\"", "The heading above the list. Null renders none."),
+        new("TitleContent", "RenderFragment?", "null", "Markup for the heading - an icon, a link. Replaces Title."),
+        new("ItemTemplate", "RenderFragment<VetoHandbookTocItem>?", "null", "What each entry shows. Gets Id, Title, Index and IsCurrent; the link around it stays the rail's."),
         new("Label", "string", "\"On this page\"", "The navigation landmark's accessible name."),
         new("State", "VetoHandbookState?", "null", "Share one instance with the page to enable the landing highlight."),
         new("ScrollSpy", "bool", "false", "Mark the section the reader has scrolled to as current, not only the one last clicked."),
@@ -166,7 +238,18 @@
         new("Id", "string", "required", "The anchor. Used as the element id and the link target, so keep it URL-safe."),
         new("Title", "string", "required", "The section heading."),
         new("Body", "string?", "null", "The body as plain text. Ignored when Content is set."),
-        new("Content", "RenderFragment?", "null", "The body as markup - code blocks, lists, components.")
+        new("Content", "RenderFragment?", "null", "The body as markup - code blocks, lists, components."),
+        new("TocTitle", "string?", "null", "A shorter label for the contents rail."),
+        new("HideFromToc", "bool", "false", "Keeps the section on the page but out of the rail.")
+    ];
+
+    private static readonly ParameterTable.Row[] ChapterRows =
+    [
+        new("Id", "string", "required", "The anchor. Used as the element id and the link target, so keep it URL-safe."),
+        new("Title", "string", "required", "The section heading."),
+        new("TocTitle", "string?", "null", "A shorter label for the contents rail."),
+        new("HideFromToc", "bool", "false", "Keeps the section on the page but out of the rail."),
+        new("ChildContent", "RenderFragment?", "null", "The section's body. It can use the page's own members.")
     ];
 
     private const string BasicCode = """
@@ -214,6 +297,64 @@
                 new() { Id = "install", Title = "Install", Body = "Add the package to any Blazor project." },
                 new() { Id = "register", Title = "Register the services", Body = "Call AddVeto() in Program.cs." },
                 new() { Id = "verify", Title = "Verify", Body = "Drop a component on a page and tab to it." }
+            ];
+        }
+        """;
+
+    private const string ChapterCode = """
+        <VetoHandbookToc State="_state" />
+
+        <VetoHandbookPage Title="Tools" State="_state">
+            <VetoHandbookChapter Id="overview" Title="Overview">
+                <p>Every tool on one page.</p>
+                <button @onclick="() => _advanced = !_advanced">Advanced chapter</button>
+            </VetoHandbookChapter>
+
+            @if (_advanced)
+            {
+                <VetoHandbookChapter Id="advanced" Title="Advanced options" TocTitle="Advanced">…</VetoHandbookChapter>
+            }
+
+            @* FaqChapters.razor renders two more VetoHandbookChapters. *@
+            <FaqChapters />
+
+            @foreach (var tool in _tools)
+            {
+                <VetoHandbookChapter Id="@tool.ToLowerInvariant()" Title="@tool">…</VetoHandbookChapter>
+            }
+
+            <VetoHandbookChapter Id="notes" Title="Release notes" HideFromToc="true">…</VetoHandbookChapter>
+        </VetoHandbookPage>
+
+        @code {
+            // One instance, shared by the rail and the page: the page publishes its chapters on it.
+            private readonly VetoHandbookState _state = new();
+            private readonly string[] _tools = ["Converters", "Formatters"];
+            private bool _advanced;
+        }
+        """;
+
+    private const string CustomCode = """
+        <VetoHandbookToc Sections="Sections"
+                         ScrollSpy="true"
+                         Style="--veto-handbook-toc-color: #64748b; --veto-handbook-toc-current-color: #0d9488; --veto-handbook-toc-indicator-color: #f59e0b">
+            <TitleContent>
+                <VetoIcon Icon="@VetoIcons.ListBullet" Size="VetoIconSize.Small" /> Contents
+            </TitleContent>
+            <ItemTemplate Context="item">
+                <span>@((item.Index + 1).ToString("00"))</span> @item.Title
+            </ItemTemplate>
+        </VetoHandbookToc>
+
+        <VetoHandbookPage Title="A customised rail" Sections="Sections" />
+
+        @code {
+            private static readonly IReadOnlyList<VetoHandbookSection> Sections =
+            [
+                new() { Id = "install", Title = "Install", Body = "…" },
+                new() { Id = "register", Title = "Register the services", TocTitle = "Services", Body = "…" },
+                new() { Id = "internal", Title = "Internal notes", HideFromToc = true, Body = "…" },
+                new() { Id = "verify", Title = "Verify", Body = "…" }
             ];
         }
         """;

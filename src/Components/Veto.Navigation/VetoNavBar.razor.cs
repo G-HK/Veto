@@ -170,17 +170,19 @@ public partial class VetoNavBar : VetoComponentBase, IAsyncDisposable
 
     /// <inheritdoc />
     protected override Task OnAfterRenderAsync ( bool firstRender ) =>
-        _tracker.WatchAsync(RootElement, Visible ? Items : [], ScrollSpyOffset, ScrollBehavior, Math.Max(0, ScrollDuration));
+        _tracker.WatchAsync(RootElement, Visible ? Items : [], ScrollSpyOffset, ScrollBehavior, ScrollDuration);
+
+    // The fold at the breakpoint, from Core's display utilities: CSS only, right on the first paint.
+    private string? ListClass =>
+        CollapseBelow == VetoBreakpoint.ExtraSmall ? null : $"veto-hide-below-{CollapseBelow.ToModifier()}";
+
+    private string MenuClass =>
+        CollapseBelow == VetoBreakpoint.ExtraSmall ? "veto-hide" : $"veto-hide-from-{CollapseBelow.ToModifier()}";
 
     /// <inheritdoc />
     protected override CssBuilder StartCssClass () =>
         base.StartCssClass()
-            .AddClass(Modifier($"collapse-{CollapseBelow.ToModifier()}"), CollapseBelow != VetoBreakpoint.ExtraSmall)
-            .AddClass(Modifier(Variant switch
-            {
-                VetoVariant.Underlined or VetoVariant.Filled or VetoVariant.Soft or VetoVariant.Outlined => Variant.ToModifier(),
-                _ => "text"
-            }))
+            .AddClass(Modifier(Variant.ToModifier()))
             .AddClass(Modifier(Color.ToModifier()))
             .AddClass(Modifier(Size.ToModifier()));
 
@@ -188,7 +190,7 @@ public partial class VetoNavBar : VetoComponentBase, IAsyncDisposable
     protected override StyleBuilder StartStyle () =>
         base.StartStyle()
             .AddStyle("--veto-underline-color", VetoEffects.SafeColor(UnderlineColor))
-            .AddStyle("--veto-nav-bar-gap", VetoEffects.SafeColor(Gap), Gap is not null)
+            .AddStyle("--veto-nav-bar-gap", VetoEffects.SafeColor(Gap))
             .AddLook("--veto-nav-bar", MarkColor, TextColor, BorderColor, BorderWidth, BorderStyle == VetoBorderStyle.Solid ? null : BorderStyle, Radius);
 
     /// <summary>
@@ -207,12 +209,10 @@ public partial class VetoNavBar : VetoComponentBase, IAsyncDisposable
     private string? AriaCurrent ( VetoNavEntry entry ) => _tracker.AriaCurrent(entry);
 
     private string? EntryTestId ( VetoNavEntry entry ) =>
-        TestId is null ? null : $"{TestId}-{Slug(entry)}";
+        TestId is null ? null : $"{TestId}-{entry.Slug}";
 
     private string? MenuItemTestId ( VetoNavEntry entry ) =>
-        TestId is null ? null : $"{TestId}-menu-{Slug(entry)}";
-
-    private static string Slug ( VetoNavEntry entry ) => entry.Label.ToLowerInvariant().Replace(' ', '-');
+        TestId is null ? null : $"{TestId}-menu-{entry.Slug}";
 
     /// <inheritdoc />
     public ValueTask DisposeAsync () => _tracker.DisposeAsync();

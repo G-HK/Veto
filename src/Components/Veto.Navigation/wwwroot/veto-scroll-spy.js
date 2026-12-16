@@ -37,7 +37,7 @@ function scrollOver(target, duration) {
     const max = box ? box.scrollHeight - box.clientHeight : document.documentElement.scrollHeight - innerHeight;
     const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
     const from = now();
-    const to = Math.max(0, Math.min(max, from + target.getBoundingClientRect().top - scrollTop(target) - margin));
+    const to = Math.max(0, Math.min(max, from + target.getBoundingClientRect().top - (box?.getBoundingClientRect().top ?? 0) - margin));
     const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
     const start = performance.now();
     let frame = 0;
@@ -47,7 +47,7 @@ function scrollOver(target, duration) {
     const step = time => {
         const t = Math.min(1, (time - start) / duration);
         (box ?? window).scrollTo({ top: from + (to - from) * ease(t), behavior: 'instant' });
-        frame = t < 1 ? requestAnimationFrame(step) : 0;
+        frame = t < 1 ? requestAnimationFrame(step) : (stop(), 0);
     };
 
     frame = requestAnimationFrame(step);
@@ -110,6 +110,13 @@ export function observe(nav, dotnet, ids, offset, behavior = 'auto', duration = 
     };
 
     const onScroll = () => {
+        // The component's root has left the page - hidden, or gone before unobserve() could
+        // find it by its reference: stop, rather than keep reporting to it.
+        if (!nav.isConnected) {
+            unobserve(nav);
+            return;
+        }
+
         if (!frame) {
             frame = requestAnimationFrame(pick);
         }
@@ -177,3 +184,6 @@ export function unobserve(nav) {
         handles.delete(nav);
     }
 }
+
+/** The ids of the elements under root that match selector, in document order - how VetoHandbookPage sorts its rail. */
+export const idsInOrder = (root, selector) => Array.from(root.querySelectorAll(selector), element => element.id);

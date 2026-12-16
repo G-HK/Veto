@@ -23,7 +23,7 @@ public class VetoNavBarTests(BlazorAppFixture app) : VetoPageTest(app)
         // Above the sections, none is current - they used to all be, matched as "this page".
         foreach (var section in new[] { "services", "about", "contact" })
         {
-            await Expect(Component($"bar-{section}")).Not.ToHaveAttributeAsync("aria-current", new System.Text.RegularExpressions.Regex(".+"));
+            await Expect(Component($"bar-{section}")).Not.ToHaveAttributeAsync("aria-current", new Regex(".+"));
         }
 
         await Expect(Component("bar-overview")).ToHaveAttributeAsync("aria-current", "page");
@@ -48,9 +48,9 @@ public class VetoNavBarTests(BlazorAppFixture app) : VetoPageTest(app)
 
         await Component("bar-contact").ClickAsync();
 
-        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("#contact$"));
+        await Expect(Page).ToHaveURLAsync(new Regex("#contact$"));
         await Expect(Component("bar-contact")).ToHaveAttributeAsync("aria-current", "true");
-        await Expect(Component("bar-contact")).ToHaveClassAsync(new System.Text.RegularExpressions.Regex(@"\bveto-nav-bar__link--active\b"));
+        await Expect(Component("bar-contact")).ToHaveClassAsync(new Regex(@"\bveto-nav-bar__link--active\b"));
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public class VetoNavBarTests(BlazorAppFixture app) : VetoPageTest(app)
         await Component("bar-services").ClickAsync();
         top = await Component("section-services").EvaluateAsync<double>("el => el.getBoundingClientRect().top");
         Assert.True(top < 300, $"Expected an instant jump, but the section's top was at {top}px.");
-        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("#services$"));
+        await Expect(Page).ToHaveURLAsync(new Regex("#services$"));
     }
 
     [Fact]

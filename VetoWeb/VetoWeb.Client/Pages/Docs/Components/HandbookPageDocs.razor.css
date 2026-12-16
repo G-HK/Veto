@@ -44,3 +44,17 @@
     background-color: var(--veto-color-primary);
     border-color: var(--veto-color-primary);
 }
+
+.chip--start { align-self: flex-start; }
+
+.toc-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--veto-space-1);
+}
+
+.toc-number {
+    margin-right: var(--veto-space-1);
+    font-family: var(--veto-font-mono);
+    opacity: 0.7;
+}

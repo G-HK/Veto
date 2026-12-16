@@ -71,4 +71,7 @@ public sealed record VetoNavEntry
 
     /// <summary>True when this entry has children and therefore renders as a group.</summary>
     public bool IsGroup => Children.Count > 0;
+
+    /// <summary>The label as it appears in the components' test ids: lower case, dashes for spaces.</summary>
+    internal string Slug => Label.ToLowerInvariant().Replace(' ', '-');
 }

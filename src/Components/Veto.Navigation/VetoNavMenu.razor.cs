@@ -121,7 +121,7 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
 
     /// <inheritdoc />
     protected override Task OnAfterRenderAsync ( bool firstRender ) =>
-        _tracker.WatchAsync(RootElement, Visible ? Items : [], ScrollSpyOffset, ScrollBehavior, Math.Max(0, ScrollDuration));
+        _tracker.WatchAsync(RootElement, Visible ? Items : [], ScrollSpyOffset, ScrollBehavior, ScrollDuration);
 
     /// <inheritdoc />
     protected override CssBuilder StartCssClass () =>
@@ -179,8 +179,8 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
         }
     }
 
-    private string? EntryTestId ( VetoNavEntry entry )
-        => TestId is null ? null : $"{TestId}-{entry.Label.ToLowerInvariant().Replace(' ', '-')}";
+    private string? EntryTestId ( VetoNavEntry entry ) =>
+        TestId is null ? null : $"{TestId}-{entry.Slug}";
 
     /// <inheritdoc />
     public ValueTask DisposeAsync () => _tracker.DisposeAsync();
