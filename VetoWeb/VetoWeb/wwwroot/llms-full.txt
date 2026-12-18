@@ -3343,6 +3343,21 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 @code { IReadOnlyList<string> _chosen = []; }
 ```
 
+Options can also be written as `VetoSelectOption` children, in all three, after any `Items`: for a short fixed list, labels from the page's localizer or fields, or an option behind an `@if`, which still lands where it is written. Its type comes from `Value`. Child content draws that option's row, ahead of `ItemTemplate`; the field and chips show its `Text`.
+
+```razor
+<VetoSelect TValue="string" Label="Priority" @bind-Value="_priority">
+    <VetoSelectOption Value='"low"' Text="Low" />
+    <VetoSelectOption Value='"high"' Text="High">High <span class="badge">recommended</span></VetoSelectOption>
+    @if (_canEscalate)
+    {
+        <VetoSelectOption Value='"urgent"' Text="Urgent" Disabled="_frozen" />
+    }
+</VetoSelect>
+
+@code { string? _priority = "low"; bool _canEscalate = true, _frozen; }
+```
+
 All three follow the WAI-ARIA combobox pattern: Arrow Down, Enter or Space open the list; arrows, Home/End and Page Up/Down move the highlight (skipping disabled options); typing letters jumps to a match; Enter picks; Escape and Tab close. Focus stays on the field and the highlighted option is announced through `aria-activedescendant`.
 
 The list opens in the browser's top layer, so no ancestor with `overflow: hidden` or its own stacking context can clip or cover it. It does not yet flip above a field near the bottom of the screen.
@@ -3361,7 +3376,8 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IEnumerable<TItem>?` |  | The options. |
+| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption ` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption ` children: options written in markup, listed after `Items` in markup order. |
 | `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
 | `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
 | `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
@@ -3390,7 +3406,8 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IEnumerable<TItem>?` |  | The options. |
+| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption ` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption ` children: options written in markup, listed after `Items` in markup order. |
 | `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
 | `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
 | `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
@@ -3423,7 +3440,8 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IEnumerable<TItem>?` |  | The options. |
+| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption ` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption ` children: options written in markup, listed after `Items` in markup order. |
 | `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
 | `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
 | `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
@@ -3442,6 +3460,17 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | `ValueTemplate` | `RenderFragment<TItem>?` |  | Markup for the chosen option in the closed field, in place of its text. |
 | `ValueText` | `Func<TItem, string>?` |  | The chosen option's text in the field, when it should differ from its text in the list - say a car's engine and power after its name. Defaults to `ItemText`. |
 | `Color` | `VetoColor` | `VetoColor.Primary` | The accent of the open field and the highlighted option. |
+
+### VetoSelectOption<TItem>
+
+One option of a `VetoSelect `, `VetoMultiSelect` or `VetoKeyedSelect `, written in markup instead of `Items`: for a short fixed list, a label from the page's localizer or fields, an option behind an `@if`, or one option drawn its own way.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Value` | `TItem` | `default!` | **Required.** The option: what picking it gives the select. |
+| `Text` | `string?` |  | Shown in the list and the field, matched by search and type-ahead. Defaults to the select's `ItemText`, then `ToString()`. |
+| `Disabled` | `bool` |  | Shown, but cannot be picked or highlighted. |
+| `ChildContent` | `RenderFragment?` |  | This option's row in the list, ahead of the select's `ItemTemplate`. The field and chips still show `Text`. |
 
 ---
 

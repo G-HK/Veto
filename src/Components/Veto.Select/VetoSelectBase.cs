@@ -17,18 +17,26 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
 {
     private const int PageJump = 10;
 
+    private readonly VetoSelectOptions<TItem> _declared;
     private IJSObjectReference? _module;
     private bool _reveal;
     private bool _shown;
     private string _typeAhead = string.Empty;
     private DateTime _typeAheadAt;
 
+    /// <summary>Starts with no options written as children.</summary>
+    protected VetoSelectBase () => _declared = new(OnDeclaredChanged);
+
     [Inject]
     private IJSRuntime JS { get; set; } = default!;
 
-    /// <summary>The options.</summary>
+    /// <summary>The options. <see cref="VetoSelectOption{TItem}"/> children follow them.</summary>
     [Parameter]
     public IEnumerable<TItem>? Items { get; set; }
+
+    /// <summary><see cref="VetoSelectOption{TItem}"/> children: options written in markup, listed after <see cref="Items"/> in markup order.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>An option's text: shown in the list, matched by search and type-ahead. Defaults to <c>ToString()</c>.</summary>
     [Parameter]
@@ -135,11 +143,35 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
     /// <summary>Whether picking an option closes the list - true for a single choice.</summary>
     protected abstract bool CloseOnPick { get; }
 
-    /// <summary>The text of an option.</summary>
-    protected internal string TextOf ( TItem item ) => ItemText?.Invoke(item) ?? item?.ToString() ?? string.Empty;
+    /// <summary><see cref="Items"/>, then the <see cref="VetoSelectOption{TItem}"/> children.</summary>
+    protected IEnumerable<TItem> AllItems => _declared.IsEmpty ? Items ?? [] : (Items ?? []).Concat(_declared.Values);
 
-    /// <summary>Whether an option is disabled.</summary>
-    protected internal bool IsItemDisabled ( TItem item ) => ItemDisabled?.Invoke(item) ?? false;
+    /// <summary>The options written as children, cascaded to them.</summary>
+    private protected VetoSelectOptions<TItem> DeclaredOptions => _declared;
+
+    /// <summary>The id of the hidden element that holds the children's markers.</summary>
+    protected string DeclaredOptionsId => $"{ElementId}-options";
+
+    /// <summary>The text of an option: a child option's own <c>Text</c>, <see cref="ItemText"/>, or <c>ToString()</c>.</summary>
+    protected internal string TextOf ( TItem item )
+        => _declared.For(item)?.Text ?? ItemText?.Invoke(item) ?? item?.ToString() ?? string.Empty;
+
+    /// <summary>Whether an option is disabled, by its own <c>Disabled</c> or by <see cref="ItemDisabled"/>.</summary>
+    protected internal bool IsItemDisabled ( TItem item )
+        => _declared.For(item)?.Disabled == true || (ItemDisabled?.Invoke(item) ?? false);
+
+    /// <summary>Markup for an option's row: a child option's own content, then <see cref="ItemTemplate"/>. Null leaves its text.</summary>
+    protected RenderFragment<TItem>? RowTemplate => _declared.IsEmpty ? ItemTemplate : RowContent;
+
+    private RenderFragment RowContent ( TItem item )
+        => _declared.For(item)?.ChildContent ?? ItemTemplate?.Invoke(item) ?? (builder => builder.AddContent(0, TextOf(item)));
+
+    // A child option arrived, left or changed what it shows.
+    private void OnDeclaredChanged ()
+    {
+        RefreshOptions();
+        StateHasChanged();
+    }
 
     /// <inheritdoc />
     protected override void OnParametersSet ()
@@ -171,7 +203,7 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
 
     private void RefreshOptions ()
     {
-        var items = Items ?? [];
+        var items = AllItems;
         var query = Searchable ? Query : null;
 
         Options = string.IsNullOrEmpty(query)
@@ -460,6 +492,12 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync ( bool firstRender )
     {
+        if (_declared.TakeUnsorted() && await DeclaredOrderAsync() is { } ids && _declared.Sort(ids))
+        {
+            RefreshOptions();
+            StateHasChanged();
+        }
+
         var show = IsOpen && !_shown;
         _shown = IsOpen;
         var reveal = _reveal && ActiveId is not null;
@@ -473,7 +511,7 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
 
         try
         {
-            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Select/veto-select.js");
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
 
             // The list is a popover, hidden until shown: open scrolls the option only once it is visible.
             if (show)
@@ -491,9 +529,27 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
         }
     }
 
+    private const string ModulePath = "./_content/Veto.Select/veto-select.js";
+
+    // The children's markers in markup order, or null when the page cannot be asked.
+    private async Task<string[]?> DeclaredOrderAsync ()
+    {
+        try
+        {
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
+            return await _module.InvokeAsync<string[]>("idsInOrder", DeclaredOptionsId, $"[{VetoSelectOptions.MarkerAttribute}]");
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException or TaskCanceledException)
+        {
+            return null;
+        }
+    }
+
     /// <inheritdoc />
     public async ValueTask DisposeAsync ()
     {
+        _declared.Close();
+
         try
         {
             if (_module is not null)
