@@ -84,6 +84,48 @@
         </VetoStack>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-stops"
+               Title="Stops as children"
+               Description="VetoSliderStop writes the notches in markup: a stop can follow the page's state, sit behind an @@if, or carry markup of its own under the notch. Add Scale and snapping takes it in; move Team and its notch follows. Below, Marks and a stop mix on a range slider: MarkTemplate draws every label, the closing stop's own content wins over it, and Color tints a notch and its label - on a stop or on a VetoSliderMark."
+               Code="@StopsCode">
+        <VetoStack Gap="VetoSpacing.Large">
+            <VetoStack Gap="VetoSpacing.Small">
+                <VetoSlider TValue="int" TestId="plan" Label="Plan" Max="100" SnapToMarks="true" @bind-Value="_plan">
+                    <VetoSliderStop Value="0" Label="Free" />
+                    <VetoSliderStop Value="@(_teamEarly ? 40 : 50)" Label="Team" />
+                    @if (_scale)
+                    {
+                        <VetoSliderStop Value="75" Label="Scale" />
+                    }
+                    <VetoSliderStop Value="100" Color="var(--veto-color-success)">
+                        <strong data-testid="plan-best"><VetoIcon Icon="@VetoIcons.Star" /> Business</strong>
+                    </VetoSliderStop>
+                </VetoSlider>
+                <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Medium" Align="VetoAlign.Center">
+                    <VetoButton Size="VetoSize.Small" Variant="VetoVariant.Outlined" TestId="opt-scale" OnClick="() => _scale = !_scale">
+                        @(_scale ? "Remove Scale" : "Add Scale")
+                    </VetoButton>
+                    <VetoButton Size="VetoSize.Small" Variant="VetoVariant.Outlined" TestId="opt-move" OnClick="() => _teamEarly = !_teamEarly">
+                        Move Team to @(_teamEarly ? 50 : 40)
+                    </VetoButton>
+                    <span class="demo-value" data-testid="plan-output">@_plan</span>
+                </VetoStack>
+            </VetoStack>
+            <VetoStack Gap="VetoSpacing.Small">
+                <VetoSlider TValue="int" TestId="hours" Label="Opening hours" Range="true" Min="6" Max="22" SnapToMarks="true"
+                            Marks="HourMarks" @bind-Value="_opens" @bind-UpperValue="_closes">
+                    <MarkTemplate Context="mark">@(mark.Label):00</MarkTemplate>
+                    <ChildContent>
+                        <VetoSliderStop Value="22" Color="var(--veto-color-danger)">
+                            <strong data-testid="hours-close">Closing</strong>
+                        </VetoSliderStop>
+                    </ChildContent>
+                </VetoSlider>
+                <span class="demo-value" data-testid="hours-output">@_opens–@_closes</span>
+            </VetoStack>
+        </VetoStack>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-range"
                Title="Two thumbs, one span"
                Description="Set Range and the slider grows a second thumb: Value is the low end, UpperValue the high one, each with its own accessible name. The thumbs may meet but never pass each other."
@@ -184,6 +226,11 @@
     private decimal _budget = 1.2m;
     private int _quality = 50;
     private int _priority = 50;
+    private int _plan = 50;
+    private bool _scale;
+    private bool _teamEarly;
+    private int _opens = 9;
+    private int _closes = 18;
     private int _priceFrom = 200;
     private int _priceTo = 800;
     private int _monthly = 1500;
@@ -193,6 +240,15 @@
     private int _locked = 70;
     private readonly FormModel _form = new();
     private string? _submitted;
+
+    private static readonly VetoSliderMark[] HourMarks =
+    [
+        new(6, "6"),
+        new(9, "9"),
+        new(12, "12") { Color = "var(--veto-color-warning)" },
+        new(15, "15"),
+        new(18, "18")
+    ];
 
     private static readonly VetoSliderMark[] NamedMarks =
     [
@@ -216,7 +272,9 @@
         new("Range", "bool", "false", "Grow a second thumb and pick a span rather than a point."),
         new("Min / Max", "TValue", "0 / 100", "The ends of the scale."),
         new("Step", "TValue", "1", "The smallest change a drag or an arrow key can make."),
-        new("Marks", "IReadOnlyList<VetoSliderMark>?", "null", "The notches: a position and an optional label, numeric or not."),
+        new("Marks", "IReadOnlyList<VetoSliderMark>?", "null", "The notches: a position, an optional label, numeric or not, and an optional Color."),
+        new("ChildContent", "RenderFragment?", "null", "VetoSliderStop children: notches written in markup (Value, Label, Color, and markup under the notch), alongside Marks."),
+        new("MarkTemplate", "RenderFragment<VetoSliderMark>?", "null", "Markup under every notch in place of its Label. A stop's own content wins."),
         new("ShowMarks", "bool", "false", "Generate labelled notches when none are supplied."),
         new("MarkEvery", "double?", "null", "Spacing of generated marks. Defaults to Step."),
         new("ShowMarkLabels", "bool", "true", "Draw the notches' labels."),
@@ -265,6 +323,51 @@
                     MarkEvery="25"
                     ShowValue="true"
                     @bind-Value="_quality" />
+        """;
+
+    private const string StopsCode = """
+        <VetoSlider TValue="int" Label="Plan" Max="100" SnapToMarks="true" @bind-Value="_plan">
+            <VetoSliderStop Value="0" Label="Free" />
+            <VetoSliderStop Value="@(_teamEarly ? 40 : 50)" Label="Team" />
+            @if (_scale)
+            {
+                <VetoSliderStop Value="75" Label="Scale" />
+            }
+            <VetoSliderStop Value="100" Color="var(--veto-color-success)">
+                <strong><VetoIcon Icon="@VetoIcons.Star" /> Business</strong>
+            </VetoSliderStop>
+        </VetoSlider>
+
+        <VetoButton OnClick="() => _scale = !_scale">Add Scale</VetoButton>
+        <VetoButton OnClick="() => _teamEarly = !_teamEarly">Move Team</VetoButton>
+
+        @* Marks and a stop together, with a template for every label. *@
+        <VetoSlider TValue="int" Label="Opening hours" Range="true" Min="6" Max="22" SnapToMarks="true"
+                    Marks="HourMarks" @bind-Value="_opens" @bind-UpperValue="_closes">
+            <MarkTemplate Context="mark">@(mark.Label):00</MarkTemplate>
+            <ChildContent>
+                <VetoSliderStop Value="22" Color="var(--veto-color-danger)">
+                    <strong>Closing</strong>
+                </VetoSliderStop>
+            </ChildContent>
+        </VetoSlider>
+
+        @code {
+            private int _plan = 50;
+            private bool _scale;
+            private bool _teamEarly;
+            private int _opens = 9;
+            private int _closes = 18;
+
+            private static readonly VetoSliderMark[] HourMarks =
+            [
+                new(6, "6"),
+                new(9, "9"),
+                new(12, "12") { Color = "var(--veto-color-warning)" },
+                new(15, "15"),
+                new(18, "18")
+            ];
+        }
         """;
 
     private const string NamedMarksCode = """

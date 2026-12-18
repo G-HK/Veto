@@ -82,7 +82,7 @@
     width: var(--veto-slider-mark);
     height: var(--veto-slider-mark);
     transform: translate(-50%, -50%);
-    background-color: var(--veto-color-border-strong);
+    background-color: var(--veto-slider-mark-color, var(--veto-color-border-strong));
     border-radius: var(--veto-radius-full);
 }
 
@@ -102,11 +102,11 @@
     transform: translateX(-50%);
     white-space: nowrap;
     font-size: var(--veto-font-size-sm);
-    color: var(--veto-color-text-muted);
+    color: var(--veto-slider-mark-color, var(--veto-color-text-muted));
 }
 
 .veto-slider__mark-label[data-active="true"] {
-    color: var(--veto-color-text);
+    color: var(--veto-slider-mark-color, var(--veto-color-text));
 }
 
 /* The native inputs */
