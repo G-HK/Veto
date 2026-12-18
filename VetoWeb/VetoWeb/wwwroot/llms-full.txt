@@ -3484,6 +3484,20 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
             @bind-Value="_volume" />
 ```
 
+Notches come from `Marks`, from `ShowMarks` / `MarkEvery`, or from `VetoSliderStop` children, which can follow the page's state, sit behind an `@if`, or carry markup of their own under the notch. `Color` tints a notch and its label, on a stop or a `VetoSliderMark`; `MarkTemplate` draws every label, and a stop's own content wins over it. `--veto-slider-mark-color` sets the colour for all of them.
+
+```razor
+<VetoSlider TValue="int" Label="Plan" SnapToMarks="true" @bind-Value="_plan">
+    <VetoSliderStop Value="0" Label="Free" />
+    <VetoSliderStop Value="@_teamAt" Label="Team" />
+    <VetoSliderStop Value="100" Color="var(--veto-color-success)">
+        <strong>★ Business</strong>
+    </VetoSliderStop>
+</VetoSlider>
+
+@code { int _plan = 50; double _teamAt = 50; }
+```
+
 ## Documentation
 
 Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/slider`. Source and issues: https://github.com/G-HK/Veto
@@ -3504,7 +3518,9 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | `Range` | `bool` |  | When true the slider has two thumbs and picks a span: `Value` is the low end and `UpperValue` the high end. |
 | `UpperValue` | `TValue` | `TValue.CreateSaturating(100)` | The high end of the selected span. Use `@bind-UpperValue`. Ignored unless `Range` is set. |
 | `UpperValueChanged` | `EventCallback<TValue>` |  | Raised when the high end changes, so `@bind-UpperValue` works. |
-| `Marks` | `IReadOnlyList<VetoSliderMark>?` |  | The notches on the rail. Each carries a position on the slider's own scale and, optionally, a label - a number for a plain scale, a word where the number means nothing to the reader. Supplying this overrides `ShowMarks`. |
+| `Marks` | `IReadOnlyList<VetoSliderMark>?` |  | The notches on the rail. Each carries a position on the slider's own scale and, optionally, a label - a number for a plain scale, a word where the number means nothing to the reader. Supplying this, or `VetoSliderStop` children, overrides `ShowMarks`. |
+| `ChildContent` | `RenderFragment?` |  | `VetoSliderStop` children: notches written in markup, alongside `Marks`. |
+| `MarkTemplate` | `RenderFragment<VetoSliderMark>?` |  | Markup under every notch, in place of its `Label`. A `VetoSliderStop`'s own child content still wins for that stop. |
 | `ShowMarks` | `bool` |  | When true and no `Marks` are supplied, lays out a labelled notch every `MarkEvery` - or every `Step` when that is not set. |
 | `MarkEvery` | `double?` |  | The spacing of generated marks. Defaults to `Step`. |
 | `ShowMarkLabels` | `bool` | `true` | When false the notches are drawn but their labels are not. |
@@ -3520,6 +3536,17 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | `Immediate` | `bool` | `true` | When true - the default - the bound value follows the thumb as it is dragged. Set it false to update only when the drag ends. |
 | `ThumbValue` | `VetoSliderThumbValue` | `VetoSliderThumbValue.Never` | A bubble over each thumb carrying its value, formatted like `ShowValue`. `Active` shows it while the thumb is hovered, focused or dragged; `Always` keeps it up. |
 | `OnValueChanged` | `EventCallback<TValue>` |  | Raised after the bound value changes, with the new value. |
+
+### VetoSliderStop
+
+One notch on a `VetoSlider`'s rail, written in markup instead of `Marks`: for a notch that moves with the page's state, one behind an `@if`, or one with markup of its own under it. It draws nothing itself; the slider treats it as a `VetoSliderMark`, so snapping and labels work as they do for `Marks`.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Value` | `double` |  | **Required.** The position on the slider's own scale. A stop outside `Min`-`Max` is not drawn. |
+| `Label` | `string?` |  | The text under the notch. Null, without child content, leaves a bare notch. |
+| `Color` | `string?` |  | The notch's and its label's colour, as any CSS colour. |
+| `ChildContent` | `RenderFragment?` |  | Markup under the notch in place of `Label`, ahead of the slider's `MarkTemplate`. |
 
 ---
 

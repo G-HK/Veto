@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Components;
+
 namespace Veto.Components.Slider;
 
 /// <summary>
@@ -14,10 +16,17 @@ namespace Veto.Components.Slider;
 /// </param>
 /// <example>
 /// <code>
-/// Marks="[new(0, "Low"), new(50, "Medium"), new(100, "High")]"
+/// Marks="[new(0, "Low"), new(50, "Medium"), new(100, "High") { Color = "var(--veto-color-success)" }]"
 /// </code>
 /// </example>
-public sealed record VetoSliderMark ( double Value, string? Label = null );
+public sealed record VetoSliderMark ( double Value, string? Label = null )
+{
+    /// <summary>The notch's and its label's colour, as any CSS colour. Null keeps <c>--veto-slider-mark-color</c>, or the default.</summary>
+    public string? Color { get; init; }
+
+    /// <summary>A <see cref="VetoSliderStop"/>'s own markup under the notch.</summary>
+    internal RenderFragment? Content { get; init; }
+}
 
 /// <summary>When a slider shows its value in a bubble over the thumb.</summary>
 public enum VetoSliderThumbValue
