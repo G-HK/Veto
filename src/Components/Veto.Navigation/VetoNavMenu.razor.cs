@@ -5,9 +5,10 @@ using Veto.Core;
 namespace Veto.Components.Navigation;
 
 /// <summary>
-/// A vertical navigation list, normally the contents of a <c>VetoDrawer</c>. Takes its
-/// entries as data rather than markup, so the same navigation can feed a drawer, a dock and a
-/// footer without being written out three times.
+/// A vertical navigation list, normally the contents of a <c>VetoDrawer</c>. Takes its entries
+/// as data, so the same navigation can feed a drawer, a dock and a footer without being written
+/// out three times - or as <see cref="VetoNavItem"/> and <see cref="VetoNavGroup"/> children,
+/// when they need the page's members, an <c>@if</c> or markup of their own.
 /// </summary>
 /// <remarks>
 /// Active entries are matched against the current URL and marked with <c>aria-current="page"</c>,
@@ -23,6 +24,7 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
     // the docs site has two called Feedback - opened and closed together.
     private readonly Dictionary<string, bool> _expanded = [];
     private VetoNavTracker _tracker = default!;
+    private VetoNavChildren _children = default!;
 
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
@@ -33,7 +35,7 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
     /// <inheritdoc />
     protected override string RootClass => "veto-nav-menu";
 
-    /// <summary>The entries to render.</summary>
+    /// <summary>The entries to render. <see cref="VetoNavItem"/> and <see cref="VetoNavGroup"/> children follow them.</summary>
     [Parameter]
     public IReadOnlyList<VetoNavEntry> Items { get; set; } = [];
 
@@ -46,7 +48,10 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
     [Parameter]
     public RenderFragment<VetoNavEntry>? ItemTemplate { get; set; }
 
-    /// <summary>Extra content rendered after the list.</summary>
+    /// <summary>
+    /// <see cref="VetoNavItem"/> and <see cref="VetoNavGroup"/> entries, drawn after
+    /// <see cref="Items"/> in markup order, and any other content, rendered after the list.
+    /// </summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -115,13 +120,26 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
             ? null
             : "veto-underline-host";
 
-    /// <inheritdoc />
-    protected override void OnInitialized () =>
-        _tracker = new VetoNavTracker(Navigation, JS, () => InvokeAsync(StateHasChanged));
+    /// <summary><see cref="Items"/>, then the child entries.</summary>
+    private IReadOnlyList<VetoNavEntry> Entries => _children.IsEmpty ? Items : [.. Items, .. _children.Entries()];
 
     /// <inheritdoc />
-    protected override Task OnAfterRenderAsync ( bool firstRender ) =>
-        _tracker.WatchAsync(RootElement, Visible ? Items : [], ScrollSpyOffset, ScrollBehavior, ScrollDuration);
+    protected override void OnInitialized ()
+    {
+        _tracker = new VetoNavTracker(Navigation, JS, () => InvokeAsync(StateHasChanged));
+        _children = new VetoNavChildren(StateHasChanged);
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync ( bool firstRender )
+    {
+        if (await _children.AfterRenderAsync(JS, RootElement))
+        {
+            StateHasChanged();
+        }
+
+        await _tracker.WatchAsync(RootElement, Visible ? Entries : [], ScrollSpyOffset, ScrollBehavior, ScrollDuration);
+    }
 
     /// <inheritdoc />
     protected override CssBuilder StartCssClass () =>
@@ -183,5 +201,9 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
         TestId is null ? null : $"{TestId}-{entry.Slug}";
 
     /// <inheritdoc />
-    public ValueTask DisposeAsync () => _tracker.DisposeAsync();
+    public ValueTask DisposeAsync ()
+    {
+        _children.Close();
+        return _tracker.DisposeAsync();
+    }
 }

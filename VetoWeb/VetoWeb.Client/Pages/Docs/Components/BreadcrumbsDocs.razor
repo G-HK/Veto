@@ -16,13 +16,22 @@
 
     <DemoBlock TestId="demo-children"
                Title="Written as children"
-               Description="The same trail as nested children instead of a list, for when a step needs markup of its own rather than a plain label. The children draw nothing themselves - the trail lays them out, so the separators and the current step stay consistent either way."
+               Description="The same trail as nested children instead of a list, for when a step needs markup of its own rather than a plain label. The children draw nothing themselves - the trail lays them out, so the separators and the current step stay consistent either way. A step behind an @@if keeps its place: show Components and it lands between Docs and Breadcrumbs, not at the end."
                Code="@ChildrenCode">
-        <VetoBreadcrumbs TestId="children">
-            <VetoBreadcrumb Href="/" Icon="@VetoIcons.Home">Home</VetoBreadcrumb>
-            <VetoBreadcrumb Href="/docs">Docs</VetoBreadcrumb>
-            <VetoBreadcrumb>Breadcrumbs <span class="demo-count">new</span></VetoBreadcrumb>
-        </VetoBreadcrumbs>
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Start">
+            <VetoButton Size="VetoSize.Small" Variant="VetoVariant.Outlined" TestId="opt-components" OnClick="() => _components = !_components">
+                @(_components ? "Hide Components" : "Show Components")
+            </VetoButton>
+            <VetoBreadcrumbs TestId="children">
+                <VetoBreadcrumb Href="/" Icon="@VetoIcons.Home">Home</VetoBreadcrumb>
+                <VetoBreadcrumb Href="/docs">Docs</VetoBreadcrumb>
+                @if (_components)
+                {
+                    <VetoBreadcrumb Href="/docs/components/button">Components</VetoBreadcrumb>
+                }
+                <VetoBreadcrumb>Breadcrumbs <span class="demo-count">new</span></VetoBreadcrumb>
+            </VetoBreadcrumbs>
+        </VetoStack>
     </DemoBlock>
 
     <DemoBlock TestId="demo-separators"
@@ -91,6 +100,7 @@
 
 @code {
     private string? _clicked;
+    private bool _components;
 
     private void OnStepClicked ( VetoBreadcrumbItem item ) => _clicked = $"Clicked: {item.Label}";
 
@@ -160,11 +170,22 @@
         """;
 
     private const string ChildrenCode = """
+        <VetoButton OnClick="() => _components = !_components">Show Components</VetoButton>
+
         <VetoBreadcrumbs>
             <VetoBreadcrumb Href="/" Icon="@VetoIcons.Home">Home</VetoBreadcrumb>
             <VetoBreadcrumb Href="/docs">Docs</VetoBreadcrumb>
+            @if (_components)
+            {
+                @* Lands between Docs and Breadcrumbs, where it is written. *@
+                <VetoBreadcrumb Href="/docs/components">Components</VetoBreadcrumb>
+            }
             <VetoBreadcrumb>Breadcrumbs <span class="badge">new</span></VetoBreadcrumb>
         </VetoBreadcrumbs>
+
+        @code {
+            private bool _components;
+        }
         """;
 
     private const string SeparatorsCode = 

@@ -12,13 +12,17 @@
          style="@CssStyle"
          data-testid="@TestId"
          aria-label="@Label">
+        @{ var entries = Entries; }
         <ul class="veto-nav-menu__list">
-            @for (var i = 0; i < Items.Count; i++)
+            @for (var i = 0; i < entries.Count; i++)
             {
-                @RenderEntry(Items[i], 0, i.ToString(System.Globalization.CultureInfo.InvariantCulture), Items)
+                @RenderEntry(entries[i], 0, i.ToString(System.Globalization.CultureInfo.InvariantCulture), entries)
             }
         </ul>
-        @ChildContent
+        @* Child entries register here and leave only a hidden marker; anything else shows after the list. *@
+        <CascadingValue Value="_children" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
     </nav>
 }
 
@@ -73,10 +77,14 @@
             }
         </li>;
 
-    // An entry's icon and label - or the ItemTemplate. Only a link carries the underline and the badge.
+    // An entry's own content, the ItemTemplate, or its icon and label. Only a link carries the underline and the badge.
     private RenderFragment RenderContents ( VetoNavEntry entry, bool link ) =>
         @<text>
-            @if (ItemTemplate is not null)
+            @if (entry.Content is not null)
+            {
+                @entry.Content
+            }
+            else if (ItemTemplate is not null)
             {
                 @ItemTemplate(entry)
             }
