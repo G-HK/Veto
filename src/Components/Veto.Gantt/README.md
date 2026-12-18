@@ -122,6 +122,30 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 }
 ```
 
+Rows can also be written as `VetoGanttTask` children, after any `Items`. Nesting is the hierarchy, so there are no ids repeated as `ParentId`. A task takes `VetoGanttItem`'s fields, and one behind an `@if` still lands where it is written. Each task is a component, so give a plan of several hundred rows as `Items`. `RowTemplate` and `BarTemplate` draw each row's label and the text on its bar; selection, dragging and the keyboard stay the chart's.
+
+```razor
+<VetoGantt View="VetoGanttView.Schedule" OnItemChanged="Save">
+    <BarTemplate Context="item">@item.Name @(item.Progress is { } done ? $"{done:P0}" : null)</BarTemplate>
+    <ChildContent>
+        <VetoGanttTask Id="platform" Name="Platform" Start="new(2026, 3, 2)" End="new(2026, 4, 10)">
+            <VetoGanttTask Id="design" Name="Design system" Start="new(2026, 3, 2)" End="new(2026, 3, 13)" Progress="1" />
+            <VetoGanttTask Id="shell" Name="App shell" Start="new(2026, 3, 9)" End="new(2026, 3, 24)" DependsOn='["design"]' />
+        </VetoGanttTask>
+        @if (_showLaunch)
+        {
+            <VetoGanttTask Id="ship" Name="Ship" Start="new(2026, 5, 1)" End="new(2026, 5, 1)" IsMilestone="true" />
+        }
+    </ChildContent>
+</VetoGantt>
+
+@code {
+    private bool _showLaunch = true;
+
+    private void Save ( VetoGanttChange change ) { /* store change.Start / change.End for change.Id */ }
+}
+```
+
 ## Documentation
 
 Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/gantt`. Source and issues: https://github.com/G-HK/Veto
