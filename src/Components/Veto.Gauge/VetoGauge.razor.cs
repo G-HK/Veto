@@ -97,9 +97,13 @@ public partial class VetoGauge : VetoComponentBase, IAsyncDisposable
     [Parameter]
     public bool RoundCaps { get; set; } = true;
 
-    /// <summary>Coloured stretches of the dial, such as a tachometer's red line.</summary>
+    /// <summary>Coloured stretches of the dial, such as a tachometer's red line. <see cref="VetoGaugeZone"/> children follow them.</summary>
     [Parameter]
     public IReadOnlyList<VetoGaugeBand>? Bands { get; set; }
+
+    /// <summary><see cref="VetoGaugeZone"/> children: bands written in markup, drawn after <see cref="Bands"/>, so over them.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// A goal or limit marked across the track - the target a sales dial is chasing, the
@@ -317,7 +321,32 @@ public partial class VetoGauge : VetoComponentBase, IAsyncDisposable
 
     private string Cap => RoundCaps ? "round" : "butt";
 
-    private IReadOnlyList<VetoGaugeBand> BandList => Bands ?? [];
+    private readonly List<VetoGaugeZone> _zones = [];
+
+    private IReadOnlyList<VetoGaugeBand> BandList => _zones.Count == 0 ? Bands ?? [] : [.. Bands ?? [], .. _zones.Select(z => z.Band)];
+
+    // A band's width and opacity go through custom properties, so a page can set the defaults
+    // for every band and one band can still override them for itself.
+    private string BandStyle ( VetoGaugeBand band )
+        => (band.Width is { } width ? $"--veto-gauge-band-width:{Css(width)};" : null)
+           + (band.Opacity is { } opacity ? $"--veto-gauge-band-opacity:{Css(opacity)};" : null)
+           + $"stroke-width:calc(var(--veto-gauge-band-width, 1) * {Css(Thickness)}px)";
+
+    internal void AddZone ( VetoGaugeZone zone )
+    {
+        _zones.Add(zone);
+        StateHasChanged();
+    }
+
+    internal void RemoveZone ( VetoGaugeZone zone )
+    {
+        if (_zones.Remove(zone))
+        {
+            StateHasChanged();
+        }
+    }
+
+    internal void ZoneChanged () => StateHasChanged();
 
     private VetoGaugeBand? CurrentBand =>
         BandList.FirstOrDefault(b => Reading >= Math.Min(b.From, b.To) && Reading <= Math.Max(b.From, b.To));
