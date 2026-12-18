@@ -450,6 +450,54 @@
         </VetoStack>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-children"
+               Title="Tasks as children"
+               Description="VetoGanttTask writes the rows in markup, and nesting is the hierarchy - no ids repeated as ParentId. Names can come from the page's localizer or fields, rows from a loop, and a row behind an @@if still lands where it is written: show Beta and it sits between Platform and Launch. Dragging a task reports the change, as it does for Items. RowTemplate and BarTemplate draw each row's label and the text on its bar. Every task is a component, so a plan of several hundred rows is better given as Items."
+               Code="@ChildrenCode">
+        <VetoStack Gap="VetoSpacing.Medium">
+            <VetoGantt TestId="kids" View="VetoGanttView.Schedule"
+                       TodayOverride="Today"
+                       Editable="true"
+                       Height="15rem"
+                       SidebarWidth="13rem"
+                       ScrollToTodayOnLoad="false"
+                       ShowCategoryFilter="false"
+                       ShowSearch="false"
+                       OnItemChanged="OnKidChanged">
+                <RowTemplate Context="item">
+                    @item.Name
+                    @if (item.IsMilestone)
+                    {
+                        <span class="gantt-demo__tag" data-testid="kids-tag-@item.Id">milestone</span>
+                    }
+                </RowTemplate>
+                <BarTemplate Context="item">
+                    @item.Name <span data-testid="kids-done-@item.Id">@(item.Progress is { } done ? $"{done:P0}" : null)</span>
+                </BarTemplate>
+                <ChildContent>
+                    <VetoGanttTask Id="platform" Name="Platform" Start="new(2026, 3, 2)" End="new(2026, 3, 27)" Category="Engineering">
+                        @foreach (var step in KidSteps)
+                        {
+                            <VetoGanttTask Id="@step.Id" Name="@step.Name" Start="step.Start" End="step.End" Progress="step.Progress" DependsOn="step.DependsOn" />
+                        }
+                    </VetoGanttTask>
+                    @if (_beta)
+                    {
+                        <VetoGanttTask Id="beta" Name="Beta" Start="new(2026, 3, 30)" End="new(2026, 4, 3)" DependsOn='["shell"]' />
+                    }
+                    <VetoGanttTask Id="launch" Name="Launch" Start="new(2026, 4, 6)" End="new(2026, 4, 6)" IsMilestone="true" DependsOn='["shell"]' />
+                </ChildContent>
+            </VetoGantt>
+
+            <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Medium" Align="VetoAlign.Center" Wrap="true">
+                <button class="chip @(_beta ? "chip--on" : null)" type="button" data-testid="opt-beta" @onclick="() => _beta = !_beta">
+                    Beta
+                </button>
+                <span class="demo-value" data-testid="kids-note">@(_kidChange ?? "Drag a task, or show Beta.")</span>
+            </VetoStack>
+        </VetoStack>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-loading"
                Title="Waiting for data"
                Description="Two different waits. Before anything has arrived, Loading draws a placeholder chart that holds the layout, so nothing jumps when the rows land. Once there are rows on screen, Refreshing veils them instead - replacing what someone is reading with grey boxes takes away what they had."
@@ -563,6 +611,20 @@
 
     private void OnChanged ( VetoGanttChange change )
         => _change = $"{change.Id}: {change.Edit} by {change.Days} days — now {change.Start:d MMM} to {change.End:d MMM}";
+
+    private bool _beta;
+    private string? _kidChange;
+
+    private void OnKidChanged ( VetoGanttChange change )
+        => _kidChange = $"{change.Id}: {change.Edit} by {change.Days} days";
+
+    private sealed record KidStep ( string Id, string Name, DateOnly Start, DateOnly End, double? Progress, IReadOnlyList<string> DependsOn );
+
+    private static readonly KidStep[] KidSteps =
+    [
+        new("design", "Design system", new(2026, 3, 2), new(2026, 3, 13), 1, []),
+        new("shell", "App shell", new(2026, 3, 9), new(2026, 3, 27), 0.4, ["design"]),
+    ];
 
     /// <summary>Stands in for a first fetch, where there is nothing on screen to keep.</summary>
     private async Task FirstLoadAsync ()
@@ -702,7 +764,10 @@
 
     private static readonly ParameterTable.Row[] Parameters =
     [
-        new("Items", "IReadOnlyList<VetoGanttItem>", "[]", "The rows to chart. Hierarchy comes from each item's ParentId."),
+        new("Items", "IReadOnlyList<VetoGanttItem>", "[]", "The rows to chart. Hierarchy comes from each item's ParentId. VetoGanttTask children follow them."),
+        new("ChildContent", "RenderFragment?", "null", "VetoGanttTask children: rows written in markup, nested for hierarchy, in markup order. They take VetoGanttItem's fields; ids are unique across both."),
+        new("RowTemplate", "RenderFragment<VetoGanttItem>?", "null", "Each row's label in the panel on the left. The indent, toggle and selection stay the chart's."),
+        new("BarTemplate", "RenderFragment<VetoGanttItem>?", "null", "The text on each bar. The bar, its drag handles and its progress fill stay the chart's."),
         new("Scale", "VetoGanttScale", "Day", "QuarterHour, Hour, Day, Week or Month - the schedule view's zoom. Supports @bind-Scale."),
         new("Search", "string?", "null", "Filters rows by name. Supports @bind-Search."),
         new("SelectedId", "string?", "null", "The selected row. Supports @bind-SelectedId."),
@@ -1513,6 +1578,64 @@
             private VetoGanttScale _scale = VetoGanttScale.Day;
 
             // Tasks: the list written out under "A schedule".
+        }
+        """;
+
+    private const string ChildrenCode = """
+        <VetoGantt View="VetoGanttView.Schedule"
+                   TodayOverride="Today"
+                   Editable="true"
+                   Height="15rem"
+                   SidebarWidth="13rem"
+                   ScrollToTodayOnLoad="false"
+                   ShowCategoryFilter="false"
+                   ShowSearch="false"
+                   OnItemChanged="OnChanged">
+            <RowTemplate Context="item">
+                @item.Name
+                @if (item.IsMilestone)
+                {
+                    <span class="tag">milestone</span>
+                }
+            </RowTemplate>
+            <BarTemplate Context="item">
+                @item.Name @(item.Progress is { } done ? $"{done:P0}" : null)
+            </BarTemplate>
+            <ChildContent>
+                @* Nesting is the hierarchy: these sit under Platform. *@
+                <VetoGanttTask Id="platform" Name="Platform" Start="new(2026, 3, 2)" End="new(2026, 3, 27)" Category="Engineering">
+                    @foreach (var step in Steps)
+                    {
+                        <VetoGanttTask Id="@step.Id" Name="@step.Name" Start="step.Start" End="step.End" Progress="step.Progress" DependsOn="step.DependsOn" />
+                    }
+                </VetoGanttTask>
+                @if (_beta)
+                {
+                    @* Lands between Platform and Launch, where it is written. *@
+                    <VetoGanttTask Id="beta" Name="Beta" Start="new(2026, 3, 30)" End="new(2026, 4, 3)" DependsOn='["shell"]' />
+                }
+                <VetoGanttTask Id="launch" Name="Launch" Start="new(2026, 4, 6)" End="new(2026, 4, 6)" IsMilestone="true" DependsOn='["shell"]' />
+            </ChildContent>
+        </VetoGantt>
+
+        <button type="button" @onclick="() => _beta = !_beta">Beta</button>
+        <span>@_note</span>
+
+        @code {
+            private static readonly DateOnly Today = new(2026, 3, 18);
+            private bool _beta;
+            private string? _note;
+
+            private sealed record Step ( string Id, string Name, DateOnly Start, DateOnly End, double? Progress, IReadOnlyList<string> DependsOn );
+
+            private static readonly Step[] Steps =
+            [
+                new("design", "Design system", new(2026, 3, 2), new(2026, 3, 13), 1, []),
+                new("shell", "App shell", new(2026, 3, 9), new(2026, 3, 27), 0.4, ["design"]),
+            ];
+
+            // The chart reports the edit; the app keeps its own state.
+            private void OnChanged ( VetoGanttChange change ) => _note = $"{change.Id}: {change.Edit} by {change.Days} days";
         }
         """;
 

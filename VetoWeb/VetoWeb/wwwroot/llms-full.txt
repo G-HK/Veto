@@ -961,6 +961,30 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 }
 ```
 
+Rows can also be written as `VetoGanttTask` children, after any `Items`. Nesting is the hierarchy, so there are no ids repeated as `ParentId`. A task takes `VetoGanttItem`'s fields, and one behind an `@if` still lands where it is written. Each task is a component, so give a plan of several hundred rows as `Items`. `RowTemplate` and `BarTemplate` draw each row's label and the text on its bar; selection, dragging and the keyboard stay the chart's.
+
+```razor
+<VetoGantt View="VetoGanttView.Schedule" OnItemChanged="Save">
+    <BarTemplate Context="item">@item.Name @(item.Progress is { } done ? $"{done:P0}" : null)</BarTemplate>
+    <ChildContent>
+        <VetoGanttTask Id="platform" Name="Platform" Start="new(2026, 3, 2)" End="new(2026, 4, 10)">
+            <VetoGanttTask Id="design" Name="Design system" Start="new(2026, 3, 2)" End="new(2026, 3, 13)" Progress="1" />
+            <VetoGanttTask Id="shell" Name="App shell" Start="new(2026, 3, 9)" End="new(2026, 3, 24)" DependsOn='["design"]' />
+        </VetoGanttTask>
+        @if (_showLaunch)
+        {
+            <VetoGanttTask Id="ship" Name="Ship" Start="new(2026, 5, 1)" End="new(2026, 5, 1)" IsMilestone="true" />
+        }
+    </ChildContent>
+</VetoGantt>
+
+@code {
+    private bool _showLaunch = true;
+
+    private void Save ( VetoGanttChange change ) { /* store change.Start / change.End for change.Id */ }
+}
+```
+
 ## Documentation
 
 Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/gantt`. Source and issues: https://github.com/G-HK/Veto
@@ -975,7 +999,10 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IReadOnlyList<VetoGanttItem>` | `[]` | The rows to chart. Hierarchy comes from each item's `ParentId`. |
+| `Items` | `IReadOnlyList<VetoGanttItem>` | `[]` | The rows to chart. Hierarchy comes from each item's `ParentId`. `VetoGanttTask` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoGanttTask` children: rows written in markup, nested for hierarchy, listed after `Items` in markup order. |
+| `RowTemplate` | `RenderFragment<VetoGanttItem>?` |  | Markup for each row's label in the panel on the left, in place of its name. The indent, the expand toggle and selection stay the chart's. |
+| `BarTemplate` | `RenderFragment<VetoGanttItem>?` |  | Markup for the text on each bar, in place of its name, when `ShowBarLabels` is on. The bar is a button, so keep it to text and icons; its drag handles and progress fill stay the chart's. |
 | `Scale` | `VetoGanttScale` | `VetoGanttScale.Day` | How much time one column covers. Supports `@bind-Scale`. |
 | `ScaleChanged` | `EventCallback<VetoGanttScale>` |  | Raised when the scale changes. |
 | `Search` | `string?` |  | The text filter applied to row names. Supports `@bind-Search`. |
@@ -1071,6 +1098,28 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `PersistKey` | `string?` |  | Remembers this reader's edits in their own browser, under this key. Null stores nothing. |
 | `PersistenceModuleUrl` | `string?` | `"https://cdn.jsdelivr.net/npm/@electric-sql/pglite/dist/index.js"` | Where PGlite is loaded from. Null skips it and stores edits in `localStorage` instead, which is also what happens if the module cannot be fetched. |
 | `ShowResetButton` | `bool` | `true` | Shows a control that clears everything stored about this reader for this chart. |
+
+### VetoGanttTask
+
+One row of a `VetoGantt`, written in markup instead of `Items`. Nesting is the hierarchy: a task's child tasks sit under it. For a plan that is a tree, labels from the page's localizer or fields, or a row behind an `@if`.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Id` | `string` | `default!` | **Required.** Identifies the row. Must be unique across the chart. |
+| `Name` | `string` | `default!` | **Required.** The row's name, shown in the panel on the left and on its bar. |
+| `Start` | `DateOnly` |  | **Required.** The day the work starts, inclusive. |
+| `End` | `DateOnly` |  | **Required.** The day the work ends, inclusive. Equal to `Start` for a single day. |
+| `StartTime` | `TimeOnly?` |  | The time of day the work starts on `Start`. Null starts it at the beginning of the day. |
+| `EndTime` | `TimeOnly?` |  | The time of day the work ends on `End`. Null runs it to the end of the day. |
+| `Progress` | `double?` |  | How far along the work is, from 0 to 1. Null hides the progress fill. |
+| `Color` | `string?` |  | The bar's colour, as any CSS colour. Falls back to the chart's default. |
+| `Category` | `string?` |  | A label used for grouping and filtering - a team, a status, a workstream. |
+| `IsMilestone` | `bool` |  | Renders the row as a single point in time rather than a bar. |
+| `Description` | `string?` |  | Extra detail shown in the row's tooltip. |
+| `DependsOn` | `IReadOnlyList<string>?` |  | The ids of rows - tasks or `Items` - that must finish before this one starts. |
+| `RowHeight` | `double?` |  | This row's height in pixels, overriding the chart's `RowHeight`. |
+| `ParentId` | `string?` |  | For a top-level task only: the id of an `Items` row to sit under. A nested task's parent is the task around it, so setting this there is an error. |
+| `ChildContent` | `RenderFragment?` |  | The tasks under this one. |
 
 ---
 

@@ -8,6 +8,8 @@
 @using Veto.Components.TextBox
 @inject IJSRuntime JS
 
+@{ RebuildIfTasksChanged(); }
+
 @if (Visible)
 {
     <div @ref="RootElement" @attributes="InnerAttributes" id="@ElementId" class="@CssClass"
@@ -222,7 +224,16 @@
                                 <span class="veto-gantt__twisty veto-gantt__twisty--empty"></span>
                             }
 
-                            <span class="veto-gantt__name" title="@row.Item.Name">@row.Item.Name</span>
+                            <span class="veto-gantt__name" title="@row.Item.Name">
+                                @if (RowTemplate is not null)
+                                {
+                                    @RowTemplate(row.Item)
+                                }
+                                else
+                                {
+                                    @row.Item.Name
+                                }
+                            </span>
 
                             @if (ShowDates)
                             {
@@ -369,6 +380,15 @@
                 @ItemContextMenu!(menuItem)
             </div>
         }
+
+        @* VetoGanttTask children register with the chart and leave only a marker each, kept here
+           so their markup order can be read. *@
+        @if (ChildContent is not null)
+        {
+            <div id="@TasksId" hidden>
+                <CascadingValue Value="_tasks" IsFixed="true">@ChildContent</CascadingValue>
+            </div>
+        }
     </div>
 }
 
@@ -416,7 +436,14 @@
                     @if (ShowBarLabels)
                     {
                         <span class="veto-gantt__bar-label">
-                            @item.Name
+                            @if (BarTemplate is not null)
+                            {
+                                @BarTemplate(item)
+                            }
+                            else
+                            {
+                                @item.Name
+                            }
                         </span>
                     }
                 </button>
