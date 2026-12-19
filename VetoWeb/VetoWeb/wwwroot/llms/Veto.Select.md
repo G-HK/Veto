@@ -89,8 +89,8 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption ` children follow them. |
-| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption ` children: options written in markup, listed after `Items` in markup order. |
+| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption<TItem>` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption<TItem>` children: options written in markup, listed after `Items` in markup order. |
 | `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
 | `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
 | `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
@@ -119,8 +119,8 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption ` children follow them. |
-| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption ` children: options written in markup, listed after `Items` in markup order. |
+| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption<TItem>` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption<TItem>` children: options written in markup, listed after `Items` in markup order. |
 | `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
 | `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
 | `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
@@ -153,8 +153,8 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption ` children follow them. |
-| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption ` children: options written in markup, listed after `Items` in markup order. |
+| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption<TItem>` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption<TItem>` children: options written in markup, listed after `Items` in markup order. |
 | `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
 | `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
 | `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
@@ -176,7 +176,7 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 ### VetoSelectOption<TItem>
 
-One option of a `VetoSelect `, `VetoMultiSelect` or `VetoKeyedSelect `, written in markup instead of `Items`: for a short fixed list, a label from the page's localizer or fields, an option behind an `@if`, or one option drawn its own way.
+One option of a `VetoSelect<TValue>`, `VetoMultiSelect` or `VetoKeyedSelect<TItem, TKey>`, written in markup instead of `Items`: for a short fixed list, a label from the page's localizer or fields, an option behind an `@if`, or one option drawn its own way.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |

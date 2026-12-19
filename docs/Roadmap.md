@@ -1,4 +1,4 @@
-# Veto component roadmap
+﻿# Veto component roadmap
 
 Every component Veto might want, with its current state. This is a discussion
 document - nothing here is committed to until we talk it through.
@@ -46,7 +46,7 @@ reserved for page frames.
 
 | Component | Status | Notes |
 |---|---|---|
-| `VetoStack` | **done** | Flex row/column, `Gap`, `Align`, `Justify`, `Wrap`. The workhorse - replaces most ad-hoc flex divs. Every library has this (MudStack, RadzenStack, Ant Space, MUI Stack). |
+| `VetoStack` | **done** | Flex row/column, `Gap`, `Align`, `Justify`, `Wrap`. The workhorse - replaces most ad-hoc flex divs. |
 | `VetoGrid` / `VetoGridItem` | **done** | CSS grid, responsive `Columns`, item `Span`. The 12-column row/col system every library ships. |
 | `VetoContainer` | **done** | Centered max-width page wrapper, size variants. |
 | `VetoCard` | **done** | Padded elevated surface. Two APIs that coexist: the original header/body/footer slots, and composed sections - `VetoCardHeader`, `VetoCardTitle`, `VetoCardDescription`, `VetoCardContent`, `VetoCardFooter`. When sections are used the automatic body wrapper collapses to `display: contents`, which is what lets the sections own their padding and an `<img>` reach the card's edges; the card clips to its own corners so a media image needs no rounding of its own. A KPI tile is a header with the description written before the title. 14 Playwright specs. |
@@ -60,8 +60,8 @@ reserved for page frames.
 
 ### 3.2 App shell pieces
 
-Composable frame, not a monolith - the same decomposition MudBlazor, Radzen and Ant
-all settled on, because a single `AppShell` component always needs escape hatches.
+Composable frame, not a monolith, because a single `AppShell` component always needs
+escape hatches.
 
 | Component | Status | Notes |
 |---|---|---|

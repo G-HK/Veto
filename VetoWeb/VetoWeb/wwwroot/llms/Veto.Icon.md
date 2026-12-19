@@ -31,11 +31,22 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 
 ```razor
 <VetoIcon Icon="@VetoIcons.Search" />
+
+<!-- Up to Giant (4rem) for detailed icons such as VetoIcons.StarOrbs.All -->
+<VetoIcon Icon="@VetoIcons.StarOrbs.All" Size="VetoIconSize.Giant" />
+
+<!-- Or any CSS length -->
+<VetoIcon Icon="@VetoIcons.StarOrbs.All" CustomSize="6rem" />
+
+<!-- A lighter, heavier or two-tone line -->
+<VetoIcon Icon="@VetoIcons.Heart" Variant="VetoIconVariant.Duotone" />
+
+<!-- Another drawing of the same icon, such as a solid twin for an "on" state -->
+<VetoIcon Icon="@VetoIcons.Alt.HeartFilled" />
+<VetoIcon Icon="@VetoIcons.Alt.ArrowRightCircle" />
 ```
 
-## Credits
-
-The industry, energy and work icons (`Factory`, `EvCharger`, `Wrench`, `HardHat`, `Network`, `ArrowRight` and the rest of that section) are from [Lucide](https://lucide.dev), ISC licence.
+`VetoIcons.Alt` holds other drawings of common icons. Each name starts with the icon it belongs to.
 
 ## Documentation
 
@@ -54,6 +65,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Icon` | `string?` |  | The icon's SVG inner markup, normally a constant from `VetoIcons`. Any SVG markup works as long as it draws with `currentColor`. |
 | `ChildContent` | `RenderFragment?` |  | SVG elements to render instead of `Icon`. |
 | `Size` | `VetoIconSize` | `VetoIconSize.Medium` | The rendered size. |
+| `CustomSize` | `string?` |  | Any CSS length - "5rem", "80px", "3em" - for an icon sized outside the `Size` steps. Set, it wins over `Size`; null, the default, leaves Size in charge. |
 | `Title` | `string?` |  | The icon's accessible name. Supply it only when the icon carries meaning no nearby text already conveys; leaving it null keeps the icon decorative and out of the accessibility tree. |
 | `StrokeWidth` | `double` | `2` | Stroke width, for matching the weight of surrounding text. |
 | `ViewBox` | `string` | `"0 0 24 24"` | The SVG viewBox. Only needs changing for icons not drawn on a 24x24 grid. |
@@ -61,3 +73,4 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Spin` | `bool` |  | Spins the icon continuously, for loading states. Ignored under reduced motion. |
 | `Color` | `VetoColor?` |  | A theme colour for the icon. Null - the default - inherits the colour of the text around it, which is what an icon beside a label wants. |
 | `Flip` | `VetoIconFlip` | `VetoIconFlip.None` | Mirrors the icon - one arrow drawn once serves as its own reflection. |
+| `Variant` | `VetoIconVariant` | `VetoIconVariant.Outline` | How the icon is drawn: Outline, Light, Bold or Duotone. Light and Bold scale `StrokeWidth`; Duotone adds a soft fill. Solid icons - the Filled constants and the brand marks - look the same in every variant. |

@@ -1,5 +1,5 @@
+﻿using Microsoft.AspNetCore.Components;
 using System.Globalization;
-using Microsoft.AspNetCore.Components;
 using Veto.Core;
 
 namespace Veto.Components.Icon;
@@ -44,6 +44,13 @@ public partial class VetoIcon : VetoComponentBase
     public VetoIconSize Size { get; set; } = VetoIconSize.Medium;
 
     /// <summary>
+    /// Any CSS length - "5rem", "80px", "3em" - for an icon sized outside the <see cref="Size"/>
+    /// steps. Set, it wins over <see cref="Size"/>; null, the default, leaves Size in charge.
+    /// </summary>
+    [Parameter]
+    public string? CustomSize { get; set; }
+
+    /// <summary>
     /// The icon's accessible name. Supply it only when the icon carries meaning no nearby text
     /// already conveys; leaving it null keeps the icon decorative and out of the accessibility tree.
     /// </summary>
@@ -77,17 +84,33 @@ public partial class VetoIcon : VetoComponentBase
     [Parameter]
     public VetoIconFlip Flip { get; set; } = VetoIconFlip.None;
 
+    /// <summary>
+    /// How the icon is drawn: Outline, Light, Bold or Duotone. Light and Bold scale
+    /// <see cref="StrokeWidth"/>; Duotone adds a soft fill. Solid icons - the Filled constants and
+    /// the brand marks - look the same in every variant.
+    /// </summary>
+    [Parameter]
+    public VetoIconVariant Variant { get; set; } = VetoIconVariant.Outline;
+
     private bool IsDecorative => string.IsNullOrWhiteSpace(Title);
+
+    private double EffectiveStrokeWidth => Variant switch
+    {
+        VetoIconVariant.Light => StrokeWidth * 0.625,
+        VetoIconVariant.Bold => StrokeWidth * 1.375,
+        _ => StrokeWidth
+    };
 
     // SVG wants "1.5". Written through the current culture a German or French browser got
     // "1,5", which is not a number, and the stroke fell back to its default width.
-    private string StrokeWidthAttribute => StrokeWidth.ToString(CultureInfo.InvariantCulture);
+    private string StrokeWidthAttribute => EffectiveStrokeWidth.ToString(CultureInfo.InvariantCulture);
 
     /// <inheritdoc />
     protected override CssBuilder StartCssClass ()
         => base.StartCssClass()
             .AddClass(Modifier(Size.ToString().ToLowerInvariant()))
             .AddClass(Modifier("spin"), Spin)
+            .AddClass(Modifier("duotone"), Variant == VetoIconVariant.Duotone)
             .AddClass(Modifier(Color?.ToModifier() ?? string.Empty), Color is not null)
             .AddClass(Modifier($"flip-{Flip.ToString().ToLowerInvariant()}"), Flip != VetoIconFlip.None);
 
@@ -95,7 +118,25 @@ public partial class VetoIcon : VetoComponentBase
     protected override StyleBuilder StartStyle ()
         => base.StartStyle()
             // Invariant: some cultures (sv-SE, nb-NO) write a negative number with U+2212, not "-".
-            .AddStyle("--veto-icon-rotation", string.Create(CultureInfo.InvariantCulture, $"{Rotation}deg"), Rotation != 0);
+            .AddStyle("--veto-icon-rotation", string.Create(CultureInfo.InvariantCulture, $"{Rotation}deg"), Rotation != 0)
+            .AddStyle("width", CustomSize ?? string.Empty, !string.IsNullOrWhiteSpace(CustomSize))
+            .AddStyle("height", CustomSize ?? string.Empty, !string.IsNullOrWhiteSpace(CustomSize));
+}
+
+/// <summary>How a <see cref="VetoIcon"/> is drawn.</summary>
+public enum VetoIconVariant
+{
+    /// <summary>The line drawing as designed.</summary>
+    Outline,
+
+    /// <summary>A thinner line - for large icons and airy layouts.</summary>
+    Light,
+
+    /// <summary>A heavier line - for small icons and bold type.</summary>
+    Bold,
+
+    /// <summary>The outline over a soft fill of the same colour.</summary>
+    Duotone
 }
 
 /// <summary>Which way a <see cref="VetoIcon"/> is mirrored.</summary>
@@ -130,5 +171,11 @@ public enum VetoIconSize
     ExtraLarge,
 
     /// <summary>Inherits the current font size, so the icon scales with its text.</summary>
-    Inherit
+    Inherit,
+
+    /// <summary>3rem - feature tiles and detailed icons.</summary>
+    Huge,
+
+    /// <summary>4rem - hero art and empty-state illustrations.</summary>
+    Giant
 }
