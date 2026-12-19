@@ -33,7 +33,7 @@
             @foreach (var band in BandList)
             {
                 <path class="veto-gauge__band" d="@BandPath(band)"
-                      fill="none" stroke="@band.Color" stroke-width="@Css(Thickness)"
+                      fill="none" stroke="@band.Color" stroke-width="@Css(Thickness)" style="@BandStyle(band)"
                       stroke-linecap="butt" />
             }
 
@@ -105,5 +105,8 @@
         {
             <p class="veto-gauge__error" role="alert" data-testid="@(TestId is null ? null : $"{TestId}-error")">@PollError</p>
         }
+
+        @* VetoGaugeZone children register with the gauge and draw nothing. *@
+        <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
     </div>
 }

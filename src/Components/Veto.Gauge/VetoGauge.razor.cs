@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -97,9 +98,13 @@ public partial class VetoGauge : VetoComponentBase, IAsyncDisposable
     [Parameter]
     public bool RoundCaps { get; set; } = true;
 
-    /// <summary>Coloured stretches of the dial, such as a tachometer's red line.</summary>
+    /// <summary>Coloured stretches of the dial, such as a tachometer's red line. <see cref="VetoGaugeZone"/> children follow them.</summary>
     [Parameter]
     public IReadOnlyList<VetoGaugeBand>? Bands { get; set; }
+
+    /// <summary><see cref="VetoGaugeZone"/> children: bands written in markup, drawn after <see cref="Bands"/>, so over them.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// A goal or limit marked across the track - the target a sales dial is chasing, the
@@ -317,7 +322,41 @@ public partial class VetoGauge : VetoComponentBase, IAsyncDisposable
 
     private string Cap => RoundCaps ? "round" : "butt";
 
-    private IReadOnlyList<VetoGaugeBand> BandList => Bands ?? [];
+    private readonly List<VetoGaugeZone> _zones = [];
+    private bool _rendered;
+    private bool _zonesUnsorted;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
+
+    private IReadOnlyList<VetoGaugeBand> BandList => _zones.Count == 0 ? Bands ?? [] : [.. Bands ?? [], .. _zones.Select(z => z.Band)];
+
+    // A band's width and opacity go through custom properties, so a page can set the defaults
+    // for every band and one band can still override them for itself.
+    private string BandStyle ( VetoGaugeBand band )
+        => (band.Width is { } width ? $"--veto-gauge-band-width:{Css(width)};" : null)
+           + (band.Opacity is { } opacity ? $"--veto-gauge-band-opacity:{Css(opacity)};" : null)
+           + $"stroke-width:calc(var(--veto-gauge-band-width, 1) * {Css(Thickness)}px)";
+
+    internal void AddZone ( VetoGaugeZone zone )
+    {
+        _zones.Add(zone);
+
+        // A zone that arrives after the first render may belong anywhere but the end, and order
+        // decides which of two overlapping bands paints on top and which one FollowBands picks.
+        _zonesUnsorted |= _rendered;
+        StateHasChanged();
+    }
+
+    internal void RemoveZone ( VetoGaugeZone zone )
+    {
+        if (_zones.Remove(zone))
+        {
+            StateHasChanged();
+        }
+    }
+
+    internal void ZoneChanged () => StateHasChanged();
 
     private VetoGaugeBand? CurrentBand =>
         BandList.FirstOrDefault(b => Reading >= Math.Min(b.From, b.To) && Reading <= Math.Max(b.From, b.To));
@@ -389,6 +428,37 @@ public partial class VetoGauge : VetoComponentBase, IAsyncDisposable
             .AddClass(Modifier("needle"), Needle)
             .AddClass(Modifier("polling"), IsPolling)
             .AddClass(Modifier("flicker"), IsFlickering);
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync ( bool firstRender )
+    {
+        _rendered = true;
+
+        if (!_zonesUnsorted)
+        {
+            return;
+        }
+
+        _zonesUnsorted = false;
+
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Gauge/veto-gauge.js");
+            var ids = await module.InvokeAsync<string[]>("idsInOrder", RootElement, $"[{VetoGaugeZone.MarkerAttribute}]");
+            var sorted = _zones.OrderBy(zone => Array.IndexOf(ids, zone.MarkerId) is var i and >= 0 ? i : int.MaxValue).ToList();
+
+            if (!sorted.SequenceEqual(_zones))
+            {
+                _zones.Clear();
+                _zones.AddRange(sorted);
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException or TaskCanceledException)
+        {
+            // Prerendering or a dead page: the zones keep the order they registered in.
+        }
+    }
 
     /// <summary>Stops polling.</summary>
     public ValueTask DisposeAsync ()

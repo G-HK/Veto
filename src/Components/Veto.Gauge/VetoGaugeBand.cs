@@ -17,4 +17,16 @@ namespace Veto.Components.Gauge;
 /// the theme instead of fighting it.
 /// </param>
 /// <param name="Label">Optional name for the band, used in the gauge's accessible description.</param>
-public sealed record VetoGaugeBand ( double From, double To, string Color, string? Label = null );
+/// <example>
+/// <code>
+/// new(7200, 8000, "var(--veto-color-danger)", "Red line") { Width = 0.4, Opacity = 0.9 }
+/// </code>
+/// </example>
+public sealed record VetoGaugeBand ( double From, double To, string Color, string? Label = null )
+{
+    /// <summary>The band's thickness as a share of the track, centred on it: <c>0.3</c> for a thin line. Null keeps <c>--veto-gauge-band-width</c>, or the full track.</summary>
+    public double? Width { get; init; }
+
+    /// <summary>How strongly the band is painted, from 0 to 1. Null keeps <c>--veto-gauge-band-opacity</c>, or 0.45.</summary>
+    public double? Opacity { get; init; }
+}
