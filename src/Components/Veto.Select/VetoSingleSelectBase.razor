@@ -108,7 +108,7 @@
                                  IsSelected="IsSelected"
                                  IsDisabled="IsItemDisabled"
                                  Text="TextOf"
-                                 Template="ItemTemplate"
+                                 Template="RowTemplate"
                                  OnPick="PickAsync"
                                  NoResultsText="@NoResultsText"
                                  MaxHeight="@MaxListHeight"
@@ -130,6 +130,15 @@
         @if (!string.IsNullOrEmpty(NameAttributeValue))
         {
             <input type="hidden" name="@NameAttributeValue" value="@CurrentValueAsString" />
+        }
+
+        @* VetoSelectOption children register with the select and leave only a marker each, kept
+           here so their markup order can be read. *@
+        @if (ChildContent is not null)
+        {
+            <span id="@DeclaredOptionsId" hidden>
+                <CascadingValue Value="DeclaredOptions" IsFixed="true">@ChildContent</CascadingValue>
+            </span>
         }
     </div>
 }
