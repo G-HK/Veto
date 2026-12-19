@@ -1,4 +1,4 @@
-﻿using Microsoft.Playwright;
+using Microsoft.Playwright;
 using Veto.Tests.E2E.Infrastructure;
 using Xunit;
 
