@@ -1,4 +1,4 @@
-using Microsoft.Playwright;
+﻿using Microsoft.Playwright;
 using Veto.Tests.E2E.Infrastructure;
 using Xunit;
 
@@ -144,12 +144,27 @@ public class VetoDrawerTests ( BlazorAppFixture app ) : VetoPageTest(app)
         await Toggle.ClickAsync();
         await Expect(Drawer).ToHaveAttributeAsync("data-open", "true");
 
-        // Focus moves into the drawer first, as it would for anyone who just opened it and is
-        // navigating its links.
-        await Drawer.FocusAsync();
-        await Drawer.PressAsync("Escape");
+        // No manual focus: opening has to move focus into the drawer itself, or Escape lands on
+        // the toggle and never reaches it - the 2.0.1 bug.
+        await Expect(Drawer).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Escape");
 
         await Expect(Drawer).ToHaveAttributeAsync("data-open", "false");
+        await Expect(Toggle).ToBeFocusedAsync();
+    }
+
+    [Fact]
+    public async Task Opening_at_desktop_width_leaves_focus_on_the_toggle ()
+    {
+        // Docked, the drawer covers nothing, so it has no reason to take focus.
+        await Page.SetViewportSizeAsync(1440, 900);
+        await GotoComponentAsync(Route);
+
+        await Toggle.ClickAsync();
+        await Toggle.ClickAsync();
+        await Expect(Drawer).ToHaveAttributeAsync("data-open", "true");
+
+        await Expect(Toggle).ToBeFocusedAsync();
     }
 
     [Fact]
