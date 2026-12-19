@@ -190,6 +190,10 @@ public static class VetoIcons
     public const string Csv = "<path d=\"M6 3h8l4 4v14H6Z\" /><path d=\"M14 3v4h4\" />" +
         "<path d=\"M8.5 13h7M8.5 17h7M12 13v4\" />";
 
+    /// <summary>Document with an up arrow in it - upload a file.</summary>
+    public const string FileUp = "<path d=\"M6 3h8l4 4v14H6Z\" /><path d=\"M14 3v4h4\" />" +
+        "<path d=\"M12 18v-6\" /><path d=\"m9 15 3-3 3 3\" />";
+
     /// <summary>Document with braces in it - JSON.</summary>
     public const string Json = "<path d=\"M6 3h8l4 4v14H6Z\" /><path d=\"M14 3v4h4\" />" +
         "<path d=\"M10.5 12c-1 0-1 1.5-1 2.5s0 2.5-1 2.5\" /><path d=\"M13.5 12c1 0 1 1.5 1 2.5s0 2.5 1 2.5\" />";
@@ -419,6 +423,9 @@ public static class VetoIcons
 
     /// <summary>Shield.</summary>
     public const string Shield = "<path d=\"M12 3l8 3v6c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V6l8-3Z\" />";
+
+    /// <summary>Shield with a tick - protected, verified, insured.</summary>
+    public const string ShieldCheck = "<path d=\"M12 3l8 3v6c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V6l8-3Z\" /><path d=\"m9 12 2 2 4-4\" />";
 
     /// <summary>Open eye - visible.</summary>
     public const string Eye = "<path d=\"M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />";
