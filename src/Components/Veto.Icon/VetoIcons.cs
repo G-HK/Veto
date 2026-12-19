@@ -730,13 +730,14 @@ public static class VetoIcons
     public const string ZoomOut = "<circle cx=\"11\" cy=\"11\" r=\"7\" /><path d=\"m16 16 5 5\" /><path d=\"M8 11h6\" />";
 
     // ---------------------------------------------------------------- Industry, energy and work
-    // From Lucide (lucide-static 1.78.0, ISC licence, https://lucide.dev).
 
     /// <summary>Arrow pointing right - next, continue.</summary>
-    public const string ArrowRight = "<path d=\"M5 12h14\" /><path d=\"m12 5 7 7-7 7\" />";
+    public const string ArrowRight =
+        "<path d=\"M3.5 12h16\" /><path d=\"M13.5 5.5 20 12l-6.5 6.5\" />";
 
     /// <summary>Arrow pointing left - back.</summary>
-    public const string ArrowLeft = "<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />";
+    public const string ArrowLeft =
+        "<path d=\"M20.5 12h-16\" /><path d=\"M10.5 5.5 4 12l6.5 6.5\" />";
 
     /// <summary>Factory with chimneys - manufacturing, industry.</summary>
     public const string Factory =
@@ -763,12 +764,11 @@ public static class VetoIcons
 
     /// <summary>Pulled plug - power off, disconnected.</summary>
     public const string Unplug =
-        "<path d=\"m19 5 3-3\" />" +
-        "<path d=\"m2 22 3-3\" />" +
-        "<path d=\"M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z\" />" +
-        "<path d=\"M7.5 13.5 10 11\" />" +
-        "<path d=\"M10.5 16.5 13 14\" />" +
-        "<path d=\"m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z\" />";
+        "<g transform=\"translate(-1.8 1.8)\"><path d=\"m2.5 21.5 3.6-3.6\" /><path d=\"M6.1 12.4a3.9 3.9 0 0 0 0 " +
+        "5.5 3.9 3.9 0 0 0 5.5 0l1.6-1.6-5.5-5.5Z\" /></g><g transform=\"translate(1.8 -1.8)\"><path d=\"m21.5 2." +
+        "5-3.6 3.6\" /><path d=\"M17.9 11.6a3.9 3.9 0 0 0 0-5.5 3.9 3.9 0 0 0-5.5 0l-1.6 1.6 5.5 5.5Z\" /><path " +
+        "d=\"m11.1 9 2-2M15 12.9l2-2\" stroke-width=\"1.5\" /></g><path d=\"M7 8 5.5 6.5M16.5 17.5 18 19\" stroke-w" +
+        "idth=\"1.4\" />";
 
     /// <summary>Wrench - build, maintenance, tools.</summary>
     public const string Wrench =
@@ -852,18 +852,14 @@ public static class VetoIcons
 
     /// <summary>Ruler - measurement, architecture.</summary>
     public const string Ruler =
-        "<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\" />" +
-        "<path d=\"m14.5 12.5 2-2\" />" +
-        "<path d=\"m11.5 9.5 2-2\" />" +
-        "<path d=\"m8.5 6.5 2-2\" />" +
-        "<path d=\"m17.5 15.5 2-2\" />";
+        "<rect x=\"1.8\" y=\"8\" width=\"20.4\" height=\"8\" rx=\"1.5\" transform=\"rotate(-45 12 12)\" /><path d=\"m6.3 1" +
+        "3.5 1.8 1.8M8.5 11.3l1.2 1.2M10.7 9.1l1.8 1.8M12.9 6.9l1.2 1.2M15.1 4.7l1.8 1.8\" stroke-width=\"1.4\" " +
+        "/>";
 
     /// <summary>Magnifier with a cross - no results, not found.</summary>
     public const string SearchX =
-        "<path d=\"m13.5 8.5-5 5\" />" +
-        "<path d=\"m8.5 8.5 5 5\" />" +
-        "<circle cx=\"11\" cy=\"11\" r=\"8\" />" +
-        "<path d=\"m21 21-4.3-4.3\" />";
+        "<circle cx=\"10.5\" cy=\"10.5\" r=\"7.5\" /><path d=\"m16 16 5.5 5.5\" stroke-width=\"3\" /><path d=\"m8 8 5 5M" +
+        "13 8l-5 5\" />";
 
     /// <summary>Clock with a turning arrow - history, recent activity.</summary>
     public const string History =
@@ -2070,8 +2066,8 @@ public static class VetoIcons
     }
 
     /// <summary>
-    /// AI assistants and model makers, solid like the logos themselves (shapes from Simple Icons,
-    /// CC0). Like the brand marks above, these are their owners' trademarks.
+    /// AI assistants and model makers, solid like the logos themselves. Like the brand marks
+    /// above, these are their owners' trademarks.
     /// </summary>
     public static class AI
     {
