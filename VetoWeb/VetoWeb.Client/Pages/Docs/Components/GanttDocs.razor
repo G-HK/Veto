@@ -452,7 +452,7 @@
 
     <DemoBlock TestId="demo-children"
                Title="Tasks as children"
-               Description="VetoGanttTask writes the rows in markup, and nesting is the hierarchy - no ids repeated as ParentId. Names can come from the page's localizer or fields, rows from a loop, and a row behind an @@if still lands where it is written: show Beta and it sits between Platform and Launch. Dragging a task reports the change, as it does for Items. RowTemplate and BarTemplate draw each row's label and the text on its bar. Every task is a component, so a plan of several hundred rows is better given as Items."
+               Description="VetoGanttTask writes the rows in markup, and nesting is the hierarchy - no ids repeated as ParentId. Names can come from the page's localizer or fields, rows from a loop, and a row behind an @@if still lands where it is written: show Beta and it sits between Platform and Launch, and reversing the keyed steps reorders their rows. Dragging a task reports the change, as it does for Items. RowTemplate and BarTemplate draw each row's label and the text on its bar. Every task is a component, so a plan of several hundred rows is better given as Items."
                Code="@ChildrenCode">
         <VetoStack Gap="VetoSpacing.Medium">
             <VetoGantt TestId="kids" View="VetoGanttView.Schedule"
@@ -476,9 +476,9 @@
                 </BarTemplate>
                 <ChildContent>
                     <VetoGanttTask Id="platform" Name="Platform" Start="new(2026, 3, 2)" End="new(2026, 3, 27)" Category="Engineering">
-                        @foreach (var step in KidSteps)
+                        @foreach (var step in _reverse ? KidSteps.Reverse() : KidSteps)
                         {
-                            <VetoGanttTask Id="@step.Id" Name="@step.Name" Start="step.Start" End="step.End" Progress="step.Progress" DependsOn="step.DependsOn" />
+                            <VetoGanttTask @key="step.Id" Id="@step.Id" Name="@step.Name" Start="step.Start" End="step.End" Progress="step.Progress" DependsOn="step.DependsOn" />
                         }
                     </VetoGanttTask>
                     @if (_beta)
@@ -492,6 +492,9 @@
             <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Medium" Align="VetoAlign.Center" Wrap="true">
                 <button class="chip @(_beta ? "chip--on" : null)" type="button" data-testid="opt-beta" @onclick="() => _beta = !_beta">
                     Beta
+                </button>
+                <button class="chip @(_reverse ? "chip--on" : null)" type="button" data-testid="opt-reverse" @onclick="() => _reverse = !_reverse">
+                    Reverse steps
                 </button>
                 <span class="demo-value" data-testid="kids-note">@(_kidChange ?? "Drag a task, or show Beta.")</span>
             </VetoStack>
@@ -613,6 +616,7 @@
         => _change = $"{change.Id}: {change.Edit} by {change.Days} days — now {change.Start:d MMM} to {change.End:d MMM}";
 
     private bool _beta;
+    private bool _reverse;
     private string? _kidChange;
 
     private void OnKidChanged ( VetoGanttChange change )
@@ -1604,9 +1608,9 @@
             <ChildContent>
                 @* Nesting is the hierarchy: these sit under Platform. *@
                 <VetoGanttTask Id="platform" Name="Platform" Start="new(2026, 3, 2)" End="new(2026, 3, 27)" Category="Engineering">
-                    @foreach (var step in Steps)
+                    @foreach (var step in _reverse ? Steps.Reverse() : Steps)
                     {
-                        <VetoGanttTask Id="@step.Id" Name="@step.Name" Start="step.Start" End="step.End" Progress="step.Progress" DependsOn="step.DependsOn" />
+                        <VetoGanttTask @key="step.Id" Id="@step.Id" Name="@step.Name" Start="step.Start" End="step.End" Progress="step.Progress" DependsOn="step.DependsOn" />
                     }
                 </VetoGanttTask>
                 @if (_beta)
@@ -1619,11 +1623,13 @@
         </VetoGantt>
 
         <button type="button" @onclick="() => _beta = !_beta">Beta</button>
+        <button type="button" @onclick="() => _reverse = !_reverse">Reverse steps</button>
         <span>@_note</span>
 
         @code {
             private static readonly DateOnly Today = new(2026, 3, 18);
             private bool _beta;
+            private bool _reverse;
             private string? _note;
 
             private sealed record Step ( string Id, string Name, DateOnly Start, DateOnly End, double? Progress, IReadOnlyList<string> DependsOn );

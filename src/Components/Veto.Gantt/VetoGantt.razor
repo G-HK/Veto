@@ -386,7 +386,7 @@
         @if (ChildContent is not null)
         {
             <div id="@TasksId" hidden>
-                <CascadingValue Value="_tasks" IsFixed="true">@ChildContent</CascadingValue>
+                @TaskHost
             </div>
         }
     </div>

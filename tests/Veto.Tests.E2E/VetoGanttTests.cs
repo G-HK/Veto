@@ -1590,14 +1590,13 @@ public class VetoGanttTests(BlazorAppFixture app) : VetoPageTest(app)
     // Design system and App shell nested from a loop, Beta behind an @if (opt-beta), and a Launch
     // milestone - with a RowTemplate and a BarTemplate, reporting edits to kids-note.
 
-    private async Task<string[]> SidebarIdsAsync ( string chart )
-        => (await Component($"{chart}-sidebar").Locator(".veto-gantt__row--label")
+    private async Task<string[]> SidebarIdsAsync(string chart) =>
+        [.. (await Component($"{chart}-sidebar").Locator(".veto-gantt__row--label")
             .EvaluateAllAsync<string[]>("rows => rows.map(r => r.dataset.testid)"))
-            .Select(id => id.Replace($"{chart}-label-", ""))
-            .ToArray();
+            .Select(id => id.Replace($"{chart}-label-", ""))];
 
     [Fact]
-    public async Task Tasks_written_as_children_draw_like_items ()
+    public async Task Tasks_written_as_children_draw_like_items()
     {
         await Page.SetViewportSizeAsync(1500, 1000);
         await GotoComponentAsync(Route);
@@ -1610,7 +1609,7 @@ public class VetoGanttTests(BlazorAppFixture app) : VetoPageTest(app)
     }
 
     [Fact]
-    public async Task Nesting_is_the_hierarchy_and_a_parent_task_collapses ()
+    public async Task Nesting_is_the_hierarchy_and_a_parent_task_collapses()
     {
         await Page.SetViewportSizeAsync(1500, 1000);
         await GotoComponentAsync(Route);
@@ -1627,7 +1626,25 @@ public class VetoGanttTests(BlazorAppFixture app) : VetoPageTest(app)
     }
 
     [Fact]
-    public async Task A_task_behind_an_if_takes_its_place_in_the_plan ()
+    public async Task Reordering_a_keyed_loop_reorders_the_rows()
+    {
+        // Blazor moves keyed tasks without creating any, so no task registers; the chart has to
+        // notice the markers moved.
+        await Page.SetViewportSizeAsync(1500, 1000);
+        await GotoComponentAsync(Route);
+
+        await Component("opt-reverse").ClickAsync();
+        await Expect(Component("kids-sidebar").Locator(".veto-gantt__row--label").Nth(1))
+            .ToHaveAttributeAsync("data-testid", "kids-label-shell");
+        Assert.Equal(["platform", "shell", "design", "launch"], await SidebarIdsAsync("kids"));
+
+        await Component("opt-reverse").ClickAsync();
+        await Expect(Component("kids-sidebar").Locator(".veto-gantt__row--label").Nth(1))
+            .ToHaveAttributeAsync("data-testid", "kids-label-design");
+    }
+
+    [Fact]
+    public async Task A_task_behind_an_if_takes_its_place_in_the_plan()
     {
         await Page.SetViewportSizeAsync(1500, 1000);
         await GotoComponentAsync(Route);
@@ -1644,7 +1661,7 @@ public class VetoGanttTests(BlazorAppFixture app) : VetoPageTest(app)
     }
 
     [Fact]
-    public async Task Dragging_a_child_task_reports_the_change ()
+    public async Task Dragging_a_child_task_reports_the_change()
     {
         await Page.SetViewportSizeAsync(1500, 1000);
         await GotoComponentAsync(Route);
@@ -1656,16 +1673,16 @@ public class VetoGanttTests(BlazorAppFixture app) : VetoPageTest(app)
         var x = box.X + box.Width / 2;
         var y = box.Y + box.Height / 2;
 
-        await Page.Mouse.MoveAsync((float) x, (float) y);
+        await Page.Mouse.MoveAsync((float)x, (float)y);
         await Page.Mouse.DownAsync();
-        await Page.Mouse.MoveAsync((float) (x + 120), (float) y, new() { Steps = 8 });
+        await Page.Mouse.MoveAsync((float)(x + 120), (float)y, new() { Steps = 8 });
         await Page.Mouse.UpAsync();
 
         await Expect(Component("kids-note")).ToHaveTextAsync(new Regex("^shell: Moved by [1-9]"));
     }
 
     [Fact]
-    public async Task Row_and_bar_templates_replace_the_label_and_text_and_keep_the_chart_working ()
+    public async Task Row_and_bar_templates_replace_the_label_and_text_and_keep_the_chart_working()
     {
         await Page.SetViewportSizeAsync(1500, 1000);
         await GotoComponentAsync(Route);
@@ -1685,7 +1702,7 @@ public class VetoGanttTests(BlazorAppFixture app) : VetoPageTest(app)
     }
 
     [Fact]
-    public async Task Child_tasks_are_in_the_prerendered_html ()
+    public async Task Child_tasks_are_in_the_prerendered_html()
     {
         // The HTML the server sends, before WebAssembly starts: tasks register while the chart
         // renders, so their rows only show if it lays itself out again there and then.

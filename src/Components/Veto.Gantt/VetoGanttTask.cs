@@ -190,9 +190,19 @@ internal sealed class VetoGanttTasks
     internal void Add ( VetoGanttTask task )
     {
         _all.Add(task);
+        MayHaveMoved();
+        Changed();
+    }
+
+    /// <summary>
+    /// Asks for the markers' order to be read after this render. A task that registers late may
+    /// belong anywhere but the end, and a keyed loop the page reordered moves its tasks without
+    /// registering any.
+    /// </summary>
+    internal void MayHaveMoved ()
+    {
         var root = Root;
         root._unsorted |= root._rendered;
-        Changed();
     }
 
     internal void Remove ( VetoGanttTask task )

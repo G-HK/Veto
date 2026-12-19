@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using System.Globalization;
@@ -1773,10 +1774,20 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
 
     // ------------------------------------------------------------------ Scrolling
 
+    // Written in code: Razor does not resolve the internal host as a component.
+    private void TaskHost ( RenderTreeBuilder builder )
+    {
+        builder.OpenComponent<VetoGanttTaskHost>(0);
+        builder.AddComponentParameter(1, nameof(VetoGanttTaskHost.Tasks), _tasks);
+        builder.AddComponentParameter(2, nameof(VetoGanttTaskHost.ChildContent), ChildContent);
+        builder.CloseComponent();
+    }
+
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync ( bool firstRender )
     {
-        // A task an @if added after the first render registered last; put it where it is written.
+        // A task an @if added after the first render registered last, and a keyed loop may have
+        // reordered its tasks; put them where they are written.
         if (_tasks.TakeUnsorted()
             && await InvokeModuleAsync<string[]>("idsInOrder", TasksId, $"[{VetoGanttTasks.MarkerAttribute}]") is { } ids
             && _tasks.Sort(ids))
