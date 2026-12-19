@@ -95,6 +95,32 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-children"
+               Title="Entries as children"
+               Description="VetoNavItem and VetoNavGroup write the entries in markup instead of a list, so a label can use the page's localizer or fields and an entry can sit behind an @@if. Sign in and Admin appears second, where it is written, not at the end. Give an item child content to draw that one entry your own way - Status here, with a dot - while the link, its href and the current-page mark stay the bar's. The drawer takes the same children, and groups nest there."
+               Code="@ChildrenCode">
+        <VetoStack Gap="VetoSpacing.Medium">
+            <VetoButton Size="VetoSize.Small" Variant="VetoVariant.Outlined" TestId="opt-admin" OnClick="() => _admin = !_admin">
+                @(_admin ? "Sign out" : "Sign in as admin")
+            </VetoButton>
+            <div class="nav-bar-demo__bar">
+                <VetoNavBar Label="Children" TestId="kids">@KidEntries</VetoNavBar>
+            </div>
+            <div class="nav-bar-demo__drawer">
+                <VetoNavMenu Label="Children drawer" Dense="true" TestId="kids-drawer">
+                    @KidEntries
+                    <VetoNavGroup Label="Inputs" Collapsed="true">
+                        <VetoNavItem Href="/docs/components/text-box" Label="Text box" />
+                        <VetoNavGroup Label="Choice">
+                            <VetoNavItem Href="/docs/components/select" Label="Select" />
+                            <VetoNavItem Href="/docs/components/radio-group" Label="Radio group" />
+                        </VetoNavGroup>
+                    </VetoNavGroup>
+                </VetoNavMenu>
+            </div>
+        </VetoStack>
+    </DemoBlock>
+
     <VetoStack Gap="VetoSpacing.Medium">
         <h2 class="docs-heading">Section links</h2>
         <p class="docs-prose">
@@ -159,6 +185,8 @@
     </VetoStack>
 
     <ParameterTable TestId="parameters" Rows="Parameters" />
+    <ParameterTable Title="VetoNavItem" TestId="item-parameters" Rows="ItemRows" />
+    <ParameterTable Title="VetoNavGroup" TestId="group-parameters" Rows="GroupRows" />
 
 </DocsPage>
 
@@ -168,6 +196,23 @@
     private VetoVariant _variant = VetoVariant.Text;
     private VetoColor _color = VetoColor.Primary;
     private VetoSize _size = VetoSize.Medium;
+    private bool _admin;
+
+    // One set of child entries, drawn by the bar and by the drawer.
+    private RenderFragment KidEntries => @<text>
+        <VetoNavItem Href="/docs/components/nav-bar" Label="Overview" MatchExact="true" />
+        @if (_admin)
+        {
+            <VetoNavItem Href="/docs/components/table" Label="Admin" Color="var(--veto-color-danger)" />
+        }
+        <VetoNavItem Href="/docs/components/gauge" Label="Status">
+            <span class="status-dot" data-testid="status-dot"></span> Status
+        </VetoNavItem>
+        <VetoNavGroup Label="More">
+            <VetoNavItem Href="/docs/components/link" Label="Link" />
+            <VetoNavItem Href="/docs/components/breadcrumbs" Label="Breadcrumbs" />
+        </VetoNavGroup>
+    </text>;
 
     private static readonly VetoVariant[] LookVariants =
         [VetoVariant.Text, VetoVariant.Underlined, VetoVariant.Filled, VetoVariant.Soft, VetoVariant.Outlined];
@@ -256,7 +301,29 @@
         new("BorderWidth", "string?", "null", "Every link's border width. On its own it draws the border in the text colour."),
         new("BorderStyle", "VetoBorderStyle", "Solid", "Solid, Dashed, Dotted or Double."),
         new("Radius", "string?", "null", "Every link's corner radius - 999px for pills. Defaults to the theme's."),
-        new("ItemTemplate", "RenderFragment<VetoNavEntry>?", "null", "Replaces each entry's icon, label and badge. The link, its href and aria-current stay the bar's.")
+        new("ItemTemplate", "RenderFragment<VetoNavEntry>?", "null", "Replaces each entry's icon, label and badge. The link, its href and aria-current stay the bar's. An entry's own Content wins."),
+        new("ChildContent", "RenderFragment?", "null", "VetoNavItem and VetoNavGroup entries, drawn after Items in markup order.")
+    ];
+
+    private static readonly ParameterTable.Row[] ItemRows =
+    [
+        new("Label", "string", "required", "The entry's text and accessible name."),
+        new("Href", "string?", "null", "Where it goes. A fragment (/#services) links to a section of the page."),
+        new("Icon", "string?", "null", "SVG markup, normally a VetoIcons constant."),
+        new("Badge", "string?", "null", "Short trailing text - a count, a status."),
+        new("MatchExact", "bool", "false", "Match the URL exactly, not as a prefix. Set it on \"/\"."),
+        new("Disabled", "bool", "false", "Shown, but not activatable."),
+        new("Color / BorderColor / BorderWidth / BorderStyle / Radius", "string? / VetoBorderStyle?", "null", "This entry's own look, as on VetoNavEntry."),
+        new("ChildContent", "RenderFragment?", "null", "Replaces this entry's icon, label and badge, ahead of ItemTemplate.")
+    ];
+
+    private static readonly ParameterTable.Row[] GroupRows =
+    [
+        new("Label", "string", "required", "The group's text and accessible name."),
+        new("Icon", "string?", "null", "SVG markup, normally a VetoIcons constant."),
+        new("Collapsed", "bool", "false", "Start closed. A group holding the current page is always open."),
+        new("Color / BorderColor / BorderWidth / BorderStyle / Radius", "string? / VetoBorderStyle?", "null", "This group's own look."),
+        new("ChildContent", "RenderFragment?", "null", "Its entries: VetoNavItem and, in VetoNavMenu, nested VetoNavGroup.")
     ];
 
     private const string OnePageCode = """
@@ -338,6 +405,45 @@
                 new() { Label = "Sign up", Href = "/sign-up", Color = "#facc15", BorderColor = "#facc15", Radius = "999px" }
             ];
         }
+        """;
+
+    private const string ChildrenCode = """
+        <VetoNavBar Label="Children">@Entries</VetoNavBar>
+
+        @* The drawer takes the same entries, and groups nest there. *@
+        <VetoNavMenu Label="Children drawer">
+            @Entries
+            <VetoNavGroup Label="Inputs" Collapsed="true">
+                <VetoNavItem Href="/text-box" Label="Text box" />
+                <VetoNavGroup Label="Choice">
+                    <VetoNavItem Href="/select" Label="Select" />
+                    <VetoNavItem Href="/radio-group" Label="Radio group" />
+                </VetoNavGroup>
+            </VetoNavGroup>
+        </VetoNavMenu>
+
+        @code {
+            private bool _admin;
+
+            // Written once, drawn by both. Labels could as well be L["…"] or a field.
+            private RenderFragment Entries => @<text>
+                <VetoNavItem Href="/" Label="Overview" MatchExact="true" />
+                @if (_admin)
+                {
+                    <VetoNavItem Href="/admin" Label="Admin" Color="var(--veto-color-danger)" />
+                }
+                <VetoNavItem Href="/status" Label="Status">
+                    <span class="status-dot"></span> Status
+                </VetoNavItem>
+                <VetoNavGroup Label="More">
+                    <VetoNavItem Href="/link" Label="Link" />
+                    <VetoNavItem Href="/breadcrumbs" Label="Breadcrumbs" />
+                </VetoNavGroup>
+            </text>;
+        }
+
+        /* Content in an item is the page's own markup, so the page's CSS reaches it. */
+        .status-dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--veto-color-success); }
         """;
 
     private const string ItemTemplateCode = """

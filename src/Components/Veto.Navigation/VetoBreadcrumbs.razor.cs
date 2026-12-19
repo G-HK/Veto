@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using Veto.Core;
 
 namespace Veto.Components.Navigation;
@@ -38,6 +39,14 @@ public partial class VetoBreadcrumbs : VetoComponentBase
     private bool _expanded;
 
     private bool _childrenChanged;
+
+    // A step that registers after the first render - an @if turning true - lands at the end of
+    // the list, and has to be sorted back to where its marker sits.
+    private bool _rendered;
+    private bool _unsorted;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
 
     /// <inheritdoc />
     protected override string RootClass => "veto-breadcrumbs";
@@ -127,8 +136,17 @@ public partial class VetoBreadcrumbs : VetoComponentBase
             .AddClass(Modifier("collapsed"), !_expanded && MaxItems > 0);
 
     /// <inheritdoc />
-    protected override void OnAfterRender ( bool firstRender )
+    protected override async Task OnAfterRenderAsync ( bool firstRender )
     {
+        _rendered = true;
+
+        if (_unsorted)
+        {
+            _unsorted = false;
+            _childrenChanged |= await VetoChildOrder.IdsAsync(JS, RootElement, $"[{VetoBreadcrumb.MarkerAttribute}]") is { } ids
+                && VetoChildOrder.Sort(_children, child => child.MarkerId, ids);
+        }
+
         // Children register while this component is rendering, so their first appearance needs a
         // second pass. Flagged rather than re-rendered on the spot, which would loop.
         if (_childrenChanged)
@@ -143,6 +161,7 @@ public partial class VetoBreadcrumbs : VetoComponentBase
     {
         _children.Add(child);
         _childrenChanged = true;
+        _unsorted |= _rendered;
     }
 
     /// <summary>Removes a child step.</summary>

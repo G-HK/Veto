@@ -7,7 +7,7 @@ namespace Veto.Components.Navigation;
 /// a list.
 /// </summary>
 /// <remarks>
-/// Draws nothing itself: it registers with the enclosing trail, which lays every step out
+/// Draws nothing but a hidden marker: it registers with the enclosing trail, which lays every step out
 /// together so the separators, the collapsing and the <c>aria-current</c> on the last step are
 /// decided in one place. Give it <see cref="ChildContent"/> to put arbitrary markup in a step -
 /// a badge, a count, an icon of your own - which is the reason to reach for this form over the
@@ -81,9 +81,20 @@ public class VetoBreadcrumb : ComponentBase, IDisposable
         Parent?.NotifyChanged();
     }
 
-    /// <summary>Nothing: the enclosing trail draws every step.</summary>
+    /// <summary>What the markers carry, for the trail to find them.</summary>
+    internal const string MarkerAttribute = "data-veto-crumb";
+
+    /// <summary>The id of the hidden marker that tells the trail where this step sits.</summary>
+    internal string MarkerId { get; } = VetoChildOrder.NewMarkerId();
+
+    /// <summary>Only a hidden marker: the enclosing trail draws every step.</summary>
     protected override void BuildRenderTree ( Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder )
     {
+        builder.OpenElement(0, "span");
+        builder.AddAttribute(1, "hidden", true);
+        builder.AddAttribute(2, "id", MarkerId);
+        builder.AddAttribute(3, MarkerAttribute, true);
+        builder.CloseElement();
     }
 
     /// <inheritdoc />
