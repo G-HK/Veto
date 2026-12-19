@@ -181,8 +181,8 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
     }
 
     /// <inheritdoc />
-    protected override CssBuilder StartCssClass ()
-        => base.StartCssClass()
+    protected override CssBuilder StartCssClass () =>
+        base.StartCssClass()
             .AddClass(Modifier("open"), IsOpen)
             .AddClass(Modifier("searchable"), Searchable);
 
@@ -192,8 +192,8 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
     /// goes into <c>--veto-select-border</c>, which beats the variant's; the invalid colour has
     /// its own property, which beats both, and focus uses the accent - so neither is hidden.
     /// </remarks>
-    protected override StyleBuilder StartStyle ()
-        => base.StartStyle()
+    protected override StyleBuilder StartStyle () =>
+        base.StartStyle()
             .AddStyle("--veto-select-border-style", BorderStyle.ToString().ToLowerInvariant(), BorderStyle != VetoBorderStyle.Solid)
             .AddStyle("--veto-select-border-width", VetoEffects.SafeColor(BorderWidth), BorderWidth is not null)
             .AddStyle("--veto-select-border", Bordered ? VetoEffects.SafeColor(BorderColor) : "transparent", !Bordered || BorderColor is not null)
@@ -309,8 +309,10 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
     }
 
     /// <summary>Raises <see cref="OnValueChanged"/>.</summary>
-    protected Task NotifyAsync ()
-        => OnValueChanged.HasDelegate ? OnValueChanged.InvokeAsync(CurrentValue) : Task.CompletedTask;
+    protected Task NotifyAsync () =>
+        OnValueChanged.HasDelegate
+            ? OnValueChanged.InvokeAsync(CurrentValue)
+            : Task.CompletedTask;
 
     /// <summary>The combobox's keyboard model, shared by the select-only trigger and the search box.</summary>
     protected async Task OnKeyDownAsync ( KeyboardEventArgs args )
@@ -398,8 +400,7 @@ public abstract class VetoSelectBase<TItem, TValue> : VetoInputBase<TValue>, IAs
         }
     }
 
-    private static bool IsPrintable ( KeyboardEventArgs args )
-        => args.Key.Length == 1 && !args.CtrlKey && !args.AltKey && !args.MetaKey;
+    private static bool IsPrintable ( KeyboardEventArgs args ) => args.Key.Length == 1 && !args.CtrlKey && !args.AltKey && !args.MetaKey;
 
     // Typing on a closed or open select-only list jumps to the next option starting with the
     // letters typed in the last half second, as a native select does - and, like one, the same
