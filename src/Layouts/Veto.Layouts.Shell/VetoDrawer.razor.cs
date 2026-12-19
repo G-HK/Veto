@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
@@ -21,13 +21,15 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
     private IJSObjectReference? _module;
     private bool _scrollLocked;
     private bool _checkedInitialWidth;
+    private bool _wasOpen;
 
     /// <inheritdoc />
     protected override string RootClass => "veto-drawer";
 
     /// <inheritdoc />
     /// <remarks>A temporary or responsive drawer is fixed to the edge of the viewport. Letting <c>ZIndex</c> make it relative
-    /// would drop it back into the flow.</remarks>
+    /// would drop it back into the flow. <c>RootZIndex</c> lifts the backdrop too, one below the drawer, so both can
+    /// be raised above a sticky header.</remarks>
     protected override bool PositionsItself => true;
 
     /// <summary>The drawer's content.</summary>
@@ -160,6 +162,41 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
         {
             _scrollLocked = shouldLock;
             await SetScrollLockAsync(shouldLock);
+        }
+
+        // Focus follows an overlay drawer in and back out, so a keyboard user lands on its links
+        // and Escape reaches its handler. Not on first render: a drawer that starts open must
+        // not take focus away from the page.
+        // _wasOpen is updated before the await: another render can run while it is pending, and
+        // a second focusDrawer would record the drawer itself as where focus came from.
+        var changed = !firstRender && Open != _wasOpen;
+        _wasOpen = Open;
+
+        if (changed && ShowScrim)
+        {
+            await MoveFocusAsync(Open);
+        }
+    }
+
+    private async Task MoveFocusAsync ( bool open )
+    {
+        try
+        {
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Layouts.Shell/veto-layout.js");
+
+            if (!open)
+            {
+                await _module.InvokeVoidAsync("restoreFocus", RootElement);
+            }
+            else if (EffectiveVariant == VetoDrawerVariant.Temporary
+                || !await _module.InvokeAsync<bool>("matchesMinWidth", Breakpoint.ToPixels()))
+            {
+                await _module.InvokeVoidAsync("focusDrawer", RootElement);
+            }
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
+        {
+            // Prerendering or a dead page: focus stays where it was.
         }
     }
 
