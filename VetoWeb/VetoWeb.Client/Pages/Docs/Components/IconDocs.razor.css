@@ -1,11 +1,149 @@
+.icon-set {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: 0.25rem;
+}
+
+.icon-group__title {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1rem;
+}
+
+.icon-group__title code {
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--veto-color-text-muted);
+}
+
 .icon-cell {
-    width: 5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.75rem 0.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--veto-radius-md, 0.5rem);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* A wordmark or other wide icon spans several cells. */
+.icon-cell--wide {
+    grid-column: span 3;
+}
+
+.icon-cell:hover,
+.icon-cell[aria-pressed="true"] {
+    border-color: var(--veto-color-border);
+    background: var(--veto-color-surface-raised, rgb(127 127 127 / 0.08));
+}
+
+.icon-cell:focus-visible {
+    outline: 2px solid var(--veto-color-primary);
+    outline-offset: 2px;
 }
 
 .icon-cell__name {
     font-size: 0.6875rem;
     color: var(--veto-color-text-muted);
     text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Float the panel as a card, clear of the window edges. */
+.icon-panel-host ::deep .veto-drawer--temporary.veto-drawer--right {
+    top: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    height: auto;
+    border-radius: var(--veto-radius-lg);
+    overflow: hidden;
+}
+
+.icon-panel-host ::deep .veto-drawer--temporary.veto-drawer--right.veto-drawer--closed {
+    transform: translateX(calc(100% + 1.5rem));
+}
+
+.icon-panel-host ::deep .icon-panel {
+    padding: 1.25rem;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.icon-panel__title {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+/* One line per style: the markup, then its copy button, no header bar. */
+.icon-panel-host ::deep .icon-panel__code {
+    flex-direction: row;
+    align-items: center;
+}
+
+.icon-panel-host ::deep .icon-panel__code .veto-code__bar {
+    order: 1;
+    padding: 0 var(--veto-space-1);
+    border-bottom: 0;
+}
+
+.icon-panel-host ::deep .icon-panel__code .veto-code__language {
+    display: none;
+}
+
+.icon-panel-host ::deep .icon-panel__code .veto-code__pre {
+    flex: 1;
+    padding: var(--veto-space-2) var(--veto-space-3);
+}
+
+.icon-panel__hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--veto-color-border);
+    border-radius: var(--veto-radius-md);
+    background: var(--veto-color-surface-raised);
+}
+
+.icon-panel__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+/* The live result, beside the markup that produces it. */
+.icon-panel__preview {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-width: 3.25rem;
+    height: 3.25rem;
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+    border: 1px solid var(--veto-color-border);
+    border-radius: var(--veto-radius-md);
+    background: var(--veto-color-surface-raised);
+}
+
+.icon-panel-host ::deep .icon-panel__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.icon-panel__section {
+    margin: 0.5rem 0 0;
+    font-size: 1rem;
+}
+
+.icon-panel__style {
+    font-size: 0.875rem;
+    color: var(--veto-color-text-muted);
 }
 
 .icon-inline {
@@ -14,4 +152,14 @@
 
 .icon-danger {
     color: var(--veto-color-danger);
+}
+
+.icon-orbs {
+    display: inline-flex;
+    gap: 0.75rem;
+    color: #c2410c;
+    --veto-orb-fill: #f59e0b;
+    --veto-orb-fill-opacity: 1;
+    --veto-orb-star: #dc2626;
+    --veto-orb-shine: #fff7d6;
 }

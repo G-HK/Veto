@@ -1,4 +1,4 @@
-/* VetoIcon - inherits colour from context; size comes from a modifier. */
+﻿/* VetoIcon - inherits colour from context; size comes from a modifier. */
 
 .veto-icon {
     display: inline-block;
@@ -13,6 +13,8 @@
 .veto-icon--medium { width: 1rem; height: 1rem; }
 .veto-icon--large { width: 1.5rem; height: 1.5rem; }
 .veto-icon--extralarge { width: 2rem; height: 2rem; }
+.veto-icon--huge { width: 3rem; height: 3rem; }
+.veto-icon--giant { width: 4rem; height: 4rem; }
 
 .veto-icon--inherit {
     width: 1em;
@@ -44,6 +46,13 @@
 .veto-icon--success { color: var(--veto-color-success); }
 .veto-icon--warning { color: var(--veto-color-warning); }
 .veto-icon--danger { color: var(--veto-color-danger); }
+
+/* Duotone: every drawn shape also gets a soft fill. Solid shapes (stroke="none") are already
+   filled and stay as they are. */
+.veto-icon--duotone ::deep :not([stroke="none"]) {
+    fill: currentColor;
+    fill-opacity: 0.2;
+}
 
 /* Flip. The individual scale property composes with rotate and the spin animation rather
    than replacing either. */
