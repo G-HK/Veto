@@ -168,7 +168,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Dense` | `bool` |  | Reduces the height of each row. |
 | `Underline` | `VetoUnderline` | `VetoUnderline.None` | Gives each link the underline reveal - a thin neon line growing out from the middle of the label as the row is hovered or focused. Off by default, because a drawer already marks the current page and a menu full of moving lines is busy. |
 | `UnderlineColor` | `string?` |  | The underline's colour. Defaults to the theme's accent. |
-| `Accordion` | `bool` |  | The effect class for the label, or null when the underline is off. |
+| `Accordion` | `bool` |  | When true, opening a group closes the other groups at the same level, so only one branch of the tree is open at a time. A group holding the current page stays open regardless. |
 | `ScrollSpyOffset` | `int` | `96` | How far below the top of the viewport, in pixels, a section's top has to pass before an entry linking to it counts as current - the height of a fixed app bar, plus a little. |
 | `ScrollBehavior` | `VetoScrollBehavior` | `VetoScrollBehavior.Smooth` | How following a section link moves the page to that section. |
 | `ScrollDuration` | `int` |  | With `Smooth`: how long the scroll to a section takes, in milliseconds - raise it for a slower scroll. 0, the default, uses the browser's own smooth scroll, whose speed cannot be set. |
