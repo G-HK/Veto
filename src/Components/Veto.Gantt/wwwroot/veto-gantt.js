@@ -205,3 +205,8 @@ export function moveMenuFocus(panel, step) {
     const next = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
     items[next].focus();
 }
+
+/** The ids of the elements matching selector inside the element with this id, in markup order. */
+export function idsInOrder(id, selector) {
+    return Array.from(document.getElementById(id)?.querySelectorAll(selector) ?? [], element => element.id);
+}
