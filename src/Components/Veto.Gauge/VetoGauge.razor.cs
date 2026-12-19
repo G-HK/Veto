@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -322,6 +323,11 @@ public partial class VetoGauge : VetoComponentBase, IAsyncDisposable
     private string Cap => RoundCaps ? "round" : "butt";
 
     private readonly List<VetoGaugeZone> _zones = [];
+    private bool _rendered;
+    private bool _zonesUnsorted;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
 
     private IReadOnlyList<VetoGaugeBand> BandList => _zones.Count == 0 ? Bands ?? [] : [.. Bands ?? [], .. _zones.Select(z => z.Band)];
 
@@ -335,6 +341,10 @@ public partial class VetoGauge : VetoComponentBase, IAsyncDisposable
     internal void AddZone ( VetoGaugeZone zone )
     {
         _zones.Add(zone);
+
+        // A zone that arrives after the first render may belong anywhere but the end, and order
+        // decides which of two overlapping bands paints on top and which one FollowBands picks.
+        _zonesUnsorted |= _rendered;
         StateHasChanged();
     }
 
@@ -418,6 +428,37 @@ public partial class VetoGauge : VetoComponentBase, IAsyncDisposable
             .AddClass(Modifier("needle"), Needle)
             .AddClass(Modifier("polling"), IsPolling)
             .AddClass(Modifier("flicker"), IsFlickering);
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync ( bool firstRender )
+    {
+        _rendered = true;
+
+        if (!_zonesUnsorted)
+        {
+            return;
+        }
+
+        _zonesUnsorted = false;
+
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Gauge/veto-gauge.js");
+            var ids = await module.InvokeAsync<string[]>("idsInOrder", RootElement, $"[{VetoGaugeZone.MarkerAttribute}]");
+            var sorted = _zones.OrderBy(zone => Array.IndexOf(ids, zone.MarkerId) is var i and >= 0 ? i : int.MaxValue).ToList();
+
+            if (!sorted.SequenceEqual(_zones))
+            {
+                _zones.Clear();
+                _zones.AddRange(sorted);
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException or TaskCanceledException)
+        {
+            // Prerendering or a dead page: the zones keep the order they registered in.
+        }
+    }
 
     /// <summary>Stops polling.</summary>
     public ValueTask DisposeAsync ()

@@ -39,6 +39,12 @@ public sealed class VetoGaugeZone : ComponentBase, IDisposable
     [Parameter]
     public double? Opacity { get; set; }
 
+    /// <summary>What the hidden marker carries, for the gauge to find it.</summary>
+    internal const string MarkerAttribute = "data-veto-gauge-zone";
+
+    /// <summary>The id of this zone's marker, whose place in the DOM is its place in the markup.</summary>
+    internal string MarkerId { get; } = $"veto-zone-{Guid.NewGuid():N}";
+
     /// <summary>The band this zone stands for, as last drawn.</summary>
     internal VetoGaugeBand Band { get; private set; } = default!;
 
@@ -69,9 +75,14 @@ public sealed class VetoGaugeZone : ComponentBase, IDisposable
         }
     }
 
-    /// <summary>Nothing: the gauge draws every band.</summary>
+    /// <summary>Only a hidden marker: the gauge draws every band.</summary>
     protected override void BuildRenderTree ( RenderTreeBuilder builder )
     {
+        builder.OpenElement(0, "span");
+        builder.AddAttribute(1, "hidden", true);
+        builder.AddAttribute(2, "id", MarkerId);
+        builder.AddAttribute(3, MarkerAttribute, true);
+        builder.CloseElement();
     }
 
     /// <inheritdoc />

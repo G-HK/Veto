@@ -676,6 +676,8 @@ public class VetoGaugeTests ( BlazorAppFixture app ) : VetoPageTest(app)
 
         await Page.GetByTestId("opt-eco").ClickAsync();
         await Expect(Bands("rev")).ToHaveCountAsync(3);
+        // Eco is written first, so it draws first - not last, where it registered.
+        await Expect(Bands("rev").Nth(0)).ToHaveAttributeAsync("stroke", "var(--veto-color-success)");
         await Input("rev-input").FillAsync("2000");
         await Expect(Component("rev")).ToHaveAttributeAsync("data-band", "Eco");
 

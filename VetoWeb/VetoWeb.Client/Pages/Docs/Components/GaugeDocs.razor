@@ -42,16 +42,16 @@
 
     <DemoBlock TestId="demo-zones"
                Title="Zones as children"
-               Description="VetoGaugeZone writes the bands in markup, so a band can follow the page's state - the red line here is bound to a setting - or sit behind an @@if. Width thins a band to a share of the track and Opacity sets how strongly it paints, on a zone or on a VetoGaugeBand; --veto-gauge-band-width and --veto-gauge-band-opacity set them for every band, as the second gauge does."
+               Description="VetoGaugeZone writes the bands in markup, so a band can follow the page's state - the red line here is bound to a setting - or sit behind an @@if - Eco, written first, draws first however late it arrives. Width thins a band to a share of the track and Opacity sets how strongly it paints, on a zone or on a VetoGaugeBand; --veto-gauge-band-width and --veto-gauge-band-opacity set them for every band, as the second gauge does."
                Code="@ZonesCode">
         <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.ExtraLarge" Wrap="true" Align="VetoAlign.Center">
             <VetoGauge TestId="rev" Needle="true" Value="_rev" Max="8000" Label="RPM" Format="N0" FollowBands="true">
-                <VetoGaugeZone From="6500" To="_redline" Color="var(--veto-color-warning)" Label="Approaching the line" />
-                <VetoGaugeZone From="_redline" To="8000" Color="var(--veto-color-danger)" Label="Red line" Width="0.5" Opacity="0.9" />
                 @if (_eco)
                 {
                     <VetoGaugeZone From="1000" To="3000" Color="var(--veto-color-success)" Label="Eco" />
                 }
+                <VetoGaugeZone From="6500" To="_redline" Color="var(--veto-color-warning)" Label="Approaching the line" />
+                <VetoGaugeZone From="_redline" To="8000" Color="var(--veto-color-danger)" Label="Red line" Width="0.5" Opacity="0.9" />
             </VetoGauge>
             <VetoGauge TestId="thin" Value="64" Label="Load" Unit="%" Bands="LoadBands" FollowBands="true"
                        Style="--veto-gauge-band-width: 0.35; --veto-gauge-band-opacity: 0.8" />
@@ -435,12 +435,12 @@
 
     private const string ZonesCode = """
         <VetoGauge Needle="true" Value="_rev" Max="8000" Label="RPM" Format="N0" FollowBands="true">
-            <VetoGaugeZone From="6500" To="_redline" Color="var(--veto-color-warning)" Label="Approaching the line" />
-            <VetoGaugeZone From="_redline" To="8000" Color="var(--veto-color-danger)" Label="Red line" Width="0.5" Opacity="0.9" />
             @if (_eco)
             {
                 <VetoGaugeZone From="1000" To="3000" Color="var(--veto-color-success)" Label="Eco" />
             }
+            <VetoGaugeZone From="6500" To="_redline" Color="var(--veto-color-warning)" Label="Approaching the line" />
+            <VetoGaugeZone From="_redline" To="8000" Color="var(--veto-color-danger)" Label="Red line" Width="0.5" Opacity="0.9" />
         </VetoGauge>
 
         @* Defaults for every band, and one record that overrides them. *@
