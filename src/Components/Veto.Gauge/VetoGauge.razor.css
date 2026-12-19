@@ -43,7 +43,7 @@
 }
 
 .veto-gauge__band {
-    opacity: 0.45;
+    opacity: var(--veto-gauge-band-opacity, 0.45);
 }
 
 .veto-gauge__value {

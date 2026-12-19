@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using Veto.Core;
 
 namespace Veto.Components.Navigation;
@@ -68,6 +69,20 @@ public sealed record VetoNavEntry
     /// <see cref="VetoNavBar"/> and <see cref="VetoNavMenu"/>.
     /// </summary>
     public string? Radius { get; init; }
+
+    /// <summary>
+    /// Replaces this entry's icon, label and badge - for this entry alone, ahead of the host's
+    /// <c>ItemTemplate</c>. The link or button around it, its href, its active state and
+    /// <c>aria-current</c> stay the component's; a group keeps its chevron.
+    /// </summary>
+    public RenderFragment? Content { get; init; }
+
+    /// <summary>
+    /// What a group's open/closed state is kept under. A child component sets it to its own marker id,
+    /// which stays put when siblings behind an <c>@if</c> come and go; null falls back to the entry's
+    /// position in the tree.
+    /// </summary>
+    internal string? StateKey { get; init; }
 
     /// <summary>True when this entry has children and therefore renders as a group.</summary>
     public bool IsGroup => Children.Count > 0;

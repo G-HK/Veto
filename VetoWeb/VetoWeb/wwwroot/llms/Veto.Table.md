@@ -189,7 +189,7 @@ Inherits `VetoDataComponentBase<TItem>`, so it also takes the shared parameters 
 
 ### VetoTableSortHeader<TItem>
 
-A sortable header cell for `VetoTable `, written in its HeaderTemplate in place of a plain `<th>`. Clicking cycles ascending, descending, then back to the table's own order.
+A sortable header cell for `VetoTable<TItem>`, written in its HeaderTemplate in place of a plain `<th>`. Clicking cycles ascending, descending, then back to the table's own order.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 

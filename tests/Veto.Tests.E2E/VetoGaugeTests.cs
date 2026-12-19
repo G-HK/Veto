@@ -626,4 +626,80 @@ public class VetoGaugeTests ( BlazorAppFixture app ) : VetoPageTest(app)
         await Expect(Page.GetByTestId("target-target")).ToHaveCountAsync(1);
         await Expect(Component("target").Locator("svg")).ToHaveAttributeAsync("aria-valuetext", "64%, target 80%");
     }
+
+    // The "Zones as children" demo: a needle gauge (rev) whose bands are VetoGaugeZone children -
+    // a warning zone and a red line bound to redline-input, an Eco zone behind an @if (opt-eco) -
+    // and a gauge (thin) whose record bands take width and opacity defaults from CSS variables.
+
+    private ILocator Bands ( string testId ) => Component(testId).Locator(".veto-gauge__band");
+
+    private ILocator Input ( string testId ) => Component(testId).Locator("input.veto-slider__input--lower");
+
+    [Fact]
+    public async Task Zones_written_as_children_draw_like_the_same_bands ()
+    {
+        await GotoComponentAsync(Route);
+
+        // The tachometer draws the same two stretches from a Bands list, on the same scale.
+        await Expect(Bands("rev")).ToHaveCountAsync(2);
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.Equal(await Bands("tacho").Nth(i).GetAttributeAsync("d"), await Bands("rev").Nth(i).GetAttributeAsync("d"));
+            Assert.Equal(await Bands("tacho").Nth(i).GetAttributeAsync("stroke"), await Bands("rev").Nth(i).GetAttributeAsync("stroke"));
+        }
+    }
+
+    [Fact]
+    public async Task The_reading_follows_the_zones_it_falls_in ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Input("rev-input").FillAsync("7500");
+        await Expect(Component("rev")).ToHaveAttributeAsync("data-band", "Red line");
+        await Expect(Dial("rev")).ToHaveAttributeAsync("aria-valuetext", new Regex(", Red line$"));
+
+        await Input("rev-input").FillAsync("6800");
+        await Expect(Component("rev")).ToHaveAttributeAsync("data-band", "Approaching the line");
+    }
+
+    [Fact]
+    public async Task A_zone_bound_to_state_redraws_and_one_behind_an_if_comes_and_goes ()
+    {
+        await GotoComponentAsync(Route);
+
+        var before = await Bands("rev").Nth(1).GetAttributeAsync("d");
+        await Input("redline-input").FillAsync("7000");
+        await Expect(Bands("rev").Nth(1)).Not.ToHaveAttributeAsync("d", before!);
+
+        await Input("rev-input").FillAsync("7100");
+        await Expect(Component("rev")).ToHaveAttributeAsync("data-band", "Red line");
+
+        await Page.GetByTestId("opt-eco").ClickAsync();
+        await Expect(Bands("rev")).ToHaveCountAsync(3);
+        // Eco is written first, so it draws first - not last, where it registered.
+        await Expect(Bands("rev").Nth(0)).ToHaveAttributeAsync("stroke", "var(--veto-color-success)");
+        await Input("rev-input").FillAsync("2000");
+        await Expect(Component("rev")).ToHaveAttributeAsync("data-band", "Eco");
+
+        await Page.GetByTestId("opt-eco").ClickAsync();
+        await Expect(Bands("rev")).ToHaveCountAsync(2);
+    }
+
+    [Fact]
+    public async Task Width_and_opacity_come_from_a_band_or_the_css_defaults ()
+    {
+        await GotoComponentAsync(Route);
+
+        // A zone's own: half the 14-unit track, nearly opaque. Its neighbour keeps the defaults.
+        await Expect(Bands("rev").Nth(1)).ToHaveCSSAsync("stroke-width", "7px");
+        await Expect(Bands("rev").Nth(1)).ToHaveCSSAsync("opacity", "0.9");
+        await Expect(Bands("rev").Nth(0)).ToHaveCSSAsync("stroke-width", "14px");
+        await Expect(Bands("rev").Nth(0)).ToHaveCSSAsync("opacity", "0.45");
+
+        // The CSS variables set every band; a record's own Width and Opacity still win.
+        await Expect(Bands("thin").Nth(0)).ToHaveCSSAsync("stroke-width", "4.9px");
+        await Expect(Bands("thin").Nth(0)).ToHaveCSSAsync("opacity", "0.8");
+        await Expect(Bands("thin").Nth(1)).ToHaveCSSAsync("stroke-width", "14px");
+        await Expect(Bands("thin").Nth(1)).ToHaveCSSAsync("opacity", "0.3");
+    }
 }

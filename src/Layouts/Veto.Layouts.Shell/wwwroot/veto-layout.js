@@ -1,5 +1,5 @@
-// Layout interop. Deliberately tiny: the shell's responsive behaviour is CSS, so the only
-// thing JavaScript is needed for is stopping the page behind an overlay drawer from scrolling.
+// Layout interop. Deliberately tiny: the shell's responsive behaviour is CSS, so JavaScript only
+// locks scrolling behind an overlay drawer and moves focus into and out of it.
 
 let lockCount = 0;
 let previousOverflow = '';
@@ -25,6 +25,33 @@ export function setScrollLock(locked) {
 
     if (lockCount === 0) {
         body.style.overflow = previousOverflow;
+    }
+}
+
+/**
+ * Moves focus into an overlay drawer that has just opened, remembering what had it - usually
+ * the toggle - so restoreFocus can hand it back. Without this, focus stays on the toggle and an
+ * Escape pressed there never reaches the drawer.
+ */
+export function focusDrawer(drawer) {
+    if (!drawer || drawer.contains(document.activeElement)) return;
+    drawer._vetoReturnFocus = document.activeElement;
+    drawer.focus({ preventScroll: true });
+}
+
+/**
+ * Returns focus to whatever had it before the drawer opened - but only when focus is still in
+ * the drawer or has fallen to the body, so a close caused by clicking elsewhere does not pull
+ * focus back from where the user put it.
+ */
+export function restoreFocus(drawer) {
+    const target = drawer?._vetoReturnFocus;
+    if (!target) return;
+    drawer._vetoReturnFocus = null;
+
+    const active = document.activeElement;
+    if ((active === document.body || drawer.contains(active)) && target.isConnected) {
+        target.focus({ preventScroll: true });
     }
 }
 

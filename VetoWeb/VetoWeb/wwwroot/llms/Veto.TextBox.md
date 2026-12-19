@@ -60,7 +60,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoTextArea
 
-A multiline text field bound to a string: `VetoTextBox ` with `VetoTextBox .Multiline` always on and `VetoTextBox .AutoGrow` on by default, so it grows with its content from `Rows` to `MaxRows` lines. Label, helper text, counter, clear button, variants, sizes and validation are the text box's own.
+A multiline text field bound to a string: `VetoTextBox<TValue>` with `VetoTextBox<TValue>.Multiline` always on and `VetoTextBox<TValue>.AutoGrow` on by default, so it grows with its content from `Rows` to `MaxRows` lines. Label, helper text, counter, clear button, variants, sizes and validation are the text box's own.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 

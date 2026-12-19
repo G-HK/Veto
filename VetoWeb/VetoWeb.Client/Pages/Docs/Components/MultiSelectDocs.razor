@@ -20,6 +20,32 @@
         </VetoStack>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-children"
+               Title="Options as children"
+               Description="The same VetoSelectOption children as Select's. Chips show each option's Text, and so does search. Add truffle and it lands under Basil, where it is written. Anchovies are sold out, so disabled; Basil draws its own row."
+               Code="@ChildrenCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Stretch">
+            <VetoMultiSelect TItem="string" TestId="toppings" Label="Toppings" Placeholder="Add toppings" @bind-Value="_toppings">
+                <VetoSelectOption Value='"cheese"' Text="Cheese" />
+                <VetoSelectOption Value='"basil"' Text="Basil">
+                    Basil <span class="select-demo__tag" data-testid="toppings-tag">fresh</span>
+                </VetoSelectOption>
+                @if (_truffle)
+                {
+                    <VetoSelectOption Value='"truffle"' Text="Truffle" />
+                }
+                <VetoSelectOption Value='"anchovies"' Text="Anchovies" Disabled="true" />
+                <VetoSelectOption Value='"olives"' Text="Olives" />
+            </VetoMultiSelect>
+            <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Medium" Align="VetoAlign.Center">
+                <VetoButton Size="VetoSize.Small" Variant="VetoVariant.Outlined" TestId="opt-truffle" OnClick="() => _truffle = !_truffle">
+                    @(_truffle ? "Remove truffle" : "Add truffle")
+                </VetoButton>
+                <span class="demo-value" data-testid="toppings-value">@(_toppings.Count == 0 ? "none" : string.Join(", ", _toppings))</span>
+            </VetoStack>
+        </VetoStack>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-search"
                Title="Searchable, with a limit"
                Description="Searchable adds a search box after the chips. MaxSelected caps the choice - the remaining options disable once it is reached - and MaxChips collapses the rest into a +N chip."
@@ -84,6 +110,8 @@
 
     private IReadOnlyList<string> _chosen = ["Bug"];
     private IReadOnlyList<string> _langs = [];
+    private IReadOnlyList<string> _toppings = ["cheese"];
+    private bool _truffle;
     private IReadOnlyList<Person> _reviewers = [];
     private bool _saved;
     private readonly DaysModel _form = new();
@@ -97,7 +125,7 @@
     private static readonly ParameterTable.Row[] Parameters =
     [
         new("Value", "IReadOnlyList<TItem>", "[]", "The chosen options, in the order picked. Use @bind-Value."),
-        new("Items / ItemText / ItemDisabled / ItemTemplate", "—", "—", "As on VetoSelect."),
+        new("Items / ChildContent / ItemText / ItemDisabled / ItemTemplate", "—", "—", "As on VetoSelect, VetoSelectOption children included."),
         new("ShowSelectAll / SelectAllText", "bool / string", "false / \"Select all\"", "A row that selects, or clears, every option in view."),
         new("MaxSelected", "int?", "null", "The most options that may be chosen."),
         new("MaxChips", "int?", "null", "The most chips shown; the rest collapse into +N."),
@@ -114,6 +142,28 @@
         new("Size / Variant / Disabled / ReadOnly / Required", "—", "—", "As on VetoSelect."),
         new("OnValueChanged", "EventCallback<IReadOnlyList<TItem>?>", "—", "Raised after the bound value changes.")
     ];
+
+    private const string ChildrenCode = """
+        <VetoMultiSelect TItem="string" Label="Toppings" @bind-Value="_toppings">
+            <VetoSelectOption Value='"cheese"' Text="Cheese" />
+            <VetoSelectOption Value='"basil"' Text="Basil">
+                Basil <span class="tag">fresh</span>
+            </VetoSelectOption>
+            @if (_truffle)
+            {
+                <VetoSelectOption Value='"truffle"' Text="Truffle" />   @* lands under Basil *@
+            }
+            <VetoSelectOption Value='"anchovies"' Text="Anchovies" Disabled="true" />
+            <VetoSelectOption Value='"olives"' Text="Olives" />
+        </VetoMultiSelect>
+
+        <VetoButton OnClick="() => _truffle = !_truffle">Add truffle</VetoButton>
+
+        @code {
+            private IReadOnlyList<string> _toppings = ["cheese"];
+            private bool _truffle;
+        }
+        """;
 
     private const string BasicCode = """
         <VetoMultiSelect TItem="string" Label="Tags" Items="_tags"

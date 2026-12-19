@@ -21,13 +21,15 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
     private IJSObjectReference? _module;
     private bool _scrollLocked;
     private bool _checkedInitialWidth;
+    private bool _wasOpen;
 
     /// <inheritdoc />
     protected override string RootClass => "veto-drawer";
 
     /// <inheritdoc />
     /// <remarks>A temporary or responsive drawer is fixed to the edge of the viewport. Letting <c>ZIndex</c> make it relative
-    /// would drop it back into the flow.</remarks>
+    /// would drop it back into the flow. <c>RootZIndex</c> lifts the backdrop too, one below the drawer, so both can
+    /// be raised above a sticky header.</remarks>
     protected override bool PositionsItself => true;
 
     /// <summary>The drawer's content.</summary>
@@ -161,6 +163,38 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
             _scrollLocked = shouldLock;
             await SetScrollLockAsync(shouldLock);
         }
+
+        // Focus follows an overlay drawer in and back out, so a keyboard user lands on its links
+        // and Escape reaches its handler. Not on first render: a drawer that starts open must
+        // not take focus away from the page.
+        // _wasOpen is updated before the await: another render can run while it is pending, and
+        // a second focusDrawer would record the drawer itself as where focus came from.
+        var changed = !firstRender && Open != _wasOpen;
+        _wasOpen = Open;
+
+        if (changed && ShowScrim)
+        {
+            await MoveFocusAsync(Open);
+        }
+    }
+
+    private async Task MoveFocusAsync ( bool open )
+    {
+        try
+        {
+            if (!open)
+            {
+                await (await ModuleAsync()).InvokeVoidAsync("restoreFocus", RootElement);
+            }
+            else if (await IsOverlayingAsync())
+            {
+                await (await ModuleAsync()).InvokeVoidAsync("focusDrawer", RootElement);
+            }
+        }
+        catch (Exception ex) when (IsJsUnavailable(ex))
+        {
+            // Prerendering or a dead page: focus stays where it was.
+        }
     }
 
     /// <inheritdoc />
@@ -225,15 +259,13 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
 
         try
         {
-            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Layouts.Shell/veto-layout.js");
-
-            if (!await _module.InvokeAsync<bool>("matchesMinWidth", Breakpoint.ToPixels()))
+            if (!await (await ModuleAsync()).InvokeAsync<bool>("matchesMinWidth", Breakpoint.ToPixels()))
             {
                 await CloseAsync();
                 StateHasChanged();
             }
         }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
+        catch (Exception ex) when (IsJsUnavailable(ex))
         {
             // Prerendering or a dead page: leave the drawer as the app configured it.
         }
@@ -244,28 +276,7 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
 
     private async Task CloseIfOverlayingAsync ()
     {
-        if (!CloseOnNavigate || !Open)
-        {
-            return;
-        }
-
-        if (EffectiveVariant == VetoDrawerVariant.Responsive)
-        {
-            try
-            {
-                _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Layouts.Shell/veto-layout.js");
-
-                if (await _module.InvokeAsync<bool>("matchesMinWidth", Breakpoint.ToPixels()))
-                {
-                    return; // Docked: navigating does not cover anything.
-                }
-            }
-            catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
-            {
-                return;
-            }
-        }
-        else if (EffectiveVariant != VetoDrawerVariant.Temporary)
+        if (!CloseOnNavigate || !Open || !await IsOverlayingAsync())
         {
             return;
         }
@@ -273,6 +284,35 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
         await CloseAsync();
         StateHasChanged();
     }
+
+    /// <summary>
+    /// Whether the drawer is covering the page rather than sitting beside it: a temporary drawer
+    /// always, a responsive one below its breakpoint - which only the browser can say, so a page
+    /// without JavaScript counts as docked.
+    /// </summary>
+    private async Task<bool> IsOverlayingAsync ()
+    {
+        if (EffectiveVariant != VetoDrawerVariant.Responsive)
+        {
+            return EffectiveVariant == VetoDrawerVariant.Temporary;
+        }
+
+        try
+        {
+            return !await (await ModuleAsync()).InvokeAsync<bool>("matchesMinWidth", Breakpoint.ToPixels());
+        }
+        catch (Exception ex) when (IsJsUnavailable(ex))
+        {
+            return false;
+        }
+    }
+
+    private async ValueTask<IJSObjectReference> ModuleAsync ()
+        => _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Layouts.Shell/veto-layout.js");
+
+    /// <summary>Prerendering, or a page that has gone away: JavaScript cannot be reached.</summary>
+    private static bool IsJsUnavailable ( Exception ex )
+        => ex is JSException or InvalidOperationException or JSDisconnectedException;
 
     /// <summary>A responsive drawer whose breakpoint is ExtraSmall (0px) is docked at every width - persistent.</summary>
     private VetoDrawerVariant EffectiveVariant =>
@@ -282,10 +322,9 @@ public partial class VetoDrawer : VetoComponentBase, IAsyncDisposable
     {
         try
         {
-            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Veto.Layouts.Shell/veto-layout.js");
-            await _module.InvokeVoidAsync("setScrollLock", locked);
+            await (await ModuleAsync()).InvokeVoidAsync("setScrollLock", locked);
         }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException)
+        catch (Exception ex) when (IsJsUnavailable(ex))
         {
             // Prerendering, or the page has gone away. The drawer still works; the page behind
             // it just stays scrollable.

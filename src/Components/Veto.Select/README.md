@@ -56,6 +56,21 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 @code { IReadOnlyList<string> _chosen = []; }
 ```
 
+Options can also be written as `VetoSelectOption` children, in all three, after any `Items`: for a short fixed list, labels from the page's localizer or fields, or an option behind an `@if`, which still lands where it is written. Its type comes from `Value`. Child content draws that option's row, ahead of `ItemTemplate`; the field and chips show its `Text`.
+
+```razor
+<VetoSelect TValue="string" Label="Priority" @bind-Value="_priority">
+    <VetoSelectOption Value='"low"' Text="Low" />
+    <VetoSelectOption Value='"high"' Text="High">High <span class="badge">recommended</span></VetoSelectOption>
+    @if (_canEscalate)
+    {
+        <VetoSelectOption Value='"urgent"' Text="Urgent" Disabled="_frozen" />
+    }
+</VetoSelect>
+
+@code { string? _priority = "low"; bool _canEscalate = true, _frozen; }
+```
+
 All three follow the WAI-ARIA combobox pattern: Arrow Down, Enter or Space open the list; arrows, Home/End and Page Up/Down move the highlight (skipping disabled options); typing letters jumps to a match; Enter picks; Escape and Tab close. Focus stays on the field and the highlighted option is announced through `aria-activedescendant`.
 
 The list opens in the browser's top layer, so no ancestor with `overflow: hidden` or its own stacking context can clip or cover it. It does not yet flip above a field near the bottom of the screen.

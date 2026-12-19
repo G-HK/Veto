@@ -57,7 +57,7 @@ public class VetoSelect<TValue> : VetoSingleSelectBase<TValue, TValue>
         [NotNullWhen( false )] out string? validationErrorMessage )
     {
         // Text comes back only from a posted form; it names an option by its text.
-        foreach (var item in Items ?? [])
+        foreach (var item in AllItems)
         {
             if (string.Equals(TextOf(item), value, StringComparison.Ordinal))
             {
