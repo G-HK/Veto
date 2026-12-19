@@ -324,6 +324,20 @@ public class VetoSliderTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task A_stops_content_follows_the_page_while_its_notch_stays_put ()
+    {
+        // The notch at 100 does not move, so only the content changes - which the slider used
+        // to miss, keeping the label it built before the stop received the new content.
+        await GotoComponentAsync(Route);
+
+        await Expect(Page.GetByTestId("plan-best")).Not.ToContainTextAsync("yours");
+        await Lower("plan").FocusAsync();
+        await Lower("plan").PressAsync("ArrowRight");
+
+        await Expect(Page.GetByTestId("plan-best")).ToContainTextAsync("yours");
+    }
+
+    [Fact]
     public async Task A_stop_behind_an_if_adds_a_notch_that_snapping_takes_in ()
     {
         await GotoComponentAsync(Route);

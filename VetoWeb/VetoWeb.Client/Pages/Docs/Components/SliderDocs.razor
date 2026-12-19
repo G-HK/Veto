@@ -86,10 +86,11 @@
 
     <DemoBlock TestId="demo-stops"
                Title="Stops as children"
-               Description="VetoSliderStop writes the notches in markup: a stop can follow the page's state, sit behind an @@if, or carry markup of its own under the notch. Add Scale and snapping takes it in; move Team and its notch follows. Below, Marks and a stop mix on a range slider: MarkTemplate draws every label, the closing stop's own content wins over it, and Color tints a notch and its label - on a stop or on a VetoSliderMark."
+               Description="VetoSliderStop writes the notches in markup: a stop can follow the page's state, sit behind an @@if, or carry markup of its own under the notch - markup that reads the page's state, as Business does when it is picked. Add Scale and snapping takes it in; move Team and its notch follows. Below, Marks and a stop mix on a range slider: MarkTemplate draws every label, the closing stop's own content wins over it, and Color tints a notch and its label - on a stop or on a VetoSliderMark."
                Code="@StopsCode">
         <VetoStack Gap="VetoSpacing.Large">
             <VetoStack Gap="VetoSpacing.Small">
+                @{ var picked = _plan == 100 ? " - yours" : ""; }
                 <VetoSlider TValue="int" TestId="plan" Label="Plan" Max="100" SnapToMarks="true" @bind-Value="_plan">
                     <VetoSliderStop Value="0" Label="Free" />
                     <VetoSliderStop Value="@(_teamEarly ? 40 : 50)" Label="Team" />
@@ -98,7 +99,7 @@
                         <VetoSliderStop Value="75" Label="Scale" />
                     }
                     <VetoSliderStop Value="100" Color="var(--veto-color-success)">
-                        <strong data-testid="plan-best"><VetoIcon Icon="@VetoIcons.Star" /> Business</strong>
+                        <strong data-testid="plan-best"><VetoIcon Icon="@VetoIcons.Star" /> Business@(picked)</strong>
                     </VetoSliderStop>
                 </VetoSlider>
                 <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Medium" Align="VetoAlign.Center">
@@ -326,6 +327,7 @@
         """;
 
     private const string StopsCode = """
+        @{ var picked = _plan == 100 ? " - yours" : ""; }
         <VetoSlider TValue="int" Label="Plan" Max="100" SnapToMarks="true" @bind-Value="_plan">
             <VetoSliderStop Value="0" Label="Free" />
             <VetoSliderStop Value="@(_teamEarly ? 40 : 50)" Label="Team" />
@@ -334,7 +336,7 @@
                 <VetoSliderStop Value="75" Label="Scale" />
             }
             <VetoSliderStop Value="100" Color="var(--veto-color-success)">
-                <strong><VetoIcon Icon="@VetoIcons.Star" /> Business</strong>
+                <strong><VetoIcon Icon="@VetoIcons.Star" /> Business@(picked)</strong>
             </VetoSliderStop>
         </VetoSlider>
 

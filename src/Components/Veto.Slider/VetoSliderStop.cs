@@ -12,6 +12,7 @@ namespace Veto.Components.Slider;
 public sealed class VetoSliderStop : ComponentBase, IDisposable
 {
     private (double, string?, string?, bool) _reported;
+    private VetoSliderStopContent? _outlet;
 
     [CascadingParameter]
     internal VetoSliderStops? Parent { get; set; }
@@ -32,7 +33,18 @@ public sealed class VetoSliderStop : ComponentBase, IDisposable
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    internal VetoSliderMark ToMark () => new(Value, Label) { Color = Color, Content = ChildContent };
+    // Content is drawn through an outlet that reads ChildContent when it renders, not a copy of the
+    // delegate: the slider builds its marks before this stop receives the page's new content.
+    internal VetoSliderMark ToMark () => new(Value, Label) { Color = Color, Content = ChildContent is null ? null : DrawOutlet };
+
+    private void DrawOutlet ( RenderTreeBuilder builder )
+    {
+        builder.OpenComponent<VetoSliderStopContent>(0);
+        builder.AddAttribute(1, nameof(VetoSliderStopContent.Stop), this);
+        builder.CloseComponent();
+    }
+
+    internal void Attach ( VetoSliderStopContent? outlet ) => _outlet = outlet;
 
     private (double, string?, string?, bool) Shown => (Value, Label, Color, ChildContent is not null);
 
@@ -59,6 +71,12 @@ public sealed class VetoSliderStop : ComponentBase, IDisposable
             _reported = shown;
             Parent!.Changed();
         }
+        else
+        {
+            // Same notch, possibly new content: redraw just the label, not the slider - which
+            // would hand this stop its parameters again and loop.
+            _outlet?.Refresh();
+        }
     }
 
     /// <summary>Nothing: the slider draws every notch.</summary>
@@ -68,6 +86,24 @@ public sealed class VetoSliderStop : ComponentBase, IDisposable
 
     /// <inheritdoc />
     public void Dispose () => Parent?.Remove(this);
+}
+
+/// <summary>Draws a <see cref="VetoSliderStop"/>'s current child content under its notch.</summary>
+internal sealed class VetoSliderStopContent : ComponentBase, IDisposable
+{
+    [Parameter]
+    public VetoSliderStop? Stop { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet () => Stop?.Attach(this);
+
+    internal void Refresh () => StateHasChanged();
+
+    /// <inheritdoc />
+    protected override void BuildRenderTree ( RenderTreeBuilder builder ) => builder.AddContent(0, Stop?.ChildContent);
+
+    /// <inheritdoc />
+    public void Dispose () => Stop?.Attach(null);
 }
 
 /// <summary>The <see cref="VetoSliderStop"/> children of one slider. Their order does not matter: a value places each.</summary>

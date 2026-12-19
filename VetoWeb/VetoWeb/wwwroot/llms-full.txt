@@ -3547,6 +3547,7 @@ One notch on a `VetoSlider`'s rail, written in markup instead of `Marks`: for a 
 | `Label` | `string?` |  | The text under the notch. Null, without child content, leaves a bare notch. |
 | `Color` | `string?` |  | The notch's and its label's colour, as any CSS colour. |
 | `ChildContent` | `RenderFragment?` |  | Markup under the notch in place of `Label`, ahead of the slider's `MarkTemplate`. |
+| `Stop` | `VetoSliderStop?` |  |  |
 
 ---
 
