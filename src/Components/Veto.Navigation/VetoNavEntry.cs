@@ -77,6 +77,13 @@ public sealed record VetoNavEntry
     /// </summary>
     public RenderFragment? Content { get; init; }
 
+    /// <summary>
+    /// What a group's open/closed state is kept under. A child component sets it to its own marker id,
+    /// which stays put when siblings behind an <c>@if</c> come and go; null falls back to the entry's
+    /// position in the tree.
+    /// </summary>
+    internal string? StateKey { get; init; }
+
     /// <summary>True when this entry has children and therefore renders as a group.</summary>
     public bool IsGroup => Children.Count > 0;
 

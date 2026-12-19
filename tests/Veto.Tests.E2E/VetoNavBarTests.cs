@@ -251,6 +251,25 @@ public class VetoNavBarTests(BlazorAppFixture app) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task A_group_keeps_its_open_state_when_an_entry_before_it_comes_and_goes()
+    {
+        // Open/closed state used to be kept under the group's position, so Admin appearing in
+        // front of Inputs moved it from slot 3 to 4 and it read slot 4's state - collapsed.
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        var inputs = Component("kids-drawer-inputs");
+        await inputs.ClickAsync();
+        await Expect(inputs).ToHaveAttributeAsync("aria-expanded", "true");
+
+        await Component("opt-admin").ClickAsync();
+        await Expect(Component("kids-drawer-admin")).ToHaveCountAsync(1);
+
+        await Expect(inputs).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(Component("kids-drawer-more")).ToHaveAttributeAsync("aria-expanded", "true");
+    }
+
+    [Fact]
     public async Task An_item_with_content_of_its_own_keeps_the_link()
     {
         await Page.SetViewportSizeAsync(1400, 1000);

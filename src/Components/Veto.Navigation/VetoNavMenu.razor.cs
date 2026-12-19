@@ -169,7 +169,7 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
     /// always visible in the tree.
     /// </summary>
     private bool IsExpanded ( VetoNavEntry entry, string key )
-        => ContainsActive(entry) || (_expanded.TryGetValue(key, out var open) ? open : !entry.Collapsed);
+        => ContainsActive(entry) || (_expanded.TryGetValue(entry.StateKey ?? key, out var open) ? open : !entry.Collapsed);
 
     private bool ContainsActive ( VetoNavEntry entry )
         => entry.Children.Any(child => IsActive(child) || ContainsActive(child));
@@ -177,7 +177,7 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
     private void ToggleGroup ( VetoNavEntry entry, string key, IReadOnlyList<VetoNavEntry> siblings )
     {
         var open = !IsExpanded(entry, key);
-        _expanded[key] = open;
+        _expanded[entry.StateKey ?? key] = open;
 
         if (!open || !Accordion)
         {
@@ -188,11 +188,9 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
 
         for (var i = 0; i < siblings.Count; i++)
         {
-            var sibling = $"{parent}{i}";
-
-            if (sibling != key && siblings[i].IsGroup)
+            if (!ReferenceEquals(siblings[i], entry) && siblings[i].IsGroup)
             {
-                _expanded[sibling] = false;
+                _expanded[siblings[i].StateKey ?? $"{parent}{i}"] = false;
             }
         }
     }

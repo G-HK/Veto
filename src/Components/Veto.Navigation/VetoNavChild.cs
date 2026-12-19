@@ -64,7 +64,8 @@ public abstract class VetoNavChild : ComponentBase, IDisposable
         BorderColor = BorderColor,
         BorderWidth = BorderWidth,
         BorderStyle = BorderStyle,
-        Radius = Radius
+        Radius = Radius,
+        StateKey = MarkerId
     };
 
     /// <inheritdoc />

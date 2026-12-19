@@ -27,8 +27,9 @@
 }
 
 @code {
-    // key is the entry's position in the tree ("2.0.1"), which is what its open/closed state is
-    // kept under - labels repeat, positions do not.
+    // key is the entry's position in the tree ("2.0.1"): what an Items entry's open/closed state is kept
+    // under - labels repeat, positions do not. A child component's entry uses its StateKey instead,
+    // because its position shifts when a sibling behind an @if comes or goes.
     private RenderFragment RenderEntry ( VetoNavEntry entry, int depth, string key, IReadOnlyList<VetoNavEntry> siblings ) =>
         @<li class="veto-nav-menu__item" style="@($"--veto-nav-depth: {depth}")">
             @if (entry.IsGroup)
