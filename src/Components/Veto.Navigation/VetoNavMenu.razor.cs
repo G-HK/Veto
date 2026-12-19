@@ -82,7 +82,6 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
     [Parameter]
     public string? UnderlineColor { get; set; }
 
-    /// <summary>The effect class for the label, or null when the underline is off.</summary>
     /// <summary>
     /// When true, opening a group closes the other groups at the same level, so only one branch
     /// of the tree is open at a time. A group holding the current page stays open regardless.
@@ -109,6 +108,7 @@ public partial class VetoNavMenu : VetoComponentBase, IAsyncDisposable
     [Parameter]
     public int ScrollDuration { get; set; }
 
+    /// <summary>The effect class for the label, or null when the underline is off.</summary>
     private string? UnderlineClass => Underline.ToUnderlineClass();
 
     /// <summary>

@@ -44,7 +44,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoSwitch<TValue>
 
-A sliding on/off control, and - bound to a `bool`? with `VetoToggleBase .ThreeState` set - a three-state one that also carries an indeterminate value for "not answered yet".
+A sliding on/off control, and - bound to a `bool`? with `VetoToggleBase<TValue>.ThreeState` set - a three-state one that also carries an indeterminate value for "not answered yet".
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 

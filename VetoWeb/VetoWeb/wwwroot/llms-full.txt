@@ -115,7 +115,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ### VetoInputBase<TValue>
 
-Base class for every Veto form component. Inherits Blazor's `InputBase `, which is what supplies `@bind-Value`, `ValueExpression`, the ambient `EditContext` and the `FieldIdentifier` used for validation - none of that is re-implemented here. Because C# allows only one base class, this cannot also derive from `VetoComponentBase`. Both classes implement `IVetoComponent` and delegate to the same `VetoComponentCore`, so the shared behaviour is written once.
+Base class for every Veto form component. Inherits Blazor's `InputBase<TValue>`, which is what supplies `@bind-Value`, `ValueExpression`, the ambient `EditContext` and the `FieldIdentifier` used for validation - none of that is re-implemented here. Because C# allows only one base class, this cannot also derive from `VetoComponentBase`. Both classes implement `IVetoComponent` and delegate to the same `VetoComponentCore`, so the shared behaviour is written once.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2510,7 +2510,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ### VetoMainContent
 
-The content region of a `VetoLayout`. Offsets itself from the app bar and the drawer, and owns its own scrolling so the fsrame around it stays put.
+The content region of a `VetoLayout`. Offsets itself from the app bar and the drawer, and owns its own scrolling so the frame around it stays put.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -3008,7 +3008,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Dense` | `bool` |  | Reduces the height of each row. |
 | `Underline` | `VetoUnderline` | `VetoUnderline.None` | Gives each link the underline reveal - a thin neon line growing out from the middle of the label as the row is hovered or focused. Off by default, because a drawer already marks the current page and a menu full of moving lines is busy. |
 | `UnderlineColor` | `string?` |  | The underline's colour. Defaults to the theme's accent. |
-| `Accordion` | `bool` |  | The effect class for the label, or null when the underline is off. |
+| `Accordion` | `bool` |  | When true, opening a group closes the other groups at the same level, so only one branch of the tree is open at a time. A group holding the current page stays open regardless. |
 | `ScrollSpyOffset` | `int` | `96` | How far below the top of the viewport, in pixels, a section's top has to pass before an entry linking to it counts as current - the height of a fixed app bar, plus a little. |
 | `ScrollBehavior` | `VetoScrollBehavior` | `VetoScrollBehavior.Smooth` | How following a section link moves the page to that section. |
 | `ScrollDuration` | `int` |  | With `Smooth`: how long the scroll to a section takes, in milliseconds - raise it for a slower scroll. 0, the default, uses the browser's own smooth scroll, whose speed cannot be set. |
@@ -3153,7 +3153,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoRadio<TValue>
 
-One option of a `VetoRadioGroup `. Renders nothing outside a group.
+One option of a `VetoRadioGroup<TValue>`. Renders nothing outside a group.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -3166,13 +3166,13 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ### VetoRadioGroup<TValue>
 
-One choice out of several, generic over the value type. Options are `VetoRadio ` children - each can carry markup of its own - or generated from `Items`, or both.
+One choice out of several, generic over the value type. Options are `VetoRadio<TValue>` children - each can carry markup of its own - or generated from `Items`, or both.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ChildContent` | `RenderFragment?` |  | The options, as `VetoRadio ` children. Rendered after any `Items`. |
+| `ChildContent` | `RenderFragment?` |  | The options, as `VetoRadio<TValue>` children. Rendered after any `Items`. |
 | `Items` | `IEnumerable<TValue>?` |  | Options generated from data, one radio per item. |
 | `ItemText` | `Func<TValue, string>?` |  | The label of an `Items` option. Defaults to its `ToString()`. |
 | `ItemDisabled` | `Func<TValue, bool>?` |  | Whether an `Items` option is disabled. |
@@ -3423,7 +3423,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoKeyedSelect<TItem, TKey>
 
-A `VetoSelect ` over model objects that binds one of their keys - an id - instead of the object: `Items` are cars, `@bind-Value` is the chosen car's id.
+A `VetoSelect<TValue>` over model objects that binds one of their keys - an id - instead of the object: `Items` are cars, `@bind-Value` is the chosen car's id.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -3453,7 +3453,7 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 ### VetoMultiSelect<TItem>
 
-Picks any number of values from a list, shown as removable chips in the field, with select-all and optional search. Bound to an `IReadOnlyList ` of the items.
+Picks any number of values from a list, shown as removable chips in the field, with select-all and optional search. Bound to an `IReadOnlyList<T>` of the items.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -3651,7 +3651,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoSwitch<TValue>
 
-A sliding on/off control, and - bound to a `bool`? with `VetoToggleBase .ThreeState` set - a three-state one that also carries an indeterminate value for "not answered yet".
+A sliding on/off control, and - bound to a `bool`? with `VetoToggleBase<TValue>.ThreeState` set - a three-state one that also carries an indeterminate value for "not answered yet".
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -3866,7 +3866,7 @@ Inherits `VetoDataComponentBase<TItem>`, so it also takes the shared parameters 
 
 ### VetoTableSortHeader<TItem>
 
-A sortable header cell for `VetoTable `, written in its HeaderTemplate in place of a plain `<th>`. Clicking cycles ascending, descending, then back to the table's own order.
+A sortable header cell for `VetoTable<TItem>`, written in its HeaderTemplate in place of a plain `<th>`. Clicking cycles ascending, descending, then back to the table's own order.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -4141,7 +4141,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoTextArea
 
-A multiline text field bound to a string: `VetoTextBox ` with `VetoTextBox .Multiline` always on and `VetoTextBox .AutoGrow` on by default, so it grows with its content from `Rows` to `MaxRows` lines. Label, helper text, counter, clear button, variants, sizes and validation are the text box's own.
+A multiline text field bound to a string: `VetoTextBox<TValue>` with `VetoTextBox<TValue>.Multiline` always on and `VetoTextBox<TValue>.AutoGrow` on by default, so it grows with its content from `Rows` to `MaxRows` lines. Label, helper text, counter, clear button, variants, sizes and validation are the text box's own.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
