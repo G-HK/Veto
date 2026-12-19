@@ -130,7 +130,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ### VetoMainContent
 
-The content region of a `VetoLayout`. Offsets itself from the app bar and the drawer, and owns its own scrolling so the fsrame around it stays put.
+The content region of a `VetoLayout`. Offsets itself from the app bar and the drawer, and owns its own scrolling so the frame around it stays put.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 

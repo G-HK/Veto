@@ -1,4 +1,4 @@
-#Requires -Version 7
+﻿#Requires -Version 7
 
 <#
 .SYNOPSIS
@@ -34,9 +34,10 @@ function Get-SourceFiles([string] $dir, [string] $filter) {
 # XML doc text -> one line of Markdown.
 function ConvertFrom-XmlDoc([string] $xml) {
     # Only a cref names a type: cref="Veto.Core.VetoInputBase{TValue}" -> `VetoInputBase<TValue>`.
+    # Its angle brackets go in encoded, or the tag strip below eats <TValue> as a tag.
     # <c> text is code and stays verbatim (`cpu.percent`, `window.opener`).
     $t = [regex]::Replace($xml, '<see\s+cref="(?:\w:)?(?:[\w.]+\.)?([^"]+)"\s*/>',
-        { '`' + ($args[0].Groups[1].Value -replace '\{', '<' -replace '\}', '>') + '`' })
+        { '`' + ($args[0].Groups[1].Value -replace '\{', '&lt;' -replace '\}', '&gt;') + '`' })
     $t = $t -replace '<see\s+(?:langword|href)="([^"]+)"\s*/>', '`$1`' `
             -replace '<(?:paramref|typeparamref)\s+name="([^"]+)"\s*/>', '`$1`' `
             -replace '<c>(.*?)</c>', '`$1`' `

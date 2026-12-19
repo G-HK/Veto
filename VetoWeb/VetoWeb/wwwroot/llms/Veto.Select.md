@@ -68,7 +68,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoKeyedSelect<TItem, TKey>
 
-A `VetoSelect ` over model objects that binds one of their keys - an id - instead of the object: `Items` are cars, `@bind-Value` is the chosen car's id.
+A `VetoSelect<TValue>` over model objects that binds one of their keys - an id - instead of the object: `Items` are cars, `@bind-Value` is the chosen car's id.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -97,7 +97,7 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 ### VetoMultiSelect<TItem>
 
-Picks any number of values from a list, shown as removable chips in the field, with select-all and optional search. Bound to an `IReadOnlyList ` of the items.
+Picks any number of values from a list, shown as removable chips in the field, with select-all and optional search. Bound to an `IReadOnlyList<T>` of the items.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
