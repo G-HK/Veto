@@ -57,7 +57,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoRadio<TValue>
 
-One option of a `VetoRadioGroup `. Renders nothing outside a group.
+One option of a `VetoRadioGroup<TValue>`. Renders nothing outside a group.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -70,13 +70,13 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ### VetoRadioGroup<TValue>
 
-One choice out of several, generic over the value type. Options are `VetoRadio ` children - each can carry markup of its own - or generated from `Items`, or both.
+One choice out of several, generic over the value type. Options are `VetoRadio<TValue>` children - each can carry markup of its own - or generated from `Items`, or both.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ChildContent` | `RenderFragment?` |  | The options, as `VetoRadio ` children. Rendered after any `Items`. |
+| `ChildContent` | `RenderFragment?` |  | The options, as `VetoRadio<TValue>` children. Rendered after any `Items`. |
 | `Items` | `IEnumerable<TValue>?` |  | Options generated from data, one radio per item. |
 | `ItemText` | `Func<TValue, string>?` |  | The label of an `Items` option. Defaults to its `ToString()`. |
 | `ItemDisabled` | `Func<TValue, bool>?` |  | Whether an `Items` option is disabled. |

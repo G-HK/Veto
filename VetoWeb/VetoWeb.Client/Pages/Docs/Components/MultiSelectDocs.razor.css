@@ -12,3 +12,12 @@
     border-radius: var(--veto-radius-sm);
     cursor: pointer;
 }
+
+.select-demo__tag {
+    margin-inline-start: var(--veto-space-1);
+    padding: 0 var(--veto-space-1);
+    font-size: var(--veto-font-size-xs);
+    color: var(--veto-color-primary);
+    border: 1px solid currentColor;
+    border-radius: var(--veto-radius-sm);
+}

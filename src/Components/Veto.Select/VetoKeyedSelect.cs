@@ -24,7 +24,7 @@ public class VetoKeyedSelect<TItem, TKey> : VetoSingleSelectBase<TItem, TKey>
     protected override bool HasValue => CurrentValue is not null && !EqualityComparer<TKey>.Default.Equals(CurrentValue, default);
 
     /// <inheritdoc />
-    protected override TItem? SelectedItem => HasValue ? (Items ?? []).FirstOrDefault(IsSelected) : default;
+    protected override TItem? SelectedItem => HasValue ? AllItems.FirstOrDefault(IsSelected) : default;
 
     /// <inheritdoc />
     protected override TKey EmptyValue => default!;
@@ -50,7 +50,7 @@ public class VetoKeyedSelect<TItem, TKey> : VetoSingleSelectBase<TItem, TKey>
         [NotNullWhen(false)] out string? validationErrorMessage )
     {
         // A posted form names the option by its key.
-        foreach (var item in Items ?? [])
+        foreach (var item in AllItems)
         {
             var key = ItemKey(item);
             if (string.Equals(key?.ToString(), value, StringComparison.Ordinal))

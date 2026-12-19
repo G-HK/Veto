@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using System.Globalization;
@@ -75,9 +76,37 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
     /// <inheritdoc />
     protected override string RootClass => "veto-gantt";
 
-    /// <summary>The rows to chart. Hierarchy comes from each item's <c>ParentId</c>.</summary>
+    private readonly VetoGanttTasks _tasks;
+    private bool _tasksChanged;
+
+    /// <summary>Starts with no rows written as children.</summary>
+    public VetoGantt () => _tasks = new(OnTasksChanged);
+
+    /// <summary>The rows to chart. Hierarchy comes from each item's <c>ParentId</c>. <see cref="VetoGanttTask"/> children follow them.</summary>
     [Parameter]
     public IReadOnlyList<VetoGanttItem> Items { get; set; } = [];
+
+    /// <summary>
+    /// <see cref="VetoGanttTask"/> children: rows written in markup, nested for hierarchy, listed
+    /// after <see cref="Items"/> in markup order.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Markup for each row's label in the panel on the left, in place of its name. The indent,
+    /// the expand toggle and selection stay the chart's.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<VetoGanttItem>? RowTemplate { get; set; }
+
+    /// <summary>
+    /// Markup for the text on each bar, in place of its name, when <see cref="ShowBarLabels"/> is
+    /// on. The bar is a button, so keep it to text and icons; its drag handles and progress fill
+    /// stay the chart's.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<VetoGanttItem>? BarTemplate { get; set; }
 
     /// <summary>How much time one column covers. Supports <c>@bind-Scale</c>.</summary>
     [Parameter]
@@ -707,6 +736,43 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
 
     private VetoGanttTimeline Timeline { get; set; } = default!;
 
+    /// <summary><see cref="Items"/>, then the <see cref="VetoGanttTask"/> children, their nesting as <c>ParentId</c>.</summary>
+    private IReadOnlyList<VetoGanttItem> SourceItems
+    {
+        get
+        {
+            if (_tasks.IsEmpty)
+            {
+                return Items;
+            }
+
+            var items = new List<VetoGanttItem>(Items);
+            _tasks.AppendTo(items);
+            return items;
+        }
+    }
+
+    /// <summary>The id of the hidden element that holds the tasks' markers.</summary>
+    private string TasksId => $"{ElementId}-tasks";
+
+    // A task arrived, left or changed. Rebuilt once at the next render rather than per task, so a
+    // plan written as fifty tasks is laid out once, not fifty times, as it first registers.
+    private void OnTasksChanged ()
+    {
+        _tasksChanged = true;
+        StateHasChanged();
+    }
+
+    /// <summary>Called at the top of each render: lays the rows out again if a task changed.</summary>
+    private void RebuildIfTasksChanged ()
+    {
+        if (_tasksChanged)
+        {
+            _tasksChanged = false;
+            Rebuild();
+        }
+    }
+
     /// <summary>The items plus any rows <see cref="GroupBy"/> makes. What every lookup works from.</summary>
     private IReadOnlyList<VetoGanttItem> AllItems { get; set; } = [];
 
@@ -834,16 +900,18 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
     /// </summary>
     private void Rebuild ()
     {
+        var items = SourceItems;
+
         // A category's colour is taken from the rows in it rather than configured separately,
         // so the filter doubles as a colour key and the two can never disagree.
-        Categories = [.. Items
+        Categories = [.. items
             .Where(i => !string.IsNullOrWhiteSpace(i.Category))
             .GroupBy(i => i.Category!)
             .Select(g => new Category(
                 g.Key,
                 g.Select(i => i.Color).FirstOrDefault(c => c is not null) ?? BarColor))];
 
-        AllItems = WithGroups();
+        AllItems = WithGroups(items);
 
         var visible = Filter().Select(Resolve).ToList();
 
@@ -981,22 +1049,22 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
     /// The items with a row added per <see cref="GroupBy"/> key, each group placed where its
     /// first job was, and its jobs moved under it.
     /// </summary>
-    private IReadOnlyList<VetoGanttItem> WithGroups ()
+    private IReadOnlyList<VetoGanttItem> WithGroups ( IReadOnlyList<VetoGanttItem> items )
     {
         _groupIds.Clear();
 
         if (GroupBy is null)
         {
-            return Items;
+            return items;
         }
 
-        var ids = Items.Select(i => i.Id).ToHashSet();
+        var ids = items.Select(i => i.Id).ToHashSet();
         var members = new Dictionary<string, List<VetoGanttItem>>();
 
         string? KeyOf ( VetoGanttItem item ) =>
             item.ParentId is null || !ids.Contains(item.ParentId) ? GroupBy(item) : null;
 
-        foreach (var item in Items)
+        foreach (var item in items)
         {
             if (KeyOf(item) is { } key)
             {
@@ -1009,10 +1077,10 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
             }
         }
 
-        var result = new List<VetoGanttItem>(Items.Count + members.Count);
+        var result = new List<VetoGanttItem>(items.Count + members.Count);
         var emitted = new HashSet<string>();
 
-        foreach (var item in Items)
+        foreach (var item in items)
         {
             if (KeyOf(item) is not { } key)
             {
@@ -1706,9 +1774,28 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
 
     // ------------------------------------------------------------------ Scrolling
 
+    // Written in code: Razor does not resolve the internal host as a component.
+    private void TaskHost ( RenderTreeBuilder builder )
+    {
+        builder.OpenComponent<VetoGanttTaskHost>(0);
+        builder.AddComponentParameter(1, nameof(VetoGanttTaskHost.Tasks), _tasks);
+        builder.AddComponentParameter(2, nameof(VetoGanttTaskHost.ChildContent), ChildContent);
+        builder.CloseComponent();
+    }
+
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync ( bool firstRender )
     {
+        // A task an @if added after the first render registered last, and a keyed loop may have
+        // reordered its tasks; put them where they are written.
+        if (_tasks.TakeUnsorted()
+            && await InvokeModuleAsync<string[]>("idsInOrder", TasksId, $"[{VetoGanttTasks.MarkerAttribute}]") is { } ids
+            && _tasks.Sort(ids))
+        {
+            Rebuild();
+            StateHasChanged();
+        }
+
         if (firstRender)
         {
             await LoadOverridesAsync();
@@ -2007,6 +2094,7 @@ public partial class VetoGantt : VetoComponentBase, IAsyncDisposable
     /// <inheritdoc />
     public async ValueTask DisposeAsync ()
     {
+        _tasks.Close();
         _clock?.Dispose();
 
         if (_observedScrollerId is not null)

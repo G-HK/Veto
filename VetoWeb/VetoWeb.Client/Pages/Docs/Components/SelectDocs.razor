@@ -21,6 +21,32 @@
         </VetoStack>
     </DemoBlock>
 
+    <DemoBlock TestId="demo-children"
+               Title="Options as children"
+               Description="VetoSelectOption writes the options in markup, like a native select's option elements: no list field, and labels straight from the page's localizer or fields. Allow Urgent and it lands under High, where it is written, not at the end. Someday is disabled. High draws its own row, while the field still shows its Text. Alongside Items, the children come after them."
+               Code="@ChildrenCode">
+        <VetoStack Gap="VetoSpacing.Small" Align="VetoAlign.Stretch">
+            <VetoSelect TValue="string" TestId="level" Label="Priority" @bind-Value="_level">
+                <VetoSelectOption Value='"low"' Text="Low" />
+                <VetoSelectOption Value='"normal"' Text="Normal" />
+                <VetoSelectOption Value='"high"' Text="High">
+                    High <span class="select-demo__tag" data-testid="level-tag">recommended</span>
+                </VetoSelectOption>
+                @if (_canEscalate)
+                {
+                    <VetoSelectOption Value='"urgent"' Text="Urgent" />
+                }
+                <VetoSelectOption Value='"someday"' Text="Someday" Disabled="true" />
+            </VetoSelect>
+            <VetoStack Orientation="VetoOrientation.Horizontal" Gap="VetoSpacing.Medium" Align="VetoAlign.Center">
+                <VetoButton Size="VetoSize.Small" Variant="VetoVariant.Outlined" TestId="opt-urgent" OnClick="() => _canEscalate = !_canEscalate">
+                    @(_canEscalate ? "Hide Urgent" : "Allow Urgent")
+                </VetoButton>
+                <span class="demo-value" data-testid="level-value">@(_level ?? "none")</span>
+            </VetoStack>
+        </VetoStack>
+    </DemoBlock>
+
     <DemoBlock TestId="demo-search"
                Title="Searchable"
                Description="Searchable turns the field into a search box: typing filters the options, the first match is highlighted, and Enter picks it."
@@ -110,6 +136,7 @@
     </DemoBlock>
 
     <ParameterTable TestId="parameters" Rows="Parameters" />
+    <ParameterTable Title="VetoSelectOption" TestId="option-parameters" Rows="OptionRows" />
 
 </DocsPage>
 
@@ -138,6 +165,8 @@
     private readonly string[] _priorities = ["Low", "Normal", "High", "Urgent"];
 
     private string? _country = "Belgium";
+    private string? _level = "normal";
+    private bool _canEscalate;
     private string? _zone;
     private Person? _assignee;
     private string? _size = "Medium";
@@ -153,7 +182,8 @@
     private static readonly ParameterTable.Row[] Parameters =
     [
         new("Value", "TValue?", "default", "The chosen option. Use @bind-Value."),
-        new("Items", "IEnumerable<TValue>?", "null", "The options."),
+        new("Items", "IEnumerable<TValue>?", "null", "The options. VetoSelectOption children follow them."),
+        new("ChildContent", "RenderFragment?", "null", "VetoSelectOption children: options written in markup, in markup order."),
         new("ItemText", "Func<TValue, string>?", "ToString()", "An option's text, also used by search and type-ahead."),
         new("ItemDisabled", "Func<TValue, bool>?", "null", "Whether an option is disabled: shown, skipped by the keyboard, not pickable."),
         new("ItemTemplate", "RenderFragment<TValue>?", "null", "Markup for an option in the list."),
@@ -175,6 +205,36 @@
         new("Disabled / ReadOnly / Required", "bool", "false", "Disabled and read-only never open."),
         new("OnValueChanged", "EventCallback<TValue?>", "—", "Raised after the bound value changes.")
     ];
+
+    private static readonly ParameterTable.Row[] OptionRows =
+    [
+        new("Value", "TItem", "required", "The option. Its type is the select's; set TItem only when a literal's type differs (Value=\"1\" in a select of long)."),
+        new("Text", "string?", "ItemText, then ToString()", "Shown in the list, the field and chips; matched by search and type-ahead."),
+        new("Disabled", "bool", "false", "Shown, skipped by the keyboard, not pickable."),
+        new("ChildContent", "RenderFragment?", "null", "This option's row in the list, ahead of ItemTemplate. The field still shows Text.")
+    ];
+
+    private const string ChildrenCode = """
+        <VetoSelect TValue="string" Label="Priority" @bind-Value="_level">
+            <VetoSelectOption Value='"low"' Text="Low" />                @* or Text="@L["Low"]" *@
+            <VetoSelectOption Value='"normal"' Text="Normal" />
+            <VetoSelectOption Value='"high"' Text="High">
+                High <span class="tag">recommended</span>
+            </VetoSelectOption>
+            @if (_canEscalate)
+            {
+                <VetoSelectOption Value='"urgent"' Text="Urgent" />   @* lands under High *@
+            }
+            <VetoSelectOption Value='"someday"' Text="Someday" Disabled="true" />
+        </VetoSelect>
+
+        <VetoButton OnClick="() => _canEscalate = !_canEscalate">Allow Urgent</VetoButton>
+
+        @code {
+            private string? _level = "normal";
+            private bool _canEscalate;
+        }
+        """;
 
     private const string BasicCode = """
         <VetoSelect TValue="string" Label="Country" Placeholder="Choose a country"

@@ -115,7 +115,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ### VetoInputBase<TValue>
 
-Base class for every Veto form component. Inherits Blazor's `InputBase `, which is what supplies `@bind-Value`, `ValueExpression`, the ambient `EditContext` and the `FieldIdentifier` used for validation - none of that is re-implemented here. Because C# allows only one base class, this cannot also derive from `VetoComponentBase`. Both classes implement `IVetoComponent` and delegate to the same `VetoComponentCore`, so the shared behaviour is written once.
+Base class for every Veto form component. Inherits Blazor's `InputBase<TValue>`, which is what supplies `@bind-Value`, `ValueExpression`, the ambient `EditContext` and the `FieldIdentifier` used for validation - none of that is re-implemented here. Because C# allows only one base class, this cannot also derive from `VetoComponentBase`. Both classes implement `IVetoComponent` and delegate to the same `VetoComponentCore`, so the shared behaviour is written once.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -961,6 +961,30 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 }
 ```
 
+Rows can also be written as `VetoGanttTask` children, after any `Items`. Nesting is the hierarchy, so there are no ids repeated as `ParentId`. A task takes `VetoGanttItem`'s fields, and one behind an `@if` still lands where it is written. Each task is a component, so give a plan of several hundred rows as `Items`. `RowTemplate` and `BarTemplate` draw each row's label and the text on its bar; selection, dragging and the keyboard stay the chart's.
+
+```razor
+<VetoGantt View="VetoGanttView.Schedule" OnItemChanged="Save">
+    <BarTemplate Context="item">@item.Name @(item.Progress is { } done ? $"{done:P0}" : null)</BarTemplate>
+    <ChildContent>
+        <VetoGanttTask Id="platform" Name="Platform" Start="new(2026, 3, 2)" End="new(2026, 4, 10)">
+            <VetoGanttTask Id="design" Name="Design system" Start="new(2026, 3, 2)" End="new(2026, 3, 13)" Progress="1" />
+            <VetoGanttTask Id="shell" Name="App shell" Start="new(2026, 3, 9)" End="new(2026, 3, 24)" DependsOn='["design"]' />
+        </VetoGanttTask>
+        @if (_showLaunch)
+        {
+            <VetoGanttTask Id="ship" Name="Ship" Start="new(2026, 5, 1)" End="new(2026, 5, 1)" IsMilestone="true" />
+        }
+    </ChildContent>
+</VetoGantt>
+
+@code {
+    private bool _showLaunch = true;
+
+    private void Save ( VetoGanttChange change ) { /* store change.Start / change.End for change.Id */ }
+}
+```
+
 ## Documentation
 
 Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/gantt`. Source and issues: https://github.com/G-HK/Veto
@@ -975,7 +999,10 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IReadOnlyList<VetoGanttItem>` | `[]` | The rows to chart. Hierarchy comes from each item's `ParentId`. |
+| `Items` | `IReadOnlyList<VetoGanttItem>` | `[]` | The rows to chart. Hierarchy comes from each item's `ParentId`. `VetoGanttTask` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoGanttTask` children: rows written in markup, nested for hierarchy, listed after `Items` in markup order. |
+| `RowTemplate` | `RenderFragment<VetoGanttItem>?` |  | Markup for each row's label in the panel on the left, in place of its name. The indent, the expand toggle and selection stay the chart's. |
+| `BarTemplate` | `RenderFragment<VetoGanttItem>?` |  | Markup for the text on each bar, in place of its name, when `ShowBarLabels` is on. The bar is a button, so keep it to text and icons; its drag handles and progress fill stay the chart's. |
 | `Scale` | `VetoGanttScale` | `VetoGanttScale.Day` | How much time one column covers. Supports `@bind-Scale`. |
 | `ScaleChanged` | `EventCallback<VetoGanttScale>` |  | Raised when the scale changes. |
 | `Search` | `string?` |  | The text filter applied to row names. Supports `@bind-Search`. |
@@ -1071,6 +1098,28 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `PersistKey` | `string?` |  | Remembers this reader's edits in their own browser, under this key. Null stores nothing. |
 | `PersistenceModuleUrl` | `string?` | `"https://cdn.jsdelivr.net/npm/@electric-sql/pglite/dist/index.js"` | Where PGlite is loaded from. Null skips it and stores edits in `localStorage` instead, which is also what happens if the module cannot be fetched. |
 | `ShowResetButton` | `bool` | `true` | Shows a control that clears everything stored about this reader for this chart. |
+
+### VetoGanttTask
+
+One row of a `VetoGantt`, written in markup instead of `Items`. Nesting is the hierarchy: a task's child tasks sit under it. For a plan that is a tree, labels from the page's localizer or fields, or a row behind an `@if`.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Id` | `string` | `default!` | **Required.** Identifies the row. Must be unique across the chart. |
+| `Name` | `string` | `default!` | **Required.** The row's name, shown in the panel on the left and on its bar. |
+| `Start` | `DateOnly` |  | **Required.** The day the work starts, inclusive. |
+| `End` | `DateOnly` |  | **Required.** The day the work ends, inclusive. Equal to `Start` for a single day. |
+| `StartTime` | `TimeOnly?` |  | The time of day the work starts on `Start`. Null starts it at the beginning of the day. |
+| `EndTime` | `TimeOnly?` |  | The time of day the work ends on `End`. Null runs it to the end of the day. |
+| `Progress` | `double?` |  | How far along the work is, from 0 to 1. Null hides the progress fill. |
+| `Color` | `string?` |  | The bar's colour, as any CSS colour. Falls back to the chart's default. |
+| `Category` | `string?` |  | A label used for grouping and filtering - a team, a status, a workstream. |
+| `IsMilestone` | `bool` |  | Renders the row as a single point in time rather than a bar. |
+| `Description` | `string?` |  | Extra detail shown in the row's tooltip. |
+| `DependsOn` | `IReadOnlyList<string>?` |  | The ids of rows - tasks or `Items` - that must finish before this one starts. |
+| `RowHeight` | `double?` |  | This row's height in pixels, overriding the chart's `RowHeight`. |
+| `ParentId` | `string?` |  | For a top-level task only: the id of an `Items` row to sit under. A nested task's parent is the task around it, so setting this there is an error. |
+| `ChildContent` | `RenderFragment?` |  | The tasks under this one. |
 
 ---
 
@@ -2538,7 +2587,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ### VetoMainContent
 
-The content region of a `VetoLayout`. Offsets itself from the app bar and the drawer, and owns its own scrolling so the fsrame around it stays put.
+The content region of a `VetoLayout`. Offsets itself from the app bar and the drawer, and owns its own scrolling so the frame around it stays put.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -2821,7 +2870,9 @@ Section links such as `/#services` are marked while their section is on screen: 
 
 `VetoNavBar` takes `Variant` (how the current page is marked: `Text`, `Underlined`, `Filled`, `Soft`, `Outlined`), `Color`, `Size`, `Gap`, `MarkColor`, `TextColor`, `BorderColor`, `BorderWidth`, `BorderStyle` and `Radius`; past those, set the `--veto-nav-bar-*` variables yourself. A `VetoNavEntry` can take its own `Color`, `BorderColor`, `BorderWidth`, `BorderStyle` and `Radius`, which win for that entry alone - in `VetoNavMenu` too, whose rows read them as the `--veto-nav-menu-*` variables.
 
-`ItemTemplate` replaces what each entry shows - icon, label, badge - in both `VetoNavMenu` and `VetoNavBar`; the link around it, and its active state, stay the component's.
+`ItemTemplate` replaces what each entry shows - icon, label, badge - in both `VetoNavMenu` and `VetoNavBar`; the link around it, and its active state, stay the component's. A `VetoNavEntry`'s own `Content` does the same for that entry alone, ahead of the template.
+
+Entries can also be written as `VetoNavItem` and `VetoNavGroup` children, after any `Items`: their labels can use the page's localizer or fields, an entry can sit behind an `@if` or come from a loop, and each keeps its place in the markup even when it appears later. An item's child content is its own `Content`. Groups nest in `VetoNavMenu`. `VetoBreadcrumb` children keep their markup place behind an `@if` too.
 
 Part of [Veto](https://github.com/G-HK/Veto), a Blazor component library with no third-party dependencies. Install the `Veto` package instead to get every component at once.
 
@@ -2863,7 +2914,22 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 
 <VetoBreadcrumbs Items="Trail" />
 
+@* The same navigation, written as children. *@
+<VetoNavMenu>
+    <VetoNavItem Href="/" Label="Home" Icon="@VetoIcons.Home" MatchExact="true" />
+    @if (_isAdmin)
+    {
+        <VetoNavItem Href="/admin" Label="Admin" />   @* stays second, even when it appears later *@
+    }
+    <VetoNavGroup Label="Guides">
+        <VetoNavItem Href="/guides/install" Label="Install" />
+        <VetoNavItem Href="/status" Label="Status"><span class="dot"></span> Status</VetoNavItem>
+    </VetoNavGroup>
+</VetoNavMenu>
+
 @code {
+    private bool _isAdmin;
+
     private static readonly IReadOnlyList<VetoNavEntry> Nav =
     [
         new() { Label = "Home", Href = "/", Icon = VetoIcons.Home, MatchExact = true },
@@ -2940,13 +3006,14 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ### VetoNavBar
 
-A horizontal navigation bar for an app bar: inline links on wide screens, folded into a menu below a breakpoint. Takes the same `VetoNavEntry` list as `VetoNavMenu`, so one list feeds the drawer, the bar and the footer.
+A horizontal navigation bar for an app bar: inline links on wide screens, folded into a menu below a breakpoint. Takes the same `VetoNavEntry` list as `VetoNavMenu`, so one list feeds the drawer, the bar and the footer - or the same `VetoNavItem` and `VetoNavGroup` children.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IReadOnlyList<VetoNavEntry>` | `[]` | The entries to render. |
+| `Items` | `IReadOnlyList<VetoNavEntry>` | `[]` | The entries to render. `VetoNavItem` and `VetoNavGroup` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoNavItem` and `VetoNavGroup` entries, drawn after `Items` in markup order, and any other content, rendered after the links. |
 | `ItemTemplate` | `RenderFragment<VetoNavEntry>?` |  | Replaces each entry's contents - icon, label and badge - inline, in the dropdowns and in the collapsed menu. The link around it, its href, its active state and `aria-current` stay the component's. `Underline` applies only to the default contents. |
 | `Label` | `string` | `"Main"` | The bar's accessible name, which distinguishes it from other nav landmarks. |
 | `CollapseBelow` | `VetoBreakpoint` | `VetoBreakpoint.Medium` | Below this screen width the links fold into a menu. `ExtraSmall` never folds them. |
@@ -2967,23 +3034,58 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `ScrollBehavior` | `VetoScrollBehavior` | `VetoScrollBehavior.Smooth` | How following a section link moves the page to that section. |
 | `ScrollDuration` | `int` |  | With `Smooth`: how long the scroll to a section takes, in milliseconds - raise it for a slower scroll. 0, the default, uses the browser's own smooth scroll, whose speed cannot be set. |
 
+### VetoNavGroup
+
+A collapsible group of a `VetoNavMenu`, or a dropdown of a `VetoNavBar`, written as a child. Its own children are its entries.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Label` | `string` | `""` | **Required.** The text shown for the entry, and its accessible name. |
+| `Icon` | `string?` |  | SVG markup for the entry's icon, normally a constant from `VetoIcons`. |
+| `Color` | `string?` |  | This entry's colour, as any CSS colour: its text, and its mark while it is current. |
+| `BorderColor` | `string?` |  | This entry's border colour, as any CSS colour. On its own it gives a 1px border. |
+| `BorderWidth` | `string?` |  | This entry's border width, as any CSS length. On its own it draws the border in the text colour. |
+| `BorderStyle` | `VetoBorderStyle?` |  | This entry's border style. |
+| `Radius` | `string?` |  | This entry's corner radius, as any CSS length - `999px` for a pill. |
+| `Collapsed` | `bool` |  | Starts the group closed. The reader can still open it, and a group holding the current page is always open. |
+| `ChildContent` | `RenderFragment?` |  | The group's entries: `VetoNavItem` and nested `VetoNavGroup` children. |
+
+### VetoNavItem
+
+One link of a `VetoNavMenu` or `VetoNavBar`, written as a child rather than passed in `Items`.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Label` | `string` | `""` | **Required.** The text shown for the entry, and its accessible name. |
+| `Icon` | `string?` |  | SVG markup for the entry's icon, normally a constant from `VetoIcons`. |
+| `Color` | `string?` |  | This entry's colour, as any CSS colour: its text, and its mark while it is current. |
+| `BorderColor` | `string?` |  | This entry's border colour, as any CSS colour. On its own it gives a 1px border. |
+| `BorderWidth` | `string?` |  | This entry's border width, as any CSS length. On its own it draws the border in the text colour. |
+| `BorderStyle` | `VetoBorderStyle?` |  | This entry's border style. |
+| `Radius` | `string?` |  | This entry's corner radius, as any CSS length - `999px` for a pill. |
+| `Href` | `string?` |  | Where the entry navigates. A fragment (`/#services`) links to a section of the page. |
+| `Badge` | `string?` |  | Short trailing text - a count, a status, "new". |
+| `MatchExact` | `bool` |  | Matches the current URL only exactly, rather than as a prefix. Set this on a root link such as "/", which would otherwise match every page. |
+| `Disabled` | `bool` |  | Shows the entry but makes it not activatable. |
+| `ChildContent` | `RenderFragment?` |  | Replaces this entry's icon, label and badge, ahead of the host's `ItemTemplate`. The link around it, its href and `aria-current` stay the host's. |
+
 ### VetoNavMenu
 
-A vertical navigation list, normally the contents of a `VetoDrawer`. Takes its entries as data rather than markup, so the same navigation can feed a drawer, a dock and a footer without being written out three times.
+A vertical navigation list, normally the contents of a `VetoDrawer`. Takes its entries as data, so the same navigation can feed a drawer, a dock and a footer without being written out three times - or as `VetoNavItem` and `VetoNavGroup` children, when they need the page's members, an `@if` or markup of their own.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IReadOnlyList<VetoNavEntry>` | `[]` | The entries to render. |
+| `Items` | `IReadOnlyList<VetoNavEntry>` | `[]` | The entries to render. `VetoNavItem` and `VetoNavGroup` children follow them. |
 | `ItemTemplate` | `RenderFragment<VetoNavEntry>?` |  | Replaces each entry's contents - icon, label and badge; a group keeps its chevron. The link or button around it, its href, its active state and `aria-current` stay the component's. `Underline` and `IconsOnly` apply only to the default contents. |
-| `ChildContent` | `RenderFragment?` |  | Extra content rendered after the list. |
+| `ChildContent` | `RenderFragment?` |  | `VetoNavItem` and `VetoNavGroup` entries, drawn after `Items` in markup order, and any other content, rendered after the list. |
 | `Label` | `string` | `"Main"` | The menu's accessible name, which distinguishes it from other nav landmarks. |
 | `IconsOnly` | `bool` |  | Hides the labels and shows icons only, for when the drawer is collapsed to a rail. Labels remain in the markup as accessible names. |
 | `Dense` | `bool` |  | Reduces the height of each row. |
 | `Underline` | `VetoUnderline` | `VetoUnderline.None` | Gives each link the underline reveal - a thin neon line growing out from the middle of the label as the row is hovered or focused. Off by default, because a drawer already marks the current page and a menu full of moving lines is busy. |
 | `UnderlineColor` | `string?` |  | The underline's colour. Defaults to the theme's accent. |
-| `Accordion` | `bool` |  | The effect class for the label, or null when the underline is off. |
+| `Accordion` | `bool` |  | When true, opening a group closes the other groups at the same level, so only one branch of the tree is open at a time. A group holding the current page stays open regardless. |
 | `ScrollSpyOffset` | `int` | `96` | How far below the top of the viewport, in pixels, a section's top has to pass before an entry linking to it counts as current - the height of a fixed app bar, plus a little. |
 | `ScrollBehavior` | `VetoScrollBehavior` | `VetoScrollBehavior.Smooth` | How following a section link moves the page to that section. |
 | `ScrollDuration` | `int` |  | With `Smooth`: how long the scroll to a section takes, in milliseconds - raise it for a slower scroll. 0, the default, uses the browser's own smooth scroll, whose speed cannot be set. |
@@ -3128,7 +3230,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoRadio<TValue>
 
-One option of a `VetoRadioGroup `. Renders nothing outside a group.
+One option of a `VetoRadioGroup<TValue>`. Renders nothing outside a group.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -3141,13 +3243,13 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 
 ### VetoRadioGroup<TValue>
 
-One choice out of several, generic over the value type. Options are `VetoRadio ` children - each can carry markup of its own - or generated from `Items`, or both.
+One choice out of several, generic over the value type. Options are `VetoRadio<TValue>` children - each can carry markup of its own - or generated from `Items`, or both.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ChildContent` | `RenderFragment?` |  | The options, as `VetoRadio ` children. Rendered after any `Items`. |
+| `ChildContent` | `RenderFragment?` |  | The options, as `VetoRadio<TValue>` children. Rendered after any `Items`. |
 | `Items` | `IEnumerable<TValue>?` |  | Options generated from data, one radio per item. |
 | `ItemText` | `Func<TValue, string>?` |  | The label of an `Items` option. Defaults to its `ToString()`. |
 | `ItemDisabled` | `Func<TValue, bool>?` |  | Whether an `Items` option is disabled. |
@@ -3371,6 +3473,21 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 @code { IReadOnlyList<string> _chosen = []; }
 ```
 
+Options can also be written as `VetoSelectOption` children, in all three, after any `Items`: for a short fixed list, labels from the page's localizer or fields, or an option behind an `@if`, which still lands where it is written. Its type comes from `Value`. Child content draws that option's row, ahead of `ItemTemplate`; the field and chips show its `Text`.
+
+```razor
+<VetoSelect TValue="string" Label="Priority" @bind-Value="_priority">
+    <VetoSelectOption Value='"low"' Text="Low" />
+    <VetoSelectOption Value='"high"' Text="High">High <span class="badge">recommended</span></VetoSelectOption>
+    @if (_canEscalate)
+    {
+        <VetoSelectOption Value='"urgent"' Text="Urgent" Disabled="_frozen" />
+    }
+</VetoSelect>
+
+@code { string? _priority = "low"; bool _canEscalate = true, _frozen; }
+```
+
 All three follow the WAI-ARIA combobox pattern: Arrow Down, Enter or Space open the list; arrows, Home/End and Page Up/Down move the highlight (skipping disabled options); typing letters jumps to a match; Enter picks; Escape and Tab close. Focus stays on the field and the highlighted option is announced through `aria-activedescendant`.
 
 The list opens in the browser's top layer, so no ancestor with `overflow: hidden` or its own stacking context can clip or cover it. It does not yet flip above a field near the bottom of the screen.
@@ -3383,13 +3500,14 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoKeyedSelect<TItem, TKey>
 
-A `VetoSelect ` over model objects that binds one of their keys - an id - instead of the object: `Items` are cars, `@bind-Value` is the chosen car's id.
+A `VetoSelect<TValue>` over model objects that binds one of their keys - an id - instead of the object: `Items` are cars, `@bind-Value` is the chosen car's id.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IEnumerable<TItem>?` |  | The options. |
+| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption ` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption ` children: options written in markup, listed after `Items` in markup order. |
 | `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
 | `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
 | `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
@@ -3412,13 +3530,14 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 ### VetoMultiSelect<TItem>
 
-Picks any number of values from a list, shown as removable chips in the field, with select-all and optional search. Bound to an `IReadOnlyList ` of the items.
+Picks any number of values from a list, shown as removable chips in the field, with select-all and optional search. Bound to an `IReadOnlyList<T>` of the items.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IEnumerable<TItem>?` |  | The options. |
+| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption ` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption ` children: options written in markup, listed after `Items` in markup order. |
 | `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
 | `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
 | `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
@@ -3451,7 +3570,8 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Items` | `IEnumerable<TItem>?` |  | The options. |
+| `Items` | `IEnumerable<TItem>?` |  | The options. `VetoSelectOption ` children follow them. |
+| `ChildContent` | `RenderFragment?` |  | `VetoSelectOption ` children: options written in markup, listed after `Items` in markup order. |
 | `ItemText` | `Func<TItem, string>?` |  | An option's text: shown in the list, matched by search and type-ahead. Defaults to `ToString()`. |
 | `ItemDisabled` | `Func<TItem, bool>?` |  | Whether an option is disabled: shown, but cannot be picked or highlighted. |
 | `ItemTemplate` | `RenderFragment<TItem>?` |  | Markup for an option in the list, in place of its text. |
@@ -3470,6 +3590,17 @@ Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed 
 | `ValueTemplate` | `RenderFragment<TItem>?` |  | Markup for the chosen option in the closed field, in place of its text. |
 | `ValueText` | `Func<TItem, string>?` |  | The chosen option's text in the field, when it should differ from its text in the list - say a car's engine and power after its name. Defaults to `ItemText`. |
 | `Color` | `VetoColor` | `VetoColor.Primary` | The accent of the open field and the highlighted option. |
+
+### VetoSelectOption<TItem>
+
+One option of a `VetoSelect `, `VetoMultiSelect` or `VetoKeyedSelect `, written in markup instead of `Items`: for a short fixed list, a label from the page's localizer or fields, an option behind an `@if`, or one option drawn its own way.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Value` | `TItem` | `default!` | **Required.** The option: what picking it gives the select. |
+| `Text` | `string?` |  | Shown in the list and the field, matched by search and type-ahead. Defaults to the select's `ItemText`, then `ToString()`. |
+| `Disabled` | `bool` |  | Shown, but cannot be picked or highlighted. |
+| `ChildContent` | `RenderFragment?` |  | This option's row in the list, ahead of the select's `ItemTemplate`. The field and chips still show `Text`. |
 
 ---
 
@@ -3597,7 +3728,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoSwitch<TValue>
 
-A sliding on/off control, and - bound to a `bool`? with `VetoToggleBase .ThreeState` set - a three-state one that also carries an indeterminate value for "not answered yet".
+A sliding on/off control, and - bound to a `bool`? with `VetoToggleBase<TValue>.ThreeState` set - a three-state one that also carries an indeterminate value for "not answered yet".
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -3812,7 +3943,7 @@ Inherits `VetoDataComponentBase<TItem>`, so it also takes the shared parameters 
 
 ### VetoTableSortHeader<TItem>
 
-A sortable header cell for `VetoTable `, written in its HeaderTemplate in place of a plain `<th>`. Clicking cycles ascending, descending, then back to the table's own order.
+A sortable header cell for `VetoTable<TItem>`, written in its HeaderTemplate in place of a plain `<th>`. Clicking cycles ascending, descending, then back to the table's own order.
 
 Inherits `VetoComponentBase`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
@@ -4087,7 +4218,7 @@ Every parameter, with a live demo, is documented on the Veto docs site at `/docs
 
 ### VetoTextArea
 
-A multiline text field bound to a string: `VetoTextBox ` with `VetoTextBox .Multiline` always on and `VetoTextBox .AutoGrow` on by default, so it grows with its content from `Rows` to `MaxRows` lines. Label, helper text, counter, clear button, variants, sizes and validation are the text box's own.
+A multiline text field bound to a string: `VetoTextBox<TValue>` with `VetoTextBox<TValue>.Multiline` always on and `VetoTextBox<TValue>.AutoGrow` on by default, so it grows with its content from `Rows` to `MaxRows` lines. Label, helper text, counter, clear button, variants, sizes and validation are the text box's own.
 
 Inherits `VetoInputBase<TValue>`, so it also takes the shared parameters listed in https://veto.blackpanda.be/llms/Veto.Core.md.
 
