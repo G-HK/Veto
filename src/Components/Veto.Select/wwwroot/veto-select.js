@@ -34,3 +34,8 @@ export function open(id, activeId) {
 export function reveal(id) {
     document.getElementById(id)?.scrollIntoView({ block: 'nearest' });
 }
+
+/** The ids of the elements matching selector inside the element with this id, in markup order. */
+export function idsInOrder(id, selector) {
+    return Array.from(document.getElementById(id)?.querySelectorAll(selector) ?? [], element => element.id);
+}

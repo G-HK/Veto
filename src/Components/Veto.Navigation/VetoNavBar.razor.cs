@@ -7,7 +7,8 @@ namespace Veto.Components.Navigation;
 /// <summary>
 /// A horizontal navigation bar for an app bar: inline links on wide screens, folded into a menu
 /// below a breakpoint. Takes the same <see cref="VetoNavEntry"/> list as <see cref="VetoNavMenu"/>,
-/// so one list feeds the drawer, the bar and the footer.
+/// so one list feeds the drawer, the bar and the footer - or the same <see cref="VetoNavItem"/>
+/// and <see cref="VetoNavGroup"/> children.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -39,6 +40,7 @@ namespace Veto.Components.Navigation;
 public partial class VetoNavBar : VetoComponentBase, IAsyncDisposable
 {
     private VetoNavTracker _tracker = default!;
+    private VetoNavChildren _children = default!;
 
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
@@ -49,9 +51,16 @@ public partial class VetoNavBar : VetoComponentBase, IAsyncDisposable
     /// <inheritdoc />
     protected override string RootClass => "veto-nav-bar";
 
-    /// <summary>The entries to render.</summary>
+    /// <summary>The entries to render. <see cref="VetoNavItem"/> and <see cref="VetoNavGroup"/> children follow them.</summary>
     [Parameter]
     public IReadOnlyList<VetoNavEntry> Items { get; set; } = [];
+
+    /// <summary>
+    /// <see cref="VetoNavItem"/> and <see cref="VetoNavGroup"/> entries, drawn after
+    /// <see cref="Items"/> in markup order, and any other content, rendered after the links.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Replaces each entry's contents - icon, label and badge - inline, in the dropdowns and in
@@ -164,13 +173,29 @@ public partial class VetoNavBar : VetoComponentBase, IAsyncDisposable
     private string? UnderlineHostClass =>
         Underline == VetoUnderline.None ? null : "veto-underline-host";
 
-    /// <inheritdoc />
-    protected override void OnInitialized () =>
-        _tracker = new VetoNavTracker(Navigation, JS, () => InvokeAsync(StateHasChanged));
+    /// <summary><see cref="Items"/>, then the child entries.</summary>
+    private IReadOnlyList<VetoNavEntry> Entries => _children.IsEmpty ? Items : [.. Items, .. _children.Entries()];
+
+    /// <summary>An entry's own content, else the <see cref="ItemTemplate"/>; null for the default.</summary>
+    private RenderFragment? CustomContent ( VetoNavEntry entry ) => entry.Content ?? ItemTemplate?.Invoke(entry);
 
     /// <inheritdoc />
-    protected override Task OnAfterRenderAsync ( bool firstRender ) =>
-        _tracker.WatchAsync(RootElement, Visible ? Items : [], ScrollSpyOffset, ScrollBehavior, ScrollDuration);
+    protected override void OnInitialized ()
+    {
+        _tracker = new VetoNavTracker(Navigation, JS, () => InvokeAsync(StateHasChanged));
+        _children = new VetoNavChildren(StateHasChanged);
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync ( bool firstRender )
+    {
+        if (await _children.AfterRenderAsync(JS, RootElement))
+        {
+            StateHasChanged();
+        }
+
+        await _tracker.WatchAsync(RootElement, Visible ? Entries : [], ScrollSpyOffset, ScrollBehavior, ScrollDuration);
+    }
 
     // The fold at the breakpoint, from Core's display utilities: CSS only, right on the first paint.
     private string? ListClass =>
@@ -215,5 +240,9 @@ public partial class VetoNavBar : VetoComponentBase, IAsyncDisposable
         TestId is null ? null : $"{TestId}-menu-{entry.Slug}";
 
     /// <inheritdoc />
-    public ValueTask DisposeAsync () => _tracker.DisposeAsync();
+    public ValueTask DisposeAsync ()
+    {
+        _children.Close();
+        return _tracker.DisposeAsync();
+    }
 }

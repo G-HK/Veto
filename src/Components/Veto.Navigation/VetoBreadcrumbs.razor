@@ -2,13 +2,6 @@
 @inherits Veto.Core.VetoComponentBase
 @using Veto.Components.Icon
 
-@* Children register with this component and draw nothing themselves, so the trail is laid out
-   in one place. Rendered first, and outside the nav, so the registrations exist by the time
-   the list below is built. *@
-<CascadingValue Value="this" IsFixed="true">
-    @ChildContent
-</CascadingValue>
-
 @if (Visible)
 {
     <nav @ref="RootElement"
@@ -76,6 +69,12 @@
                 </li>
             }
         </ol>
+
+        @* Children register with this component and leave only a hidden marker, so the trail is
+           laid out in one place. Inside the nav, so the markers can be found to keep markup order. *@
+        <CascadingValue Value="this" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
     </nav>
 }
 

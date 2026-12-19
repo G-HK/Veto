@@ -1585,4 +1585,132 @@ public class VetoGanttTests(BlazorAppFixture app) : VetoPageTest(app)
         Assert.False(prevented);
         await Expect(Component("paging-week-context-menu")).ToHaveCountAsync(0);
     }
+
+    // The "Tasks as children" demo: a chart (kids) of VetoGanttTask children - Platform with
+    // Design system and App shell nested from a loop, Beta behind an @if (opt-beta), and a Launch
+    // milestone - with a RowTemplate and a BarTemplate, reporting edits to kids-note.
+
+    private async Task<string[]> SidebarIdsAsync(string chart) =>
+        [.. (await Component($"{chart}-sidebar").Locator(".veto-gantt__row--label")
+            .EvaluateAllAsync<string[]>("rows => rows.map(r => r.dataset.testid)"))
+            .Select(id => id.Replace($"{chart}-label-", ""))];
+
+    [Fact]
+    public async Task Tasks_written_as_children_draw_like_items()
+    {
+        await Page.SetViewportSizeAsync(1500, 1000);
+        await GotoComponentAsync(Route);
+
+        Assert.Equal(["platform", "design", "shell", "launch"], await SidebarIdsAsync("kids"));
+        await Expect(Component("kids-bar-launch")).ToHaveClassAsync(new Regex(@"\bveto-gantt__milestone\b"));
+        await Expect(Component("kids-bar-platform")).ToHaveClassAsync(new Regex(@"\bveto-gantt__bar--summary\b"));
+        await Expect(Component("kids-link-design-shell")).ToHaveCountAsync(1);
+        await Expect(Component("kids-link-shell-launch")).ToHaveCountAsync(1);
+    }
+
+    [Fact]
+    public async Task Nesting_is_the_hierarchy_and_a_parent_task_collapses()
+    {
+        await Page.SetViewportSizeAsync(1500, 1000);
+        await GotoComponentAsync(Route);
+
+        await Expect(Component("kids-label-design")).ToHaveAttributeAsync("style", new Regex("--veto-gantt-depth: 1"));
+        await Expect(Component("kids-label-platform")).ToHaveAttributeAsync("style", new Regex("--veto-gantt-depth: 0"));
+
+        await Component("kids-twisty-platform").ClickAsync();
+        await Expect(Component("kids-twisty-platform")).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(Component("kids-label-design")).ToHaveCountAsync(0);
+
+        await Component("kids-twisty-platform").ClickAsync();
+        await Expect(Component("kids-label-design")).ToBeVisibleAsync();
+    }
+
+    [Fact]
+    public async Task Reordering_a_keyed_loop_reorders_the_rows()
+    {
+        // Blazor moves keyed tasks without creating any, so no task registers; the chart has to
+        // notice the markers moved.
+        await Page.SetViewportSizeAsync(1500, 1000);
+        await GotoComponentAsync(Route);
+
+        await Component("opt-reverse").ClickAsync();
+        await Expect(Component("kids-sidebar").Locator(".veto-gantt__row--label").Nth(1))
+            .ToHaveAttributeAsync("data-testid", "kids-label-shell");
+        Assert.Equal(["platform", "shell", "design", "launch"], await SidebarIdsAsync("kids"));
+
+        await Component("opt-reverse").ClickAsync();
+        await Expect(Component("kids-sidebar").Locator(".veto-gantt__row--label").Nth(1))
+            .ToHaveAttributeAsync("data-testid", "kids-label-design");
+    }
+
+    [Fact]
+    public async Task A_task_behind_an_if_takes_its_place_in_the_plan()
+    {
+        await Page.SetViewportSizeAsync(1500, 1000);
+        await GotoComponentAsync(Route);
+
+        await Component("opt-beta").ClickAsync();
+
+        // Between Platform and Launch, where it is written - not last, where it registered.
+        await Expect(Component("kids-label-beta")).ToBeVisibleAsync();
+        Assert.Equal(["platform", "design", "shell", "beta", "launch"], await SidebarIdsAsync("kids"));
+        await Expect(Component("kids-link-shell-beta")).ToHaveCountAsync(1);
+
+        await Component("opt-beta").ClickAsync();
+        await Expect(Component("kids-label-beta")).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    public async Task Dragging_a_child_task_reports_the_change()
+    {
+        await Page.SetViewportSizeAsync(1500, 1000);
+        await GotoComponentAsync(Route);
+        await Expect(Page.Locator(".veto-gantt[data-testid='kids']")).ToHaveAttributeAsync("data-draggable", "true", new() { Timeout = 15_000 });
+
+        var bar = Component("kids-bar-shell");
+        await bar.ScrollIntoViewIfNeededAsync();
+        var box = await bar.BoundingBoxAsync() ?? throw new InvalidOperationException("The shell bar has no box.");
+        var x = box.X + box.Width / 2;
+        var y = box.Y + box.Height / 2;
+
+        await Page.Mouse.MoveAsync((float)x, (float)y);
+        await Page.Mouse.DownAsync();
+        await Page.Mouse.MoveAsync((float)(x + 120), (float)y, new() { Steps = 8 });
+        await Page.Mouse.UpAsync();
+
+        await Expect(Component("kids-note")).ToHaveTextAsync(new Regex("^shell: Moved by [1-9]"));
+    }
+
+    [Fact]
+    public async Task Row_and_bar_templates_replace_the_label_and_text_and_keep_the_chart_working()
+    {
+        await Page.SetViewportSizeAsync(1500, 1000);
+        await GotoComponentAsync(Route);
+
+        await Expect(Component("kids-label-launch").GetByTestId("kids-tag-launch")).ToHaveTextAsync("milestone");
+        await Expect(Component("kids-label-design").Locator(".gantt-demo__tag")).ToHaveCountAsync(0);
+        await Expect(Component("kids-bar-design").GetByTestId("kids-done-design")).ToHaveTextAsync(new Regex(@"^100\s?%$"));
+
+        // Selection and the keyboard still belong to the chart.
+        await Component("kids-bar-design").ClickAsync();
+        await Expect(Component("kids-label-design")).ToHaveClassAsync(new Regex(@"\bveto-gantt__row--selected\b"));
+
+        await Expect(Page.Locator(".veto-gantt[data-testid='kids']")).ToHaveAttributeAsync("data-draggable", "true", new() { Timeout = 15_000 });
+        await Component("kids-bar-design").FocusAsync();
+        await Page.Keyboard.PressAsync("ArrowRight");
+        await Expect(Component("kids-note")).ToHaveTextAsync(new Regex("^design: Moved by 1"));
+    }
+
+    [Fact]
+    public async Task Child_tasks_are_in_the_prerendered_html()
+    {
+        // The HTML the server sends, before WebAssembly starts: tasks register while the chart
+        // renders, so their rows only show if it lays itself out again there and then.
+        var response = await Page.APIRequest.GetAsync($"{App.BaseUrl}/{Route}");
+        var html = await response.TextAsync();
+
+        Assert.Contains("data-testid=\"kids-label-design\"", html);
+        Assert.Contains("data-testid=\"kids-bar-launch\"", html);
+        Assert.DoesNotContain("data-testid=\"kids-label-beta\"", html);
+    }
 }

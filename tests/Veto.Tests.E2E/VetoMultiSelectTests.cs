@@ -157,4 +157,61 @@ public class VetoMultiSelectTests ( BlazorAppFixture app ) : VetoPageTest(app)
         await Page.GetByTestId("days-submit").ClickAsync();
         await Expect(Page.GetByTestId("days-saved")).ToBeVisibleAsync();
     }
+
+    // The "Options as children" demo: Toppings (toppings) written as VetoSelectOption children -
+    // Cheese, Basil (with a row of its own), Truffle behind an @if, Anchovies disabled, Olives.
+
+    [Fact]
+    public async Task Options_written_as_children_toggle_and_chip_by_their_text ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Expect(Page.GetByTestId("toppings-chip")).ToHaveCountAsync(1);
+        await Expect(Page.GetByTestId("toppings-chip")).ToContainTextAsync("Cheese");
+
+        await Combo("toppings").ClickAsync();
+        await Option("toppings", "Olives").ClickAsync();
+
+        await Expect(Page.GetByTestId("toppings-value")).ToHaveTextAsync("cheese, olives");
+        await Expect(Page.GetByTestId("toppings-chip").Nth(1)).ToContainTextAsync("Olives");
+    }
+
+    [Fact]
+    public async Task A_child_option_behind_an_if_takes_its_place_in_the_list ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Page.GetByTestId("opt-truffle").ClickAsync();
+        await Combo("toppings").ClickAsync();
+
+        // Third, where it is written - not last, where it registered.
+        await Expect(List("toppings").GetByRole(AriaRole.Option))
+            .ToHaveTextAsync([new Regex("Cheese"), new Regex("Basil"), new Regex("Truffle"), new Regex("Anchovies"), new Regex("Olives")]);
+    }
+
+    [Fact]
+    public async Task A_disabled_child_option_cannot_be_picked ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Combo("toppings").ClickAsync();
+        await Expect(Option("toppings", "Anchovies")).ToHaveAttributeAsync("aria-disabled", "true");
+
+        await Option("toppings", "Anchovies").ClickAsync(new() { Force = true });
+        await Expect(Page.GetByTestId("toppings-value")).ToHaveTextAsync("cheese");
+    }
+
+    [Fact]
+    public async Task A_child_option_draws_its_own_row_and_its_chip_shows_its_text ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Combo("toppings").ClickAsync();
+        await Expect(Page.GetByTestId("toppings-tag")).ToHaveTextAsync("fresh");
+
+        await Page.GetByTestId("toppings-tag").ClickAsync();
+        await Expect(Page.GetByTestId("toppings-value")).ToHaveTextAsync("cheese, basil");
+        await Expect(Page.GetByTestId("toppings-chip").Nth(1)).ToContainTextAsync("Basil");
+        await Expect(Page.GetByTestId("toppings-chip").Nth(1)).Not.ToContainTextAsync("fresh");
+    }
 }

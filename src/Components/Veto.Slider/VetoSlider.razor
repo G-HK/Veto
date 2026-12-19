@@ -37,7 +37,7 @@
                 @foreach (var mark in VisibleMarks)
                 {
                     <span class="veto-slider__mark"
-                          style="left:@(PercentCss(mark.Value))%"
+                          style="@MarkStyle(mark)"
                           data-active="@(IsSelected(mark.Value) ? "true" : "false")"></span>
                 }
             </div>
@@ -100,11 +100,24 @@
                 <div class="veto-slider__mark-labels" aria-hidden="true">
                     @foreach (var mark in VisibleMarks)
                     {
-                        @if (mark.Label is not null)
+                        @if (HasMarkLabel(mark))
                         {
                             <span class="veto-slider__mark-label"
-                                  style="left:@(PercentCss(mark.Value))%"
-                                  data-active="@(IsSelected(mark.Value) ? "true" : "false")">@mark.Label</span>
+                                  style="@MarkStyle(mark)"
+                                  data-active="@(IsSelected(mark.Value) ? "true" : "false")">
+                                @if (mark.Content is not null)
+                                {
+                                    @mark.Content
+                                }
+                                else if (MarkTemplate is not null)
+                                {
+                                    @MarkTemplate(mark)
+                                }
+                                else
+                                {
+                                    @mark.Label
+                                }
+                            </span>
                         }
                     }
                 </div>
@@ -121,5 +134,8 @@
         {
             <p class="veto-slider__message" id="@HelperId">@HelperText</p>
         }
+
+        @* VetoSliderStop children register with the slider and draw nothing. *@
+        <CascadingValue Value="_stops" IsFixed="true">@ChildContent</CascadingValue>
     </div>
 }

@@ -5,7 +5,7 @@ namespace Veto.Layouts.Shell;
 
 /// <summary>
 /// The content region of a <see cref="VetoLayout"/>. Offsets itself from the app bar and the
-/// drawer, and owns its own scrolling so the fsrame around it stays put.
+/// drawer, and owns its own scrolling so the frame around it stays put.
 /// </summary>
 public partial class VetoMainContent : VetoComponentBase, IDisposable
 {

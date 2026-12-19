@@ -39,6 +39,20 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 }
 ```
 
+Bands colour stretches of the dial, from `Bands` or as `VetoGaugeZone` children, which can follow the page's state or sit behind an `@if`. `Width` (a share of the track) and `Opacity` customize one band, on a zone or a `VetoGaugeBand`; `--veto-gauge-band-width` and `--veto-gauge-band-opacity` set them for all.
+
+```razor
+<VetoGauge Needle="true" Value="_rpm" Max="8000" FollowBands="true">
+    <VetoGaugeZone From="6500" To="_redline" Color="var(--veto-color-warning)" Label="Approaching the line" />
+    <VetoGaugeZone From="_redline" To="8000" Color="var(--veto-color-danger)" Label="Red line" Width="0.5" />
+</VetoGauge>
+
+@code {
+    private double _rpm = 3200;
+    private double _redline = 7200;
+}
+```
+
 ## Documentation
 
 Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/gauge`. Source and issues: https://github.com/G-HK/Veto
