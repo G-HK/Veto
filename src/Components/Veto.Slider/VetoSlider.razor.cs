@@ -44,6 +44,10 @@ public partial class VetoSlider<TValue> : VetoInputBase<TValue>
     private bool _resync;
 
     private IReadOnlyList<VetoSliderMark> _marks = [];
+    private readonly VetoSliderStops _stops;
+
+    /// <summary>Starts with no stops written as children.</summary>
+    public VetoSlider () => _stops = new(OnStopsChanged);
 
     /// <inheritdoc />
     protected override string RootClass => "veto-slider";
@@ -78,10 +82,21 @@ public partial class VetoSlider<TValue> : VetoInputBase<TValue>
     /// <summary>
     /// The notches on the rail. Each carries a position on the slider's own scale and,
     /// optionally, a label - a number for a plain scale, a word where the number means nothing
-    /// to the reader. Supplying this overrides <see cref="ShowMarks"/>.
+    /// to the reader. Supplying this, or <see cref="VetoSliderStop"/> children, overrides <see cref="ShowMarks"/>.
     /// </summary>
     [Parameter]
     public IReadOnlyList<VetoSliderMark>? Marks { get; set; }
+
+    /// <summary><see cref="VetoSliderStop"/> children: notches written in markup, alongside <see cref="Marks"/>.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Markup under every notch, in place of its <c>Label</c>. A <see cref="VetoSliderStop"/>'s
+    /// own child content still wins for that stop.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<VetoSliderMark>? MarkTemplate { get; set; }
 
     /// <summary>
     /// When true and no <see cref="Marks"/> are supplied, lays out a labelled notch every
@@ -186,7 +201,28 @@ public partial class VetoSlider<TValue> : VetoInputBase<TValue>
 
     private IReadOnlyList<VetoSliderMark> VisibleMarks => _marks;
 
-    private bool HasMarkLabels => _marks.Any(m => m.Label is not null);
+    private bool HasMarkLabels => _marks.Any(HasMarkLabel);
+
+    private bool HasMarkLabel ( VetoSliderMark mark ) => mark.Content is not null || MarkTemplate is not null || mark.Label is not null;
+
+    private string MarkStyle ( VetoSliderMark mark )
+        => mark.Color is null
+            ? $"left:{PercentCss(mark.Value)}%"
+            : $"left:{PercentCss(mark.Value)}%;--veto-slider-mark-color:{VetoEffects.SafeColor(mark.Color)}";
+
+    // A stop arrived, left or changed what it shows.
+    private void OnStopsChanged ()
+    {
+        _marks = BuildMarks();
+        StateHasChanged();
+    }
+
+    /// <inheritdoc />
+    protected override void Dispose ( bool disposing )
+    {
+        _stops.Close();
+        base.Dispose(disposing);
+    }
 
     private bool HasLabel => !string.IsNullOrWhiteSpace(Label);
 
@@ -284,9 +320,11 @@ public partial class VetoSlider<TValue> : VetoInputBase<TValue>
 
     private IReadOnlyList<VetoSliderMark> BuildMarks ()
     {
-        if (Marks is { Count: > 0 })
+        var explicitMarks = _stops.IsEmpty ? Marks ?? [] : [.. Marks ?? [], .. _stops.Marks];
+
+        if (explicitMarks.Count > 0)
         {
-            return [.. Marks.Where(m => m.Value >= MinNumber && m.Value <= MaxNumber)];
+            return [.. explicitMarks.Where(m => m.Value >= MinNumber && m.Value <= MaxNumber)];
         }
 
         if (!ShowMarks)

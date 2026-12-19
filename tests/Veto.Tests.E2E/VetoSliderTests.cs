@@ -293,4 +293,113 @@ public class VetoSliderTests ( BlazorAppFixture app ) : VetoPageTest(app)
         await Expect(root).Not.ToHaveAttributeAsync("data-value", "99");
         await Expect(root).ToHaveAttributeAsync("data-upper-value", "99");
     }
+
+    // The "Stops as children" demo: a Plan slider (plan) of VetoSliderStop children - Free, Team
+    // (moved by opt-move), Scale behind an @if (opt-scale), Business with its own markup - and an
+    // Opening hours range (hours) mixing Marks, a MarkTemplate and a Closing stop.
+
+    private ILocator MarkLabels ( string testId ) => Component(testId).Locator(".veto-slider__mark-label");
+
+    private ILocator Notches ( string testId ) => Component(testId).Locator(".veto-slider__mark");
+
+    private Task<string> TokenColorAsync ( string token )
+        => Page.EvaluateAsync<string>(
+            "t => { const p = document.createElement('span'); p.style.color = `var(${t})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; }",
+            token);
+
+    [Fact]
+    public async Task Stops_written_as_children_label_and_snap_like_marks ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Expect(MarkLabels("plan")).ToHaveTextAsync([new Regex("^Free$"), new Regex("^Team$"), new Regex("Business")]);
+        await Expect(Page.GetByTestId("plan-best")).ToBeVisibleAsync();
+
+        // Even stops are handed to the browser as the step, as Marks are.
+        await Expect(Lower("plan")).ToHaveAttributeAsync("step", "50");
+        await Lower("plan").FocusAsync();
+        await Lower("plan").PressAsync("ArrowRight");
+        await Expect(Component("plan")).ToHaveAttributeAsync("data-value", "100");
+        await Expect(Page.GetByTestId("plan-output")).ToHaveTextAsync("100");
+    }
+
+    [Fact]
+    public async Task A_stops_content_follows_the_page_while_its_notch_stays_put ()
+    {
+        // The notch at 100 does not move, so only the content changes - which the slider used
+        // to miss, keeping the label it built before the stop received the new content.
+        await GotoComponentAsync(Route);
+
+        await Expect(Page.GetByTestId("plan-best")).Not.ToContainTextAsync("yours");
+        await Lower("plan").FocusAsync();
+        await Lower("plan").PressAsync("ArrowRight");
+
+        await Expect(Page.GetByTestId("plan-best")).ToContainTextAsync("yours");
+    }
+
+    [Fact]
+    public async Task A_stop_behind_an_if_adds_a_notch_that_snapping_takes_in ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Page.GetByTestId("opt-scale").ClickAsync();
+        await Expect(Notches("plan")).ToHaveCountAsync(4);
+        await Expect(MarkLabels("plan").Filter(new() { HasText = "Scale" })).ToHaveAttributeAsync("style", new Regex("left:75%"));
+
+        await Lower("plan").FillAsync("70");
+        await Expect(Component("plan")).ToHaveAttributeAsync("data-value", "75");
+
+        await Page.GetByTestId("opt-scale").ClickAsync();
+        await Expect(Notches("plan")).ToHaveCountAsync(3);
+    }
+
+    [Fact]
+    public async Task Changing_a_stops_value_moves_its_notch_and_snapping_follows ()
+    {
+        await GotoComponentAsync(Route);
+
+        var team = MarkLabels("plan").Filter(new() { HasText = "Team" });
+        await Expect(team).ToHaveAttributeAsync("style", new Regex("left:50%"));
+
+        await Page.GetByTestId("opt-move").ClickAsync();
+        await Expect(team).ToHaveAttributeAsync("style", new Regex("left:40%"));
+
+        await Lower("plan").FillAsync("45");
+        await Expect(Component("plan")).ToHaveAttributeAsync("data-value", "40");
+    }
+
+    [Fact]
+    public async Task A_mark_template_draws_every_label_but_a_stops_own_content_wins ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Expect(MarkLabels("hours")).ToHaveTextAsync(["6:00", "9:00", "12:00", "15:00", "18:00", "Closing"]);
+        await Expect(Page.GetByTestId("hours-close")).ToBeVisibleAsync();
+    }
+
+    [Fact]
+    public async Task A_colour_tints_a_notch_and_its_label_on_a_stop_or_a_mark ()
+    {
+        await GotoComponentAsync(Route);
+
+        var warning = await TokenColorAsync("--veto-color-warning");
+        var danger = await TokenColorAsync("--veto-color-danger");
+
+        await Expect(MarkLabels("hours").Filter(new() { HasText = "12:00" })).ToHaveCSSAsync("color", warning);
+        await Expect(MarkLabels("hours").Filter(new() { HasText = "Closing" })).ToHaveCSSAsync("color", danger);
+        await Expect(Notches("hours").Last).ToHaveCSSAsync("background-color", danger);
+    }
+
+    [Fact]
+    public async Task A_range_snaps_both_thumbs_to_marks_and_stops ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Upper("hours").FillAsync("21");
+        await Expect(Component("hours")).ToHaveAttributeAsync("data-upper-value", "22");
+
+        await Lower("hours").FillAsync("11");
+        await Expect(Component("hours")).ToHaveAttributeAsync("data-value", "12");
+        await Expect(Page.GetByTestId("hours-output")).ToHaveTextAsync("12–22");
+    }
 }

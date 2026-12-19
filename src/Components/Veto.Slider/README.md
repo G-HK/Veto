@@ -37,6 +37,20 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
             @bind-Value="_volume" />
 ```
 
+Notches come from `Marks`, from `ShowMarks` / `MarkEvery`, or from `VetoSliderStop` children, which can follow the page's state, sit behind an `@if`, or carry markup of their own under the notch. `Color` tints a notch and its label, on a stop or a `VetoSliderMark`; `MarkTemplate` draws every label, and a stop's own content wins over it. `--veto-slider-mark-color` sets the colour for all of them.
+
+```razor
+<VetoSlider TValue="int" Label="Plan" SnapToMarks="true" @bind-Value="_plan">
+    <VetoSliderStop Value="0" Label="Free" />
+    <VetoSliderStop Value="@_teamAt" Label="Team" />
+    <VetoSliderStop Value="100" Color="var(--veto-color-success)">
+        <strong>★ Business</strong>
+    </VetoSliderStop>
+</VetoSlider>
+
+@code { int _plan = 50; double _teamAt = 50; }
+```
+
 ## Documentation
 
 Every parameter, with a live demo, is documented on the Veto docs site at `/docs/components/slider`. Source and issues: https://github.com/G-HK/Veto
