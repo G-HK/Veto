@@ -151,7 +151,7 @@
                                      IsSelected="IsSelected"
                                      IsDisabled="@(item => IsItemDisabled(item) || (AtLimit && !IsSelected(item)))"
                                      Text="TextOf"
-                                     Template="ItemTemplate"
+                                     Template="RowTemplate"
                                      OnPick="PickAsync"
                                      Multiple="true"
                                      Popover="false"
@@ -171,6 +171,15 @@
         else if (!string.IsNullOrWhiteSpace(HelperText))
         {
             <p class="veto-multi-select__message" id="@HelperId">@HelperText</p>
+        }
+
+        @* VetoSelectOption children register with the select and leave only a marker each, kept
+           here so their markup order can be read. *@
+        @if (ChildContent is not null)
+        {
+            <span id="@DeclaredOptionsId" hidden>
+                <CascadingValue Value="DeclaredOptions" IsFixed="true">@ChildContent</CascadingValue>
+            </span>
         }
     </div>
 }

@@ -14,8 +14,9 @@
         @* Inline links. Below the breakpoint the CSS hides these and shows the menu instead -
            both are always rendered, so the switch needs no JavaScript and no breakpoint
            provider, and is right on the first, prerendered paint. *@
+        @{ var entries = Entries; }
         <ul class="veto-nav-bar__list @ListClass">
-            @foreach (var entry in Items)
+            @foreach (var entry in entries)
             {
                 <li class="veto-nav-bar__item">
                     @if (entry.IsGroup)
@@ -24,7 +25,7 @@
                                   Icon="@entry.Icon"
                                   Variant="VetoVariant.Text"
                                   Class="@($"veto-nav-bar__group {(entry.Children.Any(IsCurrent) ? "veto-nav-bar__group--active" : null)}")"
-                                  TriggerContent="@(ItemTemplate is null ? null : RenderTrigger(entry))"
+                                  TriggerContent="@(CustomContent(entry) is null ? null : RenderTrigger(entry))"
                                   Style="@ItemStyle(entry)"
                                   TestId="@EntryTestId(entry)">
                             @foreach (var child in entry.Children)
@@ -63,7 +64,7 @@
                   Variant="VetoVariant.Text"
                   Class="@($"veto-nav-bar__menu {MenuClass}")"
                   TestId="@(TestId is null ? null : $"{TestId}-menu")">
-            @foreach (var entry in Items)
+            @foreach (var entry in entries)
             {
                 @if (entry.IsGroup)
                 {
@@ -80,15 +81,20 @@
                 }
             }
         </VetoMenu>
+
+        @* Child entries register here and leave only a hidden marker; anything else shows after the links. *@
+        <CascadingValue Value="_children" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
     </nav>
 }
 
 @code {
     private RenderFragment RenderContents ( VetoNavEntry entry ) =>
         @<text>
-            @if (ItemTemplate is not null)
+            @if (CustomContent(entry) is { } custom)
             {
-                @ItemTemplate(entry)
+                @custom
             }
             else
             {
@@ -107,15 +113,15 @@
     // A templated group trigger keeps its chevron: VetoMenu drops its own with custom content.
     private RenderFragment RenderTrigger ( VetoNavEntry entry ) =>
         @<text>
-            @ItemTemplate!(entry)
+            @CustomContent(entry)
             <VetoIcon Icon="@VetoIcons.ChevronDown" />
         </text>;
 
     private RenderFragment RenderMenuItem ( VetoNavEntry entry, string? testId ) =>
         @<VetoMenuItem Text="@(entry.Badge is null ? entry.Label : $"{entry.Label} ({entry.Badge})")"
                        Href="@entry.Href"
-                       Icon="@(ItemTemplate is null ? entry.Icon : null)"
-                       ChildContent="@(ItemTemplate?.Invoke(entry))"
+                       Icon="@(CustomContent(entry) is null ? entry.Icon : null)"
+                       ChildContent="@CustomContent(entry)"
                        Disabled="@entry.Disabled"
                        Selected="@IsCurrent(entry)"
                        Style="@MenuItemStyle(entry)"

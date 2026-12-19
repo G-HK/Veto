@@ -84,6 +84,23 @@ public class VetoBreadcrumbsTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task A_step_behind_an_if_takes_its_place_in_the_trail ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Page.GetByTestId("opt-components").ClickAsync();
+
+        // Third, where it is written - not last, where it registered.
+        await Expect(Steps("children")).ToHaveCountAsync(4);
+        await Expect(Page.GetByTestId("children-item-2")).ToContainTextAsync("Components");
+        await Expect(Page.GetByTestId("children-item-3")).ToContainTextAsync("Breadcrumbs");
+        await Expect(Page.GetByTestId("children-item-3")).ToHaveAttributeAsync("data-current", "true");
+
+        await Page.GetByTestId("opt-components").ClickAsync();
+        await Expect(Steps("children")).ToHaveCountAsync(3);
+    }
+
+    [Fact]
     public async Task A_trail_without_links_renders_no_links_at_all ()
     {
         await GotoComponentAsync(Route);

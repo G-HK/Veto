@@ -209,4 +209,105 @@ public class VetoNavBarTests(BlazorAppFixture app) : VetoPageTest(app)
         await Expect(Component("shop-cart")).ToHaveAttributeAsync("href", "/docs/components/card");
         await Expect(Component("shop-home")).ToHaveAttributeAsync("aria-current", "page");
     }
+
+    // The "Entries as children" demo: one fragment of VetoNavItem / VetoNavGroup children drawn by a
+    // bar (kids) and a drawer (kids-drawer), with an Admin item behind an @if (opt-admin).
+
+    [Fact]
+    public async Task Entries_written_as_children_draw_like_the_list()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        await Expect(Component("kids-overview")).ToHaveAttributeAsync("href", "/docs/components/nav-bar");
+        await Expect(Component("kids-overview")).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(Component("kids-drawer-overview")).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(Component("kids-status")).ToHaveAttributeAsync("href", "/docs/components/gauge");
+
+        await Component("kids-more-trigger").ClickAsync();
+        await Expect(Component("kids-link")).ToBeVisibleAsync();
+        await Expect(Component("kids-link")).ToHaveAttributeAsync("href", "/docs/components/link");
+    }
+
+    [Fact]
+    public async Task An_entry_behind_an_if_takes_its_place_in_the_markup()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        await Expect(Component("kids-admin")).ToHaveCountAsync(0);
+        await Component("opt-admin").ClickAsync();
+
+        // Second, where it is written - not last, where it registered.
+        await Expect(Component("kids").Locator(".veto-nav-bar__list > li"))
+            .ToHaveTextAsync([new Regex("Overview"), new Regex("Admin"), new Regex("Status"), new Regex("More")]);
+        await Expect(Component("kids-drawer").Locator(":scope > ul > li"))
+            .ToHaveTextAsync([new Regex("Overview"), new Regex("Admin"), new Regex("Status"), new Regex("More"), new Regex("Inputs")]);
+        await Expect(Component("kids-admin")).ToHaveAttributeAsync("href", "/docs/components/table");
+
+        await Component("opt-admin").ClickAsync();
+        await Expect(Component("kids-admin")).ToHaveCountAsync(0);
+        await Expect(Component("kids-drawer-admin")).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    public async Task A_group_keeps_its_open_state_when_an_entry_before_it_comes_and_goes()
+    {
+        // Open/closed state used to be kept under the group's position, so Admin appearing in
+        // front of Inputs moved it from slot 3 to 4 and it read slot 4's state - collapsed.
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        var inputs = Component("kids-drawer-inputs");
+        await inputs.ClickAsync();
+        await Expect(inputs).ToHaveAttributeAsync("aria-expanded", "true");
+
+        await Component("opt-admin").ClickAsync();
+        await Expect(Component("kids-drawer-admin")).ToHaveCountAsync(1);
+
+        await Expect(inputs).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(Component("kids-drawer-more")).ToHaveAttributeAsync("aria-expanded", "true");
+    }
+
+    [Fact]
+    public async Task An_item_with_content_of_its_own_keeps_the_link()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        await Expect(Component("kids-status").GetByTestId("status-dot")).ToHaveCountAsync(1);
+        await Expect(Component("kids-status").Locator(".veto-nav-bar__label")).ToHaveCountAsync(0);
+        await Expect(Component("kids-status")).ToHaveAttributeAsync("href", "/docs/components/gauge");
+        await Expect(Component("kids-drawer-status").GetByTestId("status-dot")).ToHaveCountAsync(1);
+        await Expect(Component("kids-drawer-status").Locator(".veto-nav-menu__label")).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    public async Task Groups_written_as_children_nest_in_the_drawer()
+    {
+        await Page.SetViewportSizeAsync(1400, 1000);
+        await GotoComponentAsync(Route);
+
+        await Expect(Component("kids-drawer-inputs")).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(Component("kids-drawer-text-box")).ToHaveCountAsync(0);
+
+        await Component("kids-drawer-inputs").ClickAsync();
+
+        await Expect(Component("kids-drawer-text-box")).ToHaveAttributeAsync("href", "/docs/components/text-box");
+        await Expect(Component("kids-drawer-choice")).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(Component("kids-drawer-select")).ToHaveAttributeAsync("href", "/docs/components/select");
+    }
+
+    [Fact]
+    public async Task Child_entries_are_in_the_prerendered_html()
+    {
+        // The HTML the server sends, before WebAssembly starts: children register while the bar
+        // renders, so they only show if it redraws there and then.
+        var response = await Page.APIRequest.GetAsync($"{App.BaseUrl}/{Route}");
+        var html = await response.TextAsync();
+
+        Assert.Contains("data-testid=\"kids-overview\"", html);
+        Assert.Contains("data-testid=\"kids-drawer-more\"", html);
+        Assert.DoesNotContain("data-testid=\"kids-admin\"", html);
+    }
 }

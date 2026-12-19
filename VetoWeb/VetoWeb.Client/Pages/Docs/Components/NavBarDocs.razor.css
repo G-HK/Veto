@@ -79,3 +79,11 @@
 a[aria-current] .shop-item {
     color: var(--veto-color-primary);
 }
+
+.status-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--veto-color-success);
+}

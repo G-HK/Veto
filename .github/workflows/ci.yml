@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # The docs site serves llms.txt for AI coding agents, generated from READMEs and parameter
       # docs. It is committed, so a changed parameter with no regenerate would ship stale docs.
@@ -34,7 +34,7 @@ jobs:
           if ($stale) { $stale; throw 'llms.txt is out of date: run ./tools/GenerateLlmsTxt.ps1 and commit the result.' }
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v7
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '11.0.x'
 

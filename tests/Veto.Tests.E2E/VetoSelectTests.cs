@@ -269,4 +269,87 @@ public class VetoSelectTests ( BlazorAppFixture app ) : VetoPageTest(app)
         await Page.GetByTestId("priority-submit").ClickAsync();
         await Expect(Page.GetByTestId("priority-saved")).ToBeVisibleAsync();
     }
+
+    // The "Options as children" demo: a Priority select (level) written as VetoSelectOption
+    // children - Low, Normal, High (with a row of its own), Urgent behind an @if, Someday disabled.
+
+    [Fact]
+    public async Task Options_written_as_children_list_and_pick_by_their_text ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Expect(Combo("level")).ToHaveTextAsync("Normal");
+
+        await Combo("level").ClickAsync();
+        await Expect(List("level").GetByRole(AriaRole.Option))
+            .ToHaveTextAsync([new Regex("^Low$"), new Regex("^Normal$"), new Regex("High"), new Regex("^Someday$")]);
+
+        await List("level").GetByRole(AriaRole.Option, new() { Name = "Low", Exact = true }).ClickAsync();
+        await Expect(Page.GetByTestId("level-value")).ToHaveTextAsync("low");
+        await Expect(Combo("level")).ToHaveTextAsync("Low");
+    }
+
+    [Fact]
+    public async Task A_child_option_behind_an_if_takes_its_place_in_the_list ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Page.GetByTestId("opt-urgent").ClickAsync();
+        await Combo("level").ClickAsync();
+
+        // Fourth, where it is written - not last, where it registered.
+        await Expect(List("level").GetByRole(AriaRole.Option))
+            .ToHaveTextAsync([new Regex("^Low$"), new Regex("^Normal$"), new Regex("High"), new Regex("^Urgent$"), new Regex("^Someday$")]);
+
+        await List("level").GetByRole(AriaRole.Option, new() { Name = "Urgent" }).ClickAsync();
+        await Expect(Page.GetByTestId("level-value")).ToHaveTextAsync("urgent");
+
+        await Page.GetByTestId("opt-urgent").ClickAsync();
+        await Combo("level").ClickAsync();
+        await Expect(List("level").GetByRole(AriaRole.Option)).ToHaveCountAsync(4);
+    }
+
+    [Fact]
+    public async Task A_disabled_child_option_is_skipped_and_cannot_be_picked ()
+    {
+        await GotoComponentAsync(Route);
+
+        // Type-ahead reads the option's Text; End skips the disabled last option.
+        await Combo("level").FocusAsync();
+        await Page.Keyboard.PressAsync("h");
+        await Expect(ActiveOption("level")).ToContainTextAsync("High");
+
+        await Page.Keyboard.PressAsync("End");
+        await Expect(ActiveOption("level")).ToContainTextAsync("High");
+
+        var someday = List("level").GetByRole(AriaRole.Option, new() { Name = "Someday" });
+        await Expect(someday).ToHaveAttributeAsync("aria-disabled", "true");
+        await someday.ClickAsync(new() { Force = true });   // Playwright will not click an aria-disabled option
+        await Expect(Page.GetByTestId("level-value")).ToHaveTextAsync("normal");
+    }
+
+    [Fact]
+    public async Task A_child_option_draws_its_own_row_and_the_field_shows_its_text ()
+    {
+        await GotoComponentAsync(Route);
+
+        await Combo("level").ClickAsync();
+        await Expect(Page.GetByTestId("level-tag")).ToHaveTextAsync("recommended");
+        await Expect(List("level").Locator(".select-demo__tag")).ToHaveCountAsync(1);
+
+        await Page.GetByTestId("level-tag").ClickAsync();
+        await Expect(Page.GetByTestId("level-value")).ToHaveTextAsync("high");
+        await Expect(Combo("level")).ToHaveTextAsync("High");
+    }
+
+    [Fact]
+    public async Task A_child_options_text_is_in_the_prerendered_field ()
+    {
+        // The HTML the server sends, before WebAssembly starts: options register while the select
+        // renders, so the field only shows "Normal" rather than "normal" if it redraws there and then.
+        var response = await Page.APIRequest.GetAsync($"{App.BaseUrl}/{Route}");
+        var html = await response.TextAsync();
+
+        Assert.Matches(new Regex("""data-testid="level"[\s\S]*?veto-select__value[^>]*>\s*Normal\s*<"""), html);
+    }
 }
