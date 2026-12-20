@@ -167,6 +167,35 @@ public class VetoThemingTests ( BlazorAppFixture app ) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task A_pinned_mode_beats_the_system_a_stored_choice_and_the_toggle ()
+    {
+        // Everything pulls towards dark: the OS, and a choice stored on an earlier visit.
+        await Page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+        await GotoComponentAsync(Route);
+        await Page.EvaluateAsync("() => localStorage.setItem('veto-theme-mode', 'Dark')");
+
+        await GotoComponentAsync("components/theming/pinned");
+
+        await Expect(Page.GetByTestId("mode")).ToHaveTextAsync("Light");
+        Assert.Equal("light", await ThemeAttributeAsync());
+
+        await Component("toggle").ClickAsync();
+
+        await Expect(Page.GetByTestId("mode")).ToHaveTextAsync("Light");
+        Assert.Equal("light", await ThemeAttributeAsync());
+    }
+
+    [Fact]
+    public async Task Small_and_large_corner_radii_can_be_themed ()
+    {
+        await GotoComponentAsync("components/theming/pinned");
+
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-veto-theme", "light");
+        Assert.Equal("2px", await ResolvedColorAsync("--veto-radius-sm"));
+        Assert.Equal("20px", await ResolvedColorAsync("--veto-radius-lg"));
+    }
+
+    [Fact]
     public async Task Toggle_is_operable_from_the_keyboard ()
     {
         await GotoComponentAsync(Route);

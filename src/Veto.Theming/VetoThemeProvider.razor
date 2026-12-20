@@ -2,6 +2,14 @@
 @implements IDisposable
 @inject IVetoThemeService ThemeService
 
+@if (PinnedAttribute is not null)
+{
+    @* Prerendered HTML runs this before the first paint, so a page pinned to light never shows
+       dark first on a dark system. Inserted later by Blazor it does not run, and need not:
+       the service has applied the mode by then. *@
+    @((MarkupString)$"<script>document.documentElement.setAttribute('data-veto-theme','{PinnedAttribute}')</script>")
+}
+
 @if (_css is not null)
 {
     <style>@((MarkupString)_css)</style>

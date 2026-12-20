@@ -15,6 +15,11 @@
     z-index: 20;
 }
 
+.veto-appbar--sticky {
+    position: sticky;
+    top: 0;
+}
+
 .veto-appbar--dense {
     padding-inline: var(--veto-space-3);
 }

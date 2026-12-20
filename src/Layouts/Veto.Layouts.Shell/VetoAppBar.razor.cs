@@ -13,6 +13,11 @@ public partial class VetoAppBar : VetoComponentBase
     /// <inheritdoc />
     protected override string RootClass => "veto-appbar";
 
+    /// <inheritdoc />
+    /// <remarks>A sticky bar is positioned by its own stylesheet. Letting <c>ZIndex</c> make it relative
+    /// would drop it back into the flow.</remarks>
+    protected override bool PositionsItself => true;
+
     /// <summary>The bar's content, laid out in a row.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -44,6 +49,14 @@ public partial class VetoAppBar : VetoComponentBase
     [Parameter]
     public bool Translucent { get; set; }
 
+    /// <summary>
+    /// Keeps the bar at the top of the viewport while the page scrolls. Only matters with
+    /// <c>FillViewport="false"</c> on the layout - in the default fill mode the page itself never
+    /// scrolls, so the bar already stays put.
+    /// </summary>
+    [Parameter]
+    public bool Sticky { get; set; }
+
     private string ResolvedHeight => Dense ? "3rem" : Height;
 
     /// <inheritdoc />
@@ -62,7 +75,8 @@ public partial class VetoAppBar : VetoComponentBase
             .AddClass(Modifier("dense"), Dense)
             .AddClass(Modifier("bordered"), Bordered && !Elevated)
             .AddClass(Modifier("elevated"), Elevated)
-            .AddClass(Modifier("translucent"), Translucent);
+            .AddClass(Modifier("translucent"), Translucent)
+            .AddClass(Modifier("sticky"), Sticky);
 
     /// <inheritdoc />
     protected override StyleBuilder StartStyle () =>

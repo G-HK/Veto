@@ -53,6 +53,15 @@
     </DemoBlock>
 
     <VetoStack Gap="VetoSpacing.Medium">
+        <h2 class="docs-heading">Light-only apps</h2>
+        <p class="docs-prose">
+            Set Mode on the provider to pin the app to one mode. The system setting, a stored choice
+            and the toggle are all ignored, and the page never shows the other mode first.
+        </p>
+        <VetoCode Code="@PinnedCode" Language="razor" TestId="pinned-code" />
+    </VetoStack>
+
+    <VetoStack Gap="VetoSpacing.Medium">
         <h2 class="docs-heading">Avoiding the flash</h2>
         <p class="docs-prose">
             A prerendered page is HTML long before WebAssembly starts. Without the boot script the
@@ -116,6 +125,11 @@
             },
             RadiusMedium = "6px"
         };
+        """;
+
+    private const string PinnedCode =
+        """
+        <VetoThemeProvider Mode="VetoThemeMode.Light" />
         """;
 
     private const string CustomCode =

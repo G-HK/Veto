@@ -59,6 +59,19 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 }
 ```
 
+A drawer can sit on either side: `Anchor="VetoAnchor.Right"` moves it and the content keeps the
+rest of the width.
+
+The layout fills the viewport by default, so only the content region scrolls. With
+`FillViewport="false"` the whole page scrolls instead, and `Sticky` keeps the app bar at the top:
+
+```razor
+<VetoLayout FillViewport="false">
+    <VetoAppBar Sticky="true">My app</VetoAppBar>
+    <VetoMainContent>@Body</VetoMainContent>
+</VetoLayout>
+```
+
 ## Documentation
 
 Every parameter, with a live demo, is documented on the Veto docs site at `/docs/layouts/shell`. Source and issues: https://github.com/G-HK/Veto

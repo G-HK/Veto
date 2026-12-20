@@ -64,6 +64,15 @@ await Theme.SetThemeAsync(new VetoTheme
 A theme set this way stays applied as people move around the app. The layout's
 `<VetoThemeProvider Theme="…">` only applies its own theme again when that parameter changes.
 
+Corner sizes are themed the same way: `RadiusSmall`, `RadiusMedium` and `RadiusLarge`.
+
+A light-only (or dark-only) app pins the mode on the provider. The system setting, a stored
+choice and the toggle are then ignored:
+
+```razor
+<VetoThemeProvider Mode="VetoThemeMode.Light" />
+```
+
 `BorderStrong` colours the edges of controls such as text fields and switches. Keep it at 3:1
 or better against `Surface`, so the field can be seen.
 
@@ -82,6 +91,7 @@ Wraps the app, boots `IVetoThemeService` once the page is interactive, and emits
 | --- | --- | --- | --- |
 | `ChildContent` | `RenderFragment?` |  | The app's content. |
 | `Theme` | `VetoTheme?` |  | Palette overrides to apply. Anything left null on the theme keeps the built-in token value from `VetoStyles.css`. |
+| `Mode` | `VetoThemeMode?` |  | Pins the app to one mode - `Light` for a light-only site. The OS setting, a stored choice and other tabs are all ignored, and the provider puts the mode back if anything changes it. Null, the default, leaves the mode to the user and `IVetoThemeService`. |
 
 ### VetoThemeToggle
 

@@ -110,6 +110,19 @@
         </VetoStack>
         <p class="demo-output" data-testid="icon-button-output">@_searches</p>
     </section>
+
+    <section class="demo-section">
+        <h2>Sticky app bar</h2>
+        @* FillViewport="false" lets the page scroll; this box stands in for the page. *@
+        <div data-testid="sticky-scroller" style="height: 12rem; overflow: auto; border: 1px solid var(--veto-color-border);">
+            <VetoLayout FillViewport="false">
+                <VetoAppBar Sticky="true" TestId="sticky-appbar">Stays at the top</VetoAppBar>
+                <VetoMainContent>
+                    <div style="height: 40rem; padding: 1rem;">Scroll this box: the bar stays put.</div>
+                </VetoMainContent>
+            </VetoLayout>
+        </div>
+    </section>
 </div>
 
 @code {

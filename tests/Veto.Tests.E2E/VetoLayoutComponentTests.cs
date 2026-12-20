@@ -17,6 +17,20 @@ public class VetoLayoutComponentTests ( BlazorAppFixture app ) : VetoPageTest(ap
         => Component(testId).EvaluateAsync<string>($"el => getComputedStyle(el).{property}");
 
     [Fact]
+    public async Task A_sticky_app_bar_stays_at_the_top_while_the_page_scrolls ()
+    {
+        await GotoComponentAsync(Route);
+
+        var scroller = Component("sticky-scroller");
+        await scroller.EvaluateAsync("el => el.scrollTop = 300");
+
+        var top = await scroller.EvaluateAsync<double>("el => el.getBoundingClientRect().top + el.clientTop");
+        var bar = await Component("sticky-appbar").EvaluateAsync<double>("el => el.getBoundingClientRect().top");
+
+        Assert.InRange(bar - top, -1, 1);
+    }
+
+    [Fact]
     public async Task Stack_lays_children_out_on_the_requested_axis ()
     {
         await GotoComponentAsync(Route);

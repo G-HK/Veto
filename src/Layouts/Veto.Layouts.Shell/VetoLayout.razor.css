@@ -16,6 +16,11 @@
     background-color: var(--veto-color-surface);
 }
 
+/* A right-hand drawer swaps the columns: content first and stretching, the drawer sized to itself. */
+.veto-layout--drawer-right {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .veto-layout--fill {
     height: 100dvh;
     overflow: hidden;

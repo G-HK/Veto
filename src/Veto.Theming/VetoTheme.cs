@@ -21,8 +21,14 @@ public sealed partial record VetoTheme
     /// <summary>The palette used when the app renders dark.</summary>
     public VetoPalette Dark { get; init; } = new();
 
+    /// <summary>Corner radius of small parts - chips, checkboxes, tags - e.g. <c>4px</c>.</summary>
+    public string? RadiusSmall { get; init; }
+
     /// <summary>Corner radius of medium-sized components, e.g. <c>6px</c>.</summary>
     public string? RadiusMedium { get; init; }
+
+    /// <summary>Corner radius of large surfaces - cards, dialogs, drawers - e.g. <c>10px</c>.</summary>
+    public string? RadiusLarge { get; init; }
 
     /// <summary>The body font stack, e.g. <c>"Inter", system-ui, sans-serif</c>.</summary>
     public string? FontSans { get; init; }
@@ -33,7 +39,7 @@ public sealed partial record VetoTheme
     /// <summary>True when at least one token is overridden and a style block is worth rendering.</summary>
     public bool HasOverrides =>
         Light.HasOverrides || Dark.HasOverrides
-        || RadiusMedium is not null
+        || RadiusSmall is not null || RadiusMedium is not null || RadiusLarge is not null
         || FontSans is not null || FontMono is not null;
 
     /// <summary>
@@ -49,7 +55,9 @@ public sealed partial record VetoTheme
         StringBuilder root = new();
 
         AppendPalette(root, Light);
+        Append(root, "--veto-radius-sm", RadiusSmall);
         Append(root, "--veto-radius-md", RadiusMedium);
+        Append(root, "--veto-radius-lg", RadiusLarge);
         Append(root, "--veto-font-sans", FontSans);
         Append(root, "--veto-font-mono", FontMono);
 

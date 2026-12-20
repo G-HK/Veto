@@ -47,7 +47,10 @@ public partial class VetoLayout : VetoComponentBase, IDisposable
     /// <inheritdoc />
     protected override CssBuilder StartCssClass () =>
         base.StartCssClass()
-            .AddClass(Modifier("fill"), FillViewport);
+            .AddClass(Modifier("fill"), FillViewport)
+            // The content takes the first column when the drawer is on the right, so that
+            // column - not the drawer's - has to be the one that stretches.
+            .AddClass(Modifier("drawer-right"), State.HasDrawer && State.DrawerAnchor == VetoAnchor.Right);
 
     /// <inheritdoc />
     protected override StyleBuilder StartStyle ()

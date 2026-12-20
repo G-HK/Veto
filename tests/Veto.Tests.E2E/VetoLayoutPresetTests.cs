@@ -118,6 +118,25 @@ public class VetoLayoutPresetTests(BlazorAppFixture app) : VetoPageTest(app)
     }
 
     [Fact]
+    public async Task A_right_hand_drawer_leaves_the_content_the_full_remaining_width()
+    {
+        await Page.SetViewportSizeAsync(1400, 900);
+        await GotoComponentAsync("layouts/shell");
+
+        await Component("swap-side").ClickAsync();
+        await Expect(Component("state-anchor")).ToHaveTextAsync("Right");
+
+        // The content used to sit in the frame's auto column and shrink to its own width,
+        // leaving a gap between it and the drawer.
+        var mainRight = await Component("main").EvaluateAsync<double>("el => el.getBoundingClientRect().right");
+        var drawerLeft = await Component("drawer").EvaluateAsync<double>("el => el.getBoundingClientRect().left");
+        var drawerRight = await Component("drawer").EvaluateAsync<double>("el => el.getBoundingClientRect().right");
+
+        Assert.InRange(drawerLeft - mainRight, -1, 1);
+        Assert.InRange(drawerRight, 1399, 1401);
+    }
+
+    [Fact]
     public async Task Dashboard_toolbar_buttons_do_something()
     {
         await Page.SetViewportSizeAsync(1400, 900);

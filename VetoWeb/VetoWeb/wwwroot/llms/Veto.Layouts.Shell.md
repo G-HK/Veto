@@ -59,6 +59,19 @@ Link the stylesheet once, inside `<head>` in `App.razor` or `index.html`:
 }
 ```
 
+A drawer can sit on either side: `Anchor="VetoAnchor.Right"` moves it and the content keeps the
+rest of the width.
+
+The layout fills the viewport by default, so only the content region scrolls. With
+`FillViewport="false"` the whole page scrolls instead, and `Sticky` keeps the app bar at the top:
+
+```razor
+<VetoLayout FillViewport="false">
+    <VetoAppBar Sticky="true">My app</VetoAppBar>
+    <VetoMainContent>@Body</VetoMainContent>
+</VetoLayout>
+```
+
 ## Documentation
 
 Every parameter, with a live demo, is documented on the Veto docs site at `/docs/layouts/shell`. Source and issues: https://github.com/G-HK/Veto
@@ -79,6 +92,7 @@ Inherits `VetoComponentBase`, so it also takes the shared parameters listed in h
 | `Bordered` | `bool` | `true` | Whether the bar draws a bottom border. True by default. |
 | `Elevated` | `bool` |  | Casts a shadow instead of drawing a border. |
 | `Translucent` | `bool` |  | Lets content scroll underneath a translucent, blurred bar. Falls back to a solid background where `backdrop-filter` is unsupported. |
+| `Sticky` | `bool` |  | Keeps the bar at the top of the viewport while the page scrolls. Only matters with `FillViewport="false"` on the layout - in the default fill mode the page itself never scrolls, so the bar already stays put. |
 
 ### VetoDrawer
 

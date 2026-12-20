@@ -30,6 +30,25 @@ public partial class VetoThemeProvider : IDisposable
     [Parameter]
     public VetoTheme? Theme { get; set; }
 
+    /// <summary>
+    /// Pins the app to one mode - <c>Light</c> for a light-only site. The OS setting, a stored
+    /// choice and other tabs are all ignored, and the provider puts the mode back if anything
+    /// changes it. Null, the default, leaves the mode to the user and <see cref="IVetoThemeService"/>.
+    /// </summary>
+    /// <remarks>Pinning also stores the mode, so <c>veto-theme-init.js</c> applies it before the
+    /// first paint on later visits.</remarks>
+    [Parameter]
+    public VetoThemeMode? Mode { get; set; }
+
+    private bool _interactive;
+
+    private string? PinnedAttribute => Mode switch
+    {
+        VetoThemeMode.Light => "light",
+        VetoThemeMode.Dark => "dark",
+        _ => null
+    };
+
     /// <inheritdoc />
     protected override void OnInitialized ()
     {
@@ -52,6 +71,13 @@ public partial class VetoThemeProvider : IDisposable
         _css = ThemeService.Theme.HasOverrides
             ? ThemeService.Theme.ToCss()
             : null;
+
+        // A Mode changed at runtime applies at once; the first one waits for InitializeAsync,
+        // which would otherwise overwrite it with the stored mode.
+        if (_interactive)
+        {
+            await PinModeAsync();
+        }
     }
 
     /// <inheritdoc />
@@ -62,11 +88,26 @@ public partial class VetoThemeProvider : IDisposable
         if (firstRender)
         {
             await ThemeService.InitializeAsync();
+            _interactive = true;
+            await PinModeAsync();
         }
     }
 
+    private Task PinModeAsync ()
+        => Mode is { } mode && ThemeService.Mode != mode
+            ? ThemeService.SetModeAsync(mode)
+            : Task.CompletedTask;
+
     private async Task OnThemeChangedAsync ()
     {
+        // Another tab or a toggle moved a pinned app off its mode: put it back. SetModeAsync
+        // raises Changed again, which lands here with the modes equal and stops.
+        if (_interactive && Mode is { } mode && ThemeService.Mode != mode)
+        {
+            await ThemeService.SetModeAsync(mode);
+            return;
+        }
+
         _css = ThemeService.Theme.HasOverrides ? ThemeService.Theme.ToCss() : null;
         await InvokeAsync(StateHasChanged);
     }

@@ -1,0 +1,30 @@
+@page "/components/theming/pinned"
+@rendermode InteractiveWebAssembly
+@inject IVetoThemeService ThemeService
+
+<PageTitle>Pinned theme</PageTitle>
+
+@* A test page, not a docs page: pinning stores the mode, so a docs demo would overwrite a
+   visitor's own choice for the whole site. *@
+<VetoThemeProvider Mode="VetoThemeMode.Light" Theme="Pinned">
+    <div class="demo-page" data-testid="page" data-ready="@(_interactive ? "true" : null)">
+        <h1>Pinned to light</h1>
+        <VetoThemeToggle TestId="toggle" />
+        <p>Mode: <strong data-testid="mode">@ThemeService.Mode</strong></p>
+    </div>
+</VetoThemeProvider>
+
+@code {
+    private bool _interactive;
+
+    private static readonly VetoTheme Pinned = VetoDocsTheme.Theme with { RadiusSmall = "2px", RadiusLarge = "20px" };
+
+    protected override void OnAfterRender ( bool firstRender )
+    {
+        if (firstRender)
+        {
+            _interactive = true;
+            StateHasChanged();
+        }
+    }
+}
