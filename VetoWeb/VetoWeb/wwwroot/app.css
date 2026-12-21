@@ -87,7 +87,7 @@ a {
 a.veto-link.app-bar__brand {
     display: flex;
     align-items: center;
-    gap: var(--veto-space-2);
+    gap: 0.0625rem;
     text-decoration: none;
     color: var(--veto-color-text);
 }
